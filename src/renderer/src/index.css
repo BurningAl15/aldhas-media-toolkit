@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply bg-zinc-950 text-zinc-100 antialiased h-screen w-screen overflow-hidden selection:bg-pink-500/30;
+    background: radial-gradient(circle at 50% 0%, #1a1a2e 0%, #000000 100%);
+  }
+
+  /* Optional: Add a subtle mesh gradient orb */
+  body::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    left: -10%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+}
