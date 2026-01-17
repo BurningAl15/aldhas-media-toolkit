@@ -100,7 +100,10 @@ export function registerIpcHandlers(mainWindow?: BrowserWindow) {
                                 hasTransparency: false,
                                 isAnimated: true,
                                 duration: metadata.format.duration,
-                                fps: stream?.r_frame_rate ? eval(stream.r_frame_rate) : 30,
+                                fps: stream?.r_frame_rate ? (() => {
+                                    const parts = stream.r_frame_rate.split('/');
+                                    return parts.length === 2 ? parseInt(parts[0]) / parseInt(parts[1]) : 30;
+                                })() : 30,
                                 thumbnailPath: thumbnail || undefined
                             });
                         });

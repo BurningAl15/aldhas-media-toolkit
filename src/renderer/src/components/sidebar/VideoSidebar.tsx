@@ -100,6 +100,7 @@ export function VideoSidebar({ destination, setDestination, onExportReady }: Vid
                         <Zap size={12} /> Quick Presets
                     </h3>
                     <div className="grid grid-cols-1 gap-2">
+                        {/* High Quality */}
                         <button
                             onClick={() => {
                                 setFormat('mp4');
@@ -107,17 +108,28 @@ export function VideoSidebar({ destination, setDestination, onExportReady }: Vid
                                 setScale(1.0);
                                 setRemoveAudio(false);
                             }}
-                            className="bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/20 p-3 rounded-xl flex items-center gap-3 transition-all text-left group"
+                            className={`
+                                p-3 rounded-xl flex items-center gap-3 transition-all text-left group border
+                                ${bitrate === '5000k' && scale === 1.0 && format === 'mp4'
+                                    ? 'bg-emerald-500/10 border-emerald-500/50 shadow-lg shadow-emerald-500/10'
+                                    : 'bg-white/5 border-white/5 hover:bg-white/10 hover:border-white/20'}
+                            `}
                         >
-                            <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform">
+                            <div className={`
+                                w-10 h-10 rounded-lg flex items-center justify-center transition-colors
+                                ${bitrate === '5000k' && scale === 1.0 && format === 'mp4'
+                                    ? 'bg-emerald-500 text-white shadow-md'
+                                    : 'bg-emerald-500/10 text-emerald-400 group-hover:scale-110 border border-emerald-500/20'}
+                            `}>
                                 <Monitor size={20} />
                             </div>
                             <div>
-                                <div className="font-medium text-zinc-200">High Quality</div>
+                                <div className={`font-medium ${bitrate === '5000k' && scale === 1.0 && format === 'mp4' ? 'text-white' : 'text-zinc-200'}`}>High Quality</div>
                                 <div className="text-xs text-zinc-500">Original scale, 5000k bitrate, Keep Audio</div>
                             </div>
                         </button>
 
+                        {/* Balanced */}
                         <button
                             onClick={() => {
                                 setFormat('mp4');
@@ -125,17 +137,28 @@ export function VideoSidebar({ destination, setDestination, onExportReady }: Vid
                                 setScale(1.0);
                                 setRemoveAudio(false);
                             }}
-                            className="bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/20 p-3 rounded-xl flex items-center gap-3 transition-all text-left group"
+                            className={`
+                                p-3 rounded-xl flex items-center gap-3 transition-all text-left group border
+                                ${bitrate === '2500k' && scale === 1.0 && format === 'mp4'
+                                    ? 'bg-blue-500/10 border-blue-500/50 shadow-lg shadow-blue-500/10'
+                                    : 'bg-white/5 border-white/5 hover:bg-white/10 hover:border-white/20'}
+                            `}
                         >
-                            <div className="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 group-hover:scale-110 transition-transform">
+                            <div className={`
+                                w-10 h-10 rounded-lg flex items-center justify-center transition-colors
+                                ${bitrate === '2500k' && scale === 1.0 && format === 'mp4'
+                                    ? 'bg-blue-500 text-white shadow-md'
+                                    : 'bg-blue-500/10 text-blue-400 group-hover:scale-110 border border-blue-500/20'}
+                            `}>
                                 <Layers size={20} />
                             </div>
                             <div>
-                                <div className="font-medium text-zinc-200">Balanced (Web)</div>
+                                <div className={`font-medium ${bitrate === '2500k' && scale === 1.0 && format === 'mp4' ? 'text-white' : 'text-zinc-200'}`}>Balanced (Web)</div>
                                 <div className="text-xs text-zinc-500">Original scale, 2500k bitrate, MP4</div>
                             </div>
                         </button>
 
+                        {/* Potato / Max */}
                         <button
                             onClick={() => {
                                 setFormat('mp4');
@@ -143,13 +166,23 @@ export function VideoSidebar({ destination, setDestination, onExportReady }: Vid
                                 setScale(0.75); // Downscale slightly
                                 setRemoveAudio(false);
                             }}
-                            className="bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/20 p-3 rounded-xl flex items-center gap-3 transition-all text-left group"
+                            className={`
+                                p-3 rounded-xl flex items-center gap-3 transition-all text-left group border
+                                ${bitrate === '1000k' && scale === 0.75 && format === 'mp4'
+                                    ? 'bg-amber-500/10 border-amber-500/50 shadow-lg shadow-amber-500/10'
+                                    : 'bg-white/5 border-white/5 hover:bg-white/10 hover:border-white/20'}
+                            `}
                         >
-                            <div className="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 group-hover:scale-110 transition-transform">
+                            <div className={`
+                                w-10 h-10 rounded-lg flex items-center justify-center transition-colors
+                                ${bitrate === '1000k' && scale === 0.75 && format === 'mp4'
+                                    ? 'bg-amber-500 text-white shadow-md'
+                                    : 'bg-amber-500/10 text-amber-400 group-hover:scale-110 border border-amber-500/20'}
+                            `}>
                                 <Zap size={20} />
                             </div>
                             <div>
-                                <div className="font-medium text-zinc-200">Maximum Optimization</div>
+                                <div className={`font-medium ${bitrate === '1000k' && scale === 0.75 && format === 'mp4' ? 'text-white' : 'text-zinc-200'}`}>Maximum Optimization</div>
                                 <div className="text-xs text-zinc-500">75% scale, 1000k bitrate, MP4</div>
                             </div>
                         </button>

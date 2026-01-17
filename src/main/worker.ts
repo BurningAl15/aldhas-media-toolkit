@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import fs from 'fs/promises';
 import path from 'path';
 import { ImageJob, BatchConfig, FileFormat } from '../shared/types';
+import { PRESETS } from '../shared/presets';
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
 const ffmpeg = require('fluent-ffmpeg');
@@ -49,9 +50,39 @@ async function processVideoJob(job: ImageJob, config: BatchConfig) {
         await new Promise<void>((resolve, reject) => {
             let command = ffmpeg(job.sourcePath);
 
-            // 1. Bitrate
+            // 1. Bitrate Logic (Smart Clamping & Strict Constraints)
             if (opts.bitrate && opts.format !== 'gif') {
-                command.videoBitrate(opts.bitrate);
+                const targetBitrateKbps = parseInt(opts.bitrate); // "1000k" -> 1000
+                const sourceSizeBits = job.originalMetadata.sizeBytes * 8;
+                const sourceDuration = job.originalMetadata.duration || 0;
+
+                let finalBitrate = opts.bitrate;
+
+                if (sourceDuration > 0) {
+                    const sourceBitrateKbps = Math.round((sourceSizeBits / sourceDuration) / 1000);
+
+                    console.log(`[Worker] Job ${job.id}: Source ${sourceBitrateKbps}k, Target ${targetBitrateKbps}k`);
+
+                    if (targetBitrateKbps > sourceBitrateKbps * 1.1) {
+                        // Clamp to 90% of source to guarantee reduction
+                        finalBitrate = `${Math.floor(sourceBitrateKbps * 0.90)}k`;
+                        parentPort?.postMessage({
+                            type: 'job-warning',
+                            jobId: job.id,
+                            message: `Optimizing: Reduced target from ${targetBitrateKbps}k to ${finalBitrate} (Source was ${sourceBitrateKbps}k)`
+                        });
+                    }
+                }
+
+                // Apply Strict Bitrate
+                command.videoBitrate(finalBitrate);
+
+                // CRITICAL: Force maxrate/bufsize for strict CBR-like control
+                // Without this, complex scenes can spike well above the average bitrate
+                command.outputOptions([
+                    `-maxrate ${finalBitrate}`,
+                    `-bufsize ${parseInt(finalBitrate) * 2}k`
+                ]);
             }
 
             // 2. FPS
@@ -119,10 +150,6 @@ async function estimateSize(job: ImageJob, config: BatchConfig) {
         // Logic largely mirrors processJob but outputs buffer
         const presetId = (config.targetPresets && config.targetPresets.length > 0) ? config.targetPresets[0] : 'default';
 
-        // Import presets logic (duplicate for now or need refactor to avoid import issues in worker if not bundled)
-        // Note: In built worker, imports are bundled.
-        const { PRESETS } = await import('../shared/presets');
-
         const mergedPresets = { ...PRESETS };
         if (config.customDefinitions) {
             for (const def of config.customDefinitions) {
@@ -170,12 +197,6 @@ async function estimateSize(job: ImageJob, config: BatchConfig) {
         else if (targetFormat === 'png') pipeline.png({ compressionLevel: 9, palette: targetQuality < 90 }); // Simple logic
         else if (targetFormat === 'avif') pipeline.avif({ quality: targetQuality });
 
-        if (config.globalOutput.removeMetadata) pipeline.withMetadata({}); // Empty object strips metadata in newer sharp versions or just don't call it?
-        // Actually sharp documentation says .withMetadata() adds it. To REMOVE, you just don't call it, unless preserving.
-        // Wait, default is strip? "By default all metadata is removed".
-        // So if removeMetadata is TRUE, we do NOTHING.
-        // If removeMetadata is FALSE, we call .withMetadata().
-
         if (!config.globalOutput.removeMetadata) {
             pipeline.withMetadata();
         }
@@ -209,12 +230,6 @@ async function processJob(job: ImageJob, config: BatchConfig) {
 
         // If no presets, use a "default" pass that acts like the old "Original" logic
         const passes = activePresets.length > 0 ? activePresets : ['default'];
-
-        // We need PRESETS definition in worker. Since imports can be tricky with Vite worker,
-        // we will dynamic import or rely on shared code if possible. 
-        // For now, let's duplicate the lookup or better: pass preset definitions in Config? 
-        // Better: Import from shared.
-        const { PRESETS } = await import('../shared/presets');
 
         // Merge custom definitions if any
         const mergedPresets = { ...PRESETS };
@@ -345,10 +360,7 @@ async function processJob(job: ImageJob, config: BatchConfig) {
                 });
             }
 
-            if (config.globalOutput.removeMetadata) {
-                // @ts-ignore
-                pipeline.withMetadata(false);
-            } else {
+            if (!config.globalOutput.removeMetadata) {
                 pipeline.withMetadata();
             }
 
