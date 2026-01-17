@@ -24,7 +24,7 @@ const FOCUS_OPTIONS: { id: FocusMode; label: string; icon?: React.ReactNode }[] 
 export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
     const updateJobConfig = useBatchStore(state => state.updateJobConfig);
     const [focus, setFocus] = useState<FocusMode>(job.localConfig?.focus || 'center');
-    const [fit, setFit] = useState<'cover' | 'contain-blur'>(job.localConfig?.fit || 'cover');
+    const [fit, setFit] = useState<'cover' | 'contain' | 'contain-blur'>(job.localConfig?.fit || 'cover');
     const [previewPresetId, setPreviewPresetId] = useState<string>('ig_story'); // Default to Story for vertical preview
 
     const handleSave = () => {

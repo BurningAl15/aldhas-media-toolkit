@@ -2,6 +2,8 @@ export type FileFormat = 'png' | 'jpg' | 'webp' | 'avif' | 'gif';
 
 export type AppModule = 'image' | 'gif' | 'video';
 
+export type FocusMode = 'center' | 'top' | 'top-left' | 'top-right' | 'left' | 'right' | 'bottom' | 'bottom-left' | 'bottom-right' | 'entropy' | 'attention';
+
 export interface ImageJob {
     id: string;
     sourcePath: string;
@@ -10,7 +12,7 @@ export interface ImageJob {
     originalMetadata: ImageMetadata;
     localConfig?: {
         fit?: 'cover' | 'contain' | 'contain-blur';
-        focus?: string;
+        focus?: FocusMode;
     };
     result?: {
         outputPath: string;
