@@ -3,6 +3,19 @@ import sharp from 'sharp';
 import fs from 'fs/promises';
 import path from 'path';
 import { ImageJob, BatchConfig, FileFormat } from '../shared/types';
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const ffmpeg = require('fluent-ffmpeg');
+const ffmpegStatic = require('ffmpeg-static');
+const ffprobeStatic = require('ffprobe-static');
+
+// Configure FFmpeg/FFprobe paths for Production (ASAR)
+if (ffmpegStatic) {
+    ffmpeg.setFfmpegPath(ffmpegStatic.replace('app.asar', 'app.asar.unpacked'));
+}
+if (ffprobeStatic && ffprobeStatic.path) {
+    ffmpeg.setFfprobePath(ffprobeStatic.path.replace('app.asar', 'app.asar.unpacked'));
+}
 
 console.log('Worker Thread Started');
 
@@ -10,11 +23,91 @@ if (!parentPort) throw new Error('Must be run as a worker');
 
 parentPort.on('message', async (message: { type: string, job?: ImageJob, config?: BatchConfig }) => {
     if (message.type === 'process-job' && message.job && message.config) {
-        await processJob(message.job, message.config);
+        if (message.job.type === 'video' || (message.config.videoOptions && ['.mp4', '.webm', '.mov'].includes(path.extname(message.job.sourcePath).toLowerCase()))) {
+            await processVideoJob(message.job, message.config);
+        } else {
+            await processJob(message.job, message.config);
+        }
     } else if (message.type === 'estimate' && message.job && message.config) {
         await estimateSize(message.job, message.config);
     }
 });
+
+async function processVideoJob(job: ImageJob, config: BatchConfig) {
+    parentPort?.postMessage({ type: 'job-start', jobId: job.id });
+
+    try {
+        const outputDir = config.destinationFolder;
+        await fs.mkdir(outputDir, { recursive: true });
+
+        const opts = config.videoOptions || { format: 'mp4', bitrate: '2500k' };
+
+        const baseName = path.basename(job.sourcePath, path.extname(job.sourcePath));
+        const ext = opts.format === 'gif' ? 'gif' : opts.format;
+        const outputPath = path.join(outputDir, `${baseName}_v.${ext}`);
+
+        await new Promise<void>((resolve, reject) => {
+            let command = ffmpeg(job.sourcePath);
+
+            // 1. Bitrate
+            if (opts.bitrate && opts.format !== 'gif') {
+                command.videoBitrate(opts.bitrate);
+            }
+
+            // 2. FPS
+            if (opts.fps) {
+                command.fps(opts.fps);
+            }
+
+            // 3. Audio
+            if (opts.removeAudio) {
+                command.noAudio();
+            }
+
+            // 4. Scale
+            if (opts.scale && opts.scale !== 1.0) {
+                // iw*scale : ih*scale
+                command.size(`${opts.scale * 100}%`);
+            }
+
+            // 5. Format Specifics
+            if (opts.format === 'mp4') {
+                command.format('mp4').videoCodec('libx264').outputOptions('-pix_fmt yuv420p'); // Ensure compatibility
+            } else if (opts.format === 'webm') {
+                command.format('webm').videoCodec('libvpx-vp9');
+            } else if (opts.format === 'gif') {
+                command.format('gif');
+                // Basic GIF optimization for now
+                if (opts.fps) command.fps(opts.fps);
+            }
+
+            command.on('end', () => resolve());
+            command.on('error', (err: any) => reject(err));
+
+            command.save(outputPath);
+        });
+
+        const stats = await fs.stat(outputPath);
+
+        parentPort?.postMessage({
+            type: 'job-complete',
+            jobId: job.id,
+            result: {
+                outputPath: outputPath,
+                finalSizeBytes: stats.size,
+                finalWidth: 0,
+                finalHeight: 0
+            }
+        });
+
+    } catch (error) {
+        parentPort?.postMessage({
+            type: 'job-error',
+            jobId: job.id,
+            error: error instanceof Error ? error.message : String(error)
+        });
+    }
+}
 
 async function estimateSize(job: ImageJob, config: BatchConfig) {
     try {

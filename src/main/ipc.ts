@@ -1,10 +1,24 @@
-import { ipcMain, dialog, BrowserWindow } from 'electron';
+import { ipcMain, dialog, BrowserWindow, app } from 'electron';
 import sharp from 'sharp';
 import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { Worker } from 'worker_threads';
 import { ImageMetadata, ImageJob, BatchConfig } from '../shared/types';
+
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const ffmpeg = require('fluent-ffmpeg');
+const ffmpegStatic = require('ffmpeg-static');
+const ffprobeStatic = require('ffprobe-static');
+
+// Configure FFmpeg/FFprobe paths for Production (ASAR)
+if (ffmpegStatic) {
+    ffmpeg.setFfmpegPath(ffmpegStatic.replace('app.asar', 'app.asar.unpacked'));
+}
+if (ffprobeStatic && ffprobeStatic.path) {
+    ffmpeg.setFfprobePath(ffprobeStatic.path.replace('app.asar', 'app.asar.unpacked'));
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -16,7 +30,7 @@ export function registerIpcHandlers(mainWindow?: BrowserWindow) {
         const result = await dialog.showOpenDialog({
             properties: ['openFile', 'multiSelections'],
             filters: [
-                { name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp', 'avif'] }
+                { name: 'Media', extensions: ['png', 'jpg', 'jpeg', 'webp', 'avif', 'gif', 'mp4', 'webm', 'mov'] }
             ]
         });
         return result.filePaths;
@@ -43,25 +57,74 @@ export function registerIpcHandlers(mainWindow?: BrowserWindow) {
         }
     });
 
-    // 2. Scan Image (Get Metadata)
+    // 2. Scan Image/Video (Get Metadata)
     ipcMain.handle('scan-image', async (_, filePath: string): Promise<ImageMetadata> => {
         try {
-            const metadata = await sharp(filePath).metadata();
-            const stats = await fs.stat(filePath);
-            const isAnimated = metadata.pages ? metadata.pages > 1 : false;
+            const ext = path.extname(filePath).toLowerCase();
+            const isVideo = ['.mp4', '.webm', '.mov', '.mkv'].includes(ext);
 
-            return {
-                width: metadata.width || 0,
-                height: metadata.height || 0,
-                sizeBytes: stats.size,
-                format: metadata.format || 'unknown',
-                hasTransparency: metadata.hasAlpha || false,
-                isAnimated: isAnimated,
-                pages: metadata.pages
-            };
+            if (isVideo) {
+                return new Promise(async (resolve, reject) => {
+                    const thumbDir = path.join(app.getPath('userData'), 'thumbnails');
+                    await fs.mkdir(thumbDir, { recursive: true });
+                    const thumbName = `${path.basename(filePath, ext)}_${Date.now()}.jpg`;
+                    const thumbPath = path.join(thumbDir, thumbName);
+
+                    ffmpeg(filePath)
+                        .on('error', (err: any) => {
+                            console.error('Thumbnail generation failed:', err);
+                            // Proceed without thumbnail
+                            resolveMetadata(null);
+                        })
+                        .on('end', () => {
+                            resolveMetadata(thumbPath);
+                        })
+                        .screenshots({
+                            count: 1,
+                            filename: thumbName,
+                            folder: thumbDir,
+                            size: '320x?'
+                        });
+
+                    function resolveMetadata(thumbnail: string | null) {
+                        ffmpeg.ffprobe(filePath, async (err: any, metadata: any) => {
+                            if (err) return reject(err);
+                            const stream = metadata.streams.find((s: any) => s.codec_type === 'video');
+                            const stats = await fs.stat(filePath);
+
+                            resolve({
+                                width: stream?.width || 0,
+                                height: stream?.height || 0,
+                                sizeBytes: stats.size,
+                                format: ext.replace('.', ''),
+                                hasTransparency: false,
+                                isAnimated: true,
+                                duration: metadata.format.duration,
+                                fps: stream?.r_frame_rate ? eval(stream.r_frame_rate) : 30,
+                                thumbnailPath: thumbnail || undefined
+                            });
+                        });
+                    }
+                });
+            } else {
+                // Image Logic (Existing)
+                const metadata = await sharp(filePath).metadata();
+                const stats = await fs.stat(filePath);
+                const isAnimated = metadata.pages ? metadata.pages > 1 : false;
+
+                return {
+                    width: metadata.width || 0,
+                    height: metadata.height || 0,
+                    sizeBytes: stats.size,
+                    format: metadata.format || 'unknown',
+                    hasTransparency: metadata.hasAlpha || false,
+                    isAnimated: isAnimated,
+                    pages: metadata.pages
+                };
+            }
         } catch (error) {
-            console.error(`Failed to scan image: ${filePath}`, error);
-            throw new Error(`Failed to scan image: ${error}`);
+            console.error(`Failed to scan file: ${filePath}`, error);
+            throw new Error(`Failed to scan file: ${error}`);
         }
     });
 

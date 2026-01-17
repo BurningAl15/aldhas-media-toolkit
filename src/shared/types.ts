@@ -55,6 +55,9 @@ export interface ImageMetadata {
     hasTransparency: boolean;
     isAnimated?: boolean;
     pages?: number; // Number of frames
+    duration?: number; // Seconds (for video)
+    fps?: number; // Frames per second
+    thumbnailPath?: string; // Path to generated thumbnail (for video)
 }
 
 // ... FocusMode, FitMode ...
@@ -66,11 +69,20 @@ export interface GifOptions {
     effort?: number; // 1-10 (CPU effort / Optimization level)
 }
 
+export interface VideoOptions {
+    format: 'mp4' | 'webm' | 'gif';
+    bitrate: string; // e.g. "2000k"
+    fps?: number;
+    scale?: number; // 0.1 to 1.0
+    removeAudio?: boolean;
+}
+
 export interface BatchConfig {
     id: string; // Add ID to track specific batch runs
     targetPresets: string[]; // List of active preset IDs to apply
     globalOutput: OutputConfig;
     gifOptions?: GifOptions; // NEW: Specific options for GIF module
+    videoOptions?: VideoOptions; // NEW: Video specific options
     destinationFolder: string;
     concurrency?: number;
     strategy: 'overwrite' | 'append';

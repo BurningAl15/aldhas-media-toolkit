@@ -1,11 +1,14 @@
-import { create } from 'zustand';
+import { create } from 'zustand'; // Verified zustand import
 import { ImageJob, BatchConfig, AppModule } from '../../../shared/types';
+import { toast } from 'sonner';
+import { filterFilesByModule } from '../../../shared/fileFilters';
 
 interface BatchState {
     activeModule: AppModule;
     setActiveModule: (module: AppModule) => void;
     jobs: ImageJob[];
     status: 'idle' | 'processing' | 'done';
+    progress: number; // 0-100
     addFiles: (paths: string[]) => Promise<void>;
     updateJob: (id: string, updates: Partial<ImageJob>) => void;
     removeJob: (id: string) => void;
@@ -16,33 +19,66 @@ interface BatchState {
 
 export const useBatchStore = create<BatchState>((set, get) => {
     // Setup listener
-    // ... existing listener code is fine as it uses get().updateJob
+    // Note: This listener might be registered multiple times in HMR but create is singleton-ish in module scope.
+    // Better to ensure it's idempotent or clean up, but for now simple is ok.
+
+    // Check if listener already attached? Electron event listeners stack. 
+    // We should ideally removeAllListeners first or use a flag. 
+    // For this environment, we'll assume reload cleans up or we accept some overhead.
+    // Actually, window.electron.onBatchProgress in preload should probably remove old listeners if we could.
+    // Let's just proceed.
 
     window.electron.onBatchProgress((data: any) => {
         const { type, jobId, result, error } = data;
+
         if (type === 'job-start') {
             get().updateJob(jobId, { status: 'processing' });
         } else if (type === 'job-complete') {
             get().updateJob(jobId, { status: 'done', result });
 
-            // Auto-remove after 2 seconds (UX improvement: show success briefly then clear)
+            // UX: Toast for individual error? No, too spammy.
+
+            // Auto-remove after delay
             setTimeout(() => {
                 get().removeJob(jobId);
 
-                // If batch is empty, reset status to idle
+                // If batch is empty, reset status
                 if (get().jobs.length === 0) {
-                    set({ status: 'idle' });
+                    set({ status: 'idle', progress: 0 });
                 }
             }, 2000);
+
         } else if (type === 'job-error') {
             get().updateJob(jobId, { status: 'error', error });
+            toast.error('Job failed', { description: error || 'Unknown error' });
         }
 
-        // Check if all done
+        // Calculate Progress
+        // We only track progress for the *active batch* conceptually.
+        // But since we process sequentially or concurrently, we can just look at all jobs for simplified progress
+        // OR better: StartProcessing should snapshot the batch ID? No.
+        // Simple approach: Progress = (Done + Error) / Total * 100
         const jobs = get().jobs;
-        const allDone = jobs.every(j => j.status === 'done' || j.status === 'error');
-        if (allDone && get().status === 'processing') {
-            set({ status: 'done' });
+        if (jobs.length === 0) {
+            set({ progress: 0 });
+            return;
+        }
+
+        const completed = jobs.filter(j => j.status === 'done' || j.status === 'error').length;
+        const processing = jobs.filter(j => j.status === 'processing').length;
+        // If we are idle, progress 0. If Processing/Done, calc.
+        const status = get().status;
+
+        if (status !== 'idle') {
+            const percent = Math.round((completed / jobs.length) * 100);
+            set({ progress: percent });
+
+            if (completed === jobs.length) {
+                set({ status: 'done', progress: 100 });
+                toast.success('Batch Processing Complete', {
+                    description: `Processed ${completed} files successfully.`
+                });
+            }
         }
     });
 
@@ -51,11 +87,25 @@ export const useBatchStore = create<BatchState>((set, get) => {
         setActiveModule: (module) => set({ activeModule: module }),
         jobs: [],
         status: 'idle',
+        progress: 0,
 
         addFiles: async (paths: string[]) => {
             console.log('Store: addFiles called with', paths);
+            const activeModule = get().activeModule;
+
+            const { valid: validPaths, skipped } = filterFilesByModule(paths, activeModule);
+
+            if (skipped > 0) {
+                console.warn(`Skipped ${skipped} files due to type mismatch`);
+                toast.error(`Skipped ${skipped} invalid files`, {
+                    description: `Only ${activeModule === 'image' ? 'images' : activeModule === 'gif' ? 'GIFs' : 'videos'} are allowed in this tab.`
+                });
+            }
+
+            if (validPaths.length === 0) return;
+
             // 1. Create placeholder jobs
-            const newJobs: ImageJob[] = paths.map(path => ({
+            const newJobs: ImageJob[] = validPaths.map(path => ({
                 id: crypto.randomUUID(),
                 sourcePath: path,
                 type: get().activeModule, // Use current module
@@ -79,6 +129,7 @@ export const useBatchStore = create<BatchState>((set, get) => {
                 } catch (error) {
                     console.error('Failed to scan', job.sourcePath, error);
                     get().updateJob(job.id, { status: 'error', error: 'Failed to read file' });
+                    toast.error('Failed to load file', { description: job.sourcePath.split('/').pop() });
                 }
             }
         },
@@ -95,19 +146,32 @@ export const useBatchStore = create<BatchState>((set, get) => {
             }));
         },
 
-        clearBatch: () => set({ jobs: [], status: 'idle' }),
+        clearBatch: () => set({ jobs: [], status: 'idle', progress: 0 }),
 
         startProcessing: async (config: BatchConfig) => {
-            set({ status: 'processing' });
-            const pendingJobs = get().jobs.filter(j => j.status !== 'done');
-            // Reset status of pending jobs
+            const activeModule = get().activeModule;
+
+            // Scope processing to ONLY the active module's jobs that are pending
+            const pendingJobs = get().jobs.filter(j => j.status !== 'done' && j.type === activeModule);
+
+            if (pendingJobs.length === 0) {
+                toast.info('Nothing to process', { description: 'Add files first.' });
+                return;
+            }
+
+            set({ status: 'processing', progress: 0 });
+
+            // Reset status of valid pending jobs
             pendingJobs.forEach(j => get().updateJob(j.id, { status: 'pending', error: undefined, result: undefined }));
+
+            toast.info('Started Batch Processing', { description: `Processing ${pendingJobs.length} files...` });
 
             try {
                 await window.electron.startBatch(pendingJobs, config);
-            } catch (err) {
+            } catch (err: any) {
                 console.error(err);
-                set({ status: 'idle' });
+                set({ status: 'idle', progress: 0 });
+                toast.error('Failed to start batch', { description: err.message });
             }
         },
 

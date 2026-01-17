@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useBatchStore } from '../store/useBatchStore';
 import { X, FileImage, AlertCircle, CheckCircle, Loader2, Edit2 } from 'lucide-react'; // Added Edit2
 import { ImageJob } from '../../../shared/types';
-import { ImageEditorModal } from './ImageEditorModal'; // Import new modal
+import { EditorModal } from './EditorModal'; // Import new modal
 
 function StatusBadge({ status, error }: { status: ImageJob['status'], error?: string }) {
     if (status === 'done') return <div className="p-1 bg-green-500/20 text-green-400 rounded-full"><CheckCircle size={14} /></div>;
@@ -13,17 +13,21 @@ function StatusBadge({ status, error }: { status: ImageJob['status'], error?: st
 
 export function ImageGrid() {
     const jobs = useBatchStore(state => state.jobs);
+    const activeModule = useBatchStore(state => state.activeModule);
     const removeJob = useBatchStore(state => state.removeJob);
-    const [editingJob, setEditingJob] = useState<ImageJob | null>(null); // Track job being edited
+    const [editingJob, setEditingJob] = useState<ImageJob | null>(null);
 
-    if (jobs.length === 0) {
+    const filteredJobs = jobs.filter(job => job.type === activeModule);
+
+    if (filteredJobs.length === 0) {
+        const typeLabel = activeModule === 'video' ? 'Videos' : activeModule === 'gif' ? 'GIFs' : 'Images';
         return (
             <div className="flex-1 flex flex-col items-center justify-center text-zinc-500 border-2 border-dashed border-white/5 m-8 rounded-3xl bg-black/20">
                 <div className="w-20 h-20 rounded-2xl bg-white/5 flex items-center justify-center mb-6 shadow-2xl shadow-black/50">
                     <FileImage size={40} className="text-zinc-600" />
                 </div>
-                <h3 className="text-xl font-bold text-zinc-300 mb-2">No Images Added</h3>
-                <p className="max-w-xs text-center text-sm">Drag and drop images here or select a folder to start processing.</p>
+                <h3 className="text-xl font-bold text-zinc-300 mb-2">No {typeLabel} Added</h3>
+                <p className="max-w-xs text-center text-sm">Drag and drop files here or select a folder to start processing.</p>
             </div>
         );
     }
@@ -31,14 +35,14 @@ export function ImageGrid() {
     return (
         <div className="flex-1 p-8 overflow-y-auto">
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-                {jobs.map(job => (
+                {filteredJobs.map(job => (
                     <div
                         key={job.id}
                         className="group relative aspect-[3/4] rounded-xl overflow-hidden bg-white/5 ring-1 ring-white/10 hover:ring-blue-500/50 hover:shadow-2xl hover:shadow-blue-500/10 transition-all duration-300"
                     >
                         {/* Image Preview */}
                         <img
-                            src={`media://${job.sourcePath}`}
+                            src={job.originalMetadata.thumbnailPath ? `media://${job.originalMetadata.thumbnailPath}` : `media://${job.sourcePath}`}
                             alt="preview"
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                             loading="lazy"
@@ -87,7 +91,7 @@ export function ImageGrid() {
 
             {/* Render Modal if Editing */}
             {editingJob && (
-                <ImageEditorModal
+                <EditorModal
                     job={editingJob}
                     onClose={() => setEditingJob(null)}
                 />

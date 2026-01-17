@@ -25,7 +25,7 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
     const updateJobConfig = useBatchStore(state => state.updateJobConfig);
     const [focus, setFocus] = useState<FocusMode>(job.localConfig?.focus || 'center');
     const [fit, setFit] = useState<'cover' | 'contain' | 'contain-blur'>(job.localConfig?.fit || 'cover');
-    const [previewPresetId, setPreviewPresetId] = useState<string>('ig_story'); // Default to Story for vertical preview
+    const [previewPresetId, setPreviewPresetId] = useState<string>('ig_story');
 
     const handleSave = () => {
         updateJobConfig(job.id, { focus, fit });
@@ -44,7 +44,7 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
             case 'bottom-left': return '0% 100%';
             case 'bottom': return '50% 100%';
             case 'bottom-right': return '100% 100%';
-            default: return '50% 50%'; // Auto/Entropy fallbacks
+            default: return '50% 50%';
         }
     };
 
@@ -111,8 +111,9 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                             <img
                                 src={`media://${job.sourcePath}`}
                                 alt="Crop Preview"
-                                className="relative w-full h-full transition-all duration-300 z-10"
+                                className="relative h-full w-auto mx-auto transition-all duration-300 z-10 block"
                                 style={{
+                                    width: '100%',
                                     objectFit: fit === 'contain-blur' ? 'contain' : 'cover',
                                     objectPosition: fit === 'contain-blur' ? 'center' : getObjectPosition(focus)
                                 }}
@@ -225,7 +226,6 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                                 </div>
                             </section>
                         </div>
-
                     </div>
                 </div>
 

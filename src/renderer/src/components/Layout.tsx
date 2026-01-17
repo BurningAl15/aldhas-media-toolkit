@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 export function Layout() {
     const addFiles = useBatchStore(state => state.addFiles);
+    const progress = useBatchStore(state => state.progress);
     const [isDragging, setIsDragging] = useState(false);
 
     const handleDragOver = (e: React.DragEvent) => {
@@ -71,8 +72,11 @@ export function Layout() {
                 <ImageGrid />
 
                 {/* Progress Bar (Global) */}
-                <div className="h-1 bg-zinc-900 w-full">
-                    <div className="h-full bg-blue-600 w-0 transition-all duration-300"></div>
+                <div className="h-1 bg-zinc-900 w-full overflow-hidden">
+                    <div
+                        className="h-full bg-blue-600 transition-all duration-300 ease-out shadow-[0_0_10px_rgba(37,99,235,0.5)]"
+                        style={{ width: `${progress}%` }}
+                    ></div>
                 </div>
             </main>
         </div>

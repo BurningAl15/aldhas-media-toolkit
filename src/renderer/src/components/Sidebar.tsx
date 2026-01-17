@@ -4,6 +4,7 @@ import { useBatchStore } from '../store/useBatchStore';
 import { ModuleSelector } from './sidebar/ModuleSelector';
 import { ImagesSidebar } from './sidebar/ImagesSidebar';
 import { GifsSidebar } from './sidebar/GifsSidebar';
+import { VideoSidebar } from './sidebar/VideoSidebar';
 
 export function Sidebar() {
     const jobs = useBatchStore(state => state.jobs);
@@ -60,9 +61,11 @@ export function Sidebar() {
             )}
 
             {activeModule === 'video' && (
-                <div className="flex-1 flex items-center justify-center p-6 text-zinc-500 text-sm">
-                    Video Module Coming Soon
-                </div>
+                <VideoSidebar
+                    destination={destination}
+                    setDestination={setDestination}
+                    onExportReady={(fn) => { exportRef.current = fn; }}
+                />
             )}
 
             {/* Footer / Action */}
