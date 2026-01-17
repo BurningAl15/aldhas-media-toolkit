@@ -103,7 +103,7 @@ async function processJob(job: ImageJob, config: BatchConfig) {
     try {
         // Notify started
         parentPort?.postMessage({ type: 'job-start', jobId: job.id });
-        const sourceImage = sharp(job.sourcePath);
+        const sourceImage = sharp(job.sourcePath, { animated: true });
         // ... rest of existing logic
 
         const metadata = await sourceImage.metadata();
@@ -242,6 +242,14 @@ async function processJob(job: ImageJob, config: BatchConfig) {
                 pipeline.png({ compressionLevel: 9, palette: targetQuality < 90 });
             } else if (targetFormat === 'avif') {
                 pipeline.avif({ quality: targetQuality });
+            } else if (targetFormat === 'gif') {
+                const gifOpts = config.gifOptions || { colors: 256, dither: true, loop: 0 };
+                pipeline.gif({
+                    colours: gifOpts.colors,
+                    dither: gifOpts.dither ? 1.0 : 0.0,
+                    loop: gifOpts.loop,
+                    effort: gifOpts.effort || 7
+                });
             }
 
             if (config.globalOutput.removeMetadata) {

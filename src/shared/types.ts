@@ -1,4 +1,25 @@
-export type FileFormat = 'png' | 'jpg' | 'webp' | 'avif';
+export type FileFormat = 'png' | 'jpg' | 'webp' | 'avif' | 'gif';
+
+export type AppModule = 'image' | 'gif' | 'video';
+
+export interface ImageJob {
+    id: string;
+    sourcePath: string;
+    type: AppModule;
+    status: 'pending' | 'processing' | 'done' | 'error';
+    originalMetadata: ImageMetadata;
+    localConfig?: {
+        fit?: 'cover' | 'contain' | 'contain-blur';
+        focus?: string;
+    };
+    result?: {
+        outputPath: string;
+        finalSizeBytes: number;
+        finalWidth: number;
+        finalHeight: number;
+    };
+    error?: string;
+}
 
 export interface ResizeConfig {
     mode: 'fit' | 'fill' | 'cover' | 'contain';
@@ -30,38 +51,24 @@ export interface ImageMetadata {
     sizeBytes: number;
     format: string;
     hasTransparency: boolean;
+    isAnimated?: boolean;
+    pages?: number; // Number of frames
 }
 
-export type FocusMode = 'center' | 'top' | 'right' | 'bottom' | 'left' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'entropy' | 'attention';
+// ... FocusMode, FitMode ...
 
-// ...
-export type FitMode = 'cover' | 'contain-blur';
-
-export interface ImageJob {
-    id: string;
-    sourcePath: string; // Absolute path
-    status: 'pending' | 'processing' | 'done' | 'error';
-    originalMetadata: ImageMetadata;
-    // Per-job overrides (optional), otherwise use BatchConfig
-    localConfig?: {
-        focus?: FocusMode;
-        fit?: FitMode;
-        crop?: CropConfig;
-    };
-    // ...
-    result?: {
-        outputPath: string;
-        finalSizeBytes: number;
-        finalWidth: number;
-        finalHeight: number;
-    };
-    error?: string;
+export interface GifOptions {
+    colors: number; // 2-256
+    dither: boolean;
+    loop: number; // 0 = infinite
+    effort?: number; // 1-10 (CPU effort / Optimization level)
 }
 
 export interface BatchConfig {
     id: string; // Add ID to track specific batch runs
     targetPresets: string[]; // List of active preset IDs to apply
     globalOutput: OutputConfig;
+    gifOptions?: GifOptions; // NEW: Specific options for GIF module
     destinationFolder: string;
     concurrency?: number;
     strategy: 'overwrite' | 'append';

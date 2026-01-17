@@ -48,13 +48,16 @@ export function registerIpcHandlers(mainWindow?: BrowserWindow) {
         try {
             const metadata = await sharp(filePath).metadata();
             const stats = await fs.stat(filePath);
+            const isAnimated = metadata.pages ? metadata.pages > 1 : false;
 
             return {
                 width: metadata.width || 0,
                 height: metadata.height || 0,
                 sizeBytes: stats.size,
                 format: metadata.format || 'unknown',
-                hasTransparency: metadata.hasAlpha || false
+                hasTransparency: metadata.hasAlpha || false,
+                isAnimated: isAnimated,
+                pages: metadata.pages
             };
         } catch (error) {
             console.error(`Failed to scan image: ${filePath}`, error);

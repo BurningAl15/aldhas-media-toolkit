@@ -1,7 +1,9 @@
 import { create } from 'zustand';
-import { ImageJob, BatchConfig } from '../../../shared/types';
+import { ImageJob, BatchConfig, AppModule } from '../../../shared/types';
 
 interface BatchState {
+    activeModule: AppModule;
+    setActiveModule: (module: AppModule) => void;
     jobs: ImageJob[];
     status: 'idle' | 'processing' | 'done';
     addFiles: (paths: string[]) => Promise<void>;
@@ -14,6 +16,8 @@ interface BatchState {
 
 export const useBatchStore = create<BatchState>((set, get) => {
     // Setup listener
+    // ... existing listener code is fine as it uses get().updateJob
+
     window.electron.onBatchProgress((data: any) => {
         const { type, jobId, result, error } = data;
         if (type === 'job-start') {
@@ -43,6 +47,8 @@ export const useBatchStore = create<BatchState>((set, get) => {
     });
 
     return {
+        activeModule: 'image',
+        setActiveModule: (module) => set({ activeModule: module }),
         jobs: [],
         status: 'idle',
 
@@ -52,6 +58,7 @@ export const useBatchStore = create<BatchState>((set, get) => {
             const newJobs: ImageJob[] = paths.map(path => ({
                 id: crypto.randomUUID(),
                 sourcePath: path,
+                type: get().activeModule, // Use current module
                 status: 'pending',
                 originalMetadata: {
                     width: 0,
