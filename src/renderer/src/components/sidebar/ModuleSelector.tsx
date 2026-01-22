@@ -1,6 +1,6 @@
 import React from 'react';
 import { useBatchStore } from '../../store/useBatchStore';
-import { Image, Film, Video } from 'lucide-react';
+import { Image, Film, Video, Lock } from 'lucide-react';
 import { AppModule } from '../../../../shared/types';
 import { motion } from 'framer-motion';
 
@@ -12,6 +12,7 @@ export function ModuleSelector() {
         { id: 'image', label: 'Images', icon: <Image size={14} /> },
         { id: 'gif', label: 'GIFs', icon: <Film size={14} /> },
         { id: 'video', label: 'Video', icon: <Video size={14} /> },
+        { id: 'secure', label: 'SecurePack', icon: <Lock size={14} /> },
     ];
 
     return (

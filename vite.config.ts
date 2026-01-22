@@ -18,7 +18,7 @@ export default defineConfig({
                     build: {
                         outDir: resolve(__dirname, 'dist-electron/main'),
                         rollupOptions: {
-                            external: ['sharp'],
+                            external: ['sharp', '@aws-sdk/client-s3'],
                         },
                     },
                 },
@@ -29,7 +29,7 @@ export default defineConfig({
                     build: {
                         outDir: resolve(__dirname, 'dist-electron/main'),
                         rollupOptions: {
-                            external: ['sharp'],
+                            external: ['sharp', 'onnxruntime-node', '@imgly/background-removal-node'],
                         }
                     }
                 }

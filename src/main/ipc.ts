@@ -4,7 +4,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { Worker } from 'worker_threads';
-import { ImageMetadata, ImageJob, BatchConfig } from '../shared/types';
+import { ImageMetadata, ImageJob, BatchConfig, SecurePackJob, PackSettings, GifCreationConfig } from '../shared/types';
 
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
@@ -40,6 +40,15 @@ export function registerIpcHandlers(mainWindow?: BrowserWindow) {
     ipcMain.handle('select-folder', async () => {
         const result = await dialog.showOpenDialog({
             properties: ['openDirectory']
+        });
+        return result.filePaths[0] || null;
+    });
+
+    // 1c. Generic Open File (for SecurePack etc)
+    ipcMain.handle('dialog:openFile', async (_, options: Electron.OpenDialogOptions) => {
+        const result = await dialog.showOpenDialog({
+            properties: ['openFile'],
+            filters: options?.filters
         });
         return result.filePaths[0] || null;
     });
@@ -111,9 +120,20 @@ export function registerIpcHandlers(mainWindow?: BrowserWindow) {
                 });
             } else {
                 // Image Logic (Existing)
-                const metadata = await sharp(filePath).metadata();
+                const metadata = await sharp(filePath, { animated: true }).metadata();
                 const stats = await fs.stat(filePath);
                 const isAnimated = metadata.pages ? metadata.pages > 1 : false;
+
+                let duration: number | undefined;
+                let fps: number | undefined;
+
+                if (isAnimated && metadata.delay) {
+                    const totalDelay = metadata.delay.reduce((a, b) => a + b, 0);
+                    duration = totalDelay / 1000;
+                    // Generic FPS based on average delay handling
+                    const avgDelay = totalDelay / (metadata.pages || 1);
+                    fps = avgDelay > 0 ? Math.round(1000 / avgDelay) : undefined;
+                }
 
                 return {
                     width: metadata.width || 0,
@@ -122,7 +142,9 @@ export function registerIpcHandlers(mainWindow?: BrowserWindow) {
                     format: metadata.format || 'unknown',
                     hasTransparency: metadata.hasAlpha || false,
                     isAnimated: isAnimated,
-                    pages: metadata.pages
+                    pages: metadata.pages,
+                    duration,
+                    fps
                 };
             }
         } catch (error) {
@@ -151,10 +173,28 @@ export function registerIpcHandlers(mainWindow?: BrowserWindow) {
 
         worker.on('error', (err) => {
             console.error('Worker error:', err);
+            // Notify UI of the specific error
+            for (const job of jobs) {
+                window?.webContents.send('batch-progress', {
+                    type: 'job-error',
+                    jobId: job.id,
+                    error: err.message || String(err)
+                });
+            }
         });
 
         worker.on('exit', (code) => {
             console.log('Worker exited with code', code);
+            if (code !== 0) {
+                // If worker crashes, notify pending jobs or send a general error
+                for (const job of jobs) {
+                    window?.webContents.send('batch-progress', {
+                        type: 'job-error',
+                        jobId: job.id,
+                        error: `Worker Process Crashed (Exit Code: ${code}). Please check logs.`
+                    });
+                }
+            }
         });
 
         for (const job of jobs) {
@@ -189,4 +229,73 @@ export function registerIpcHandlers(mainWindow?: BrowserWindow) {
             worker.postMessage({ type: 'estimate', job, config });
         });
     });
+
+    // 5. Start Secure Pack
+    ipcMain.handle('start-secure-pack', async (event, job: SecurePackJob, outputIpzPath: string, password: string, settings: PackSettings) => {
+        const { runSecurePack } = await import('./modules/securePack/index');
+        const window = mainWindow || BrowserWindow.fromWebContents(event.sender);
+
+        if (window) {
+            runSecurePack(job, outputIpzPath, password, settings, window);
+        }
+    });
+
+    // 6. Unlock Secure Pack
+    ipcMain.handle('unlock-secure-pack', async (event, inputIpz: string, outputDir: string, password: string) => {
+        const { unlockSecurePack } = await import('./modules/securePack/decrypt');
+        const window = mainWindow || BrowserWindow.fromWebContents(event.sender);
+
+        if (window) {
+            unlockSecurePack(inputIpz, outputDir, password, window);
+        }
+    });
+
+    // 7. Scan Directory (Smart Analysis)
+    ipcMain.handle('scan-directory', async (event, dirPath: string) => {
+        const stats = {
+            totalFiles: 0,
+            totalSize: 0,
+            imageCount: 0,
+            videoCount: 0,
+            otherCount: 0,
+            images: [] as string[],
+            videos: [] as string[]
+        };
+
+        async function recursiveScan(dir: string) {
+            const dirents = await fs.readdir(dir, { withFileTypes: true });
+            for (const dirent of dirents) {
+                const res = path.resolve(dir, dirent.name);
+                if (dirent.isDirectory()) {
+                    await recursiveScan(res);
+                } else {
+                    stats.totalFiles++;
+                    const s = await fs.stat(res);
+                    stats.totalSize += s.size;
+
+                    const ext = path.extname(res).toLowerCase();
+                    if (['.jpg', '.jpeg', '.png', '.webp', '.avif'].includes(ext)) {
+                        stats.imageCount++;
+                        stats.images.push(res);
+                    } else if (['.mp4', '.mov', '.webm', '.mkv'].includes(ext)) {
+                        stats.videoCount++;
+                        stats.videos.push(res);
+                    } else {
+                        stats.otherCount++;
+                    }
+                }
+            }
+        }
+
+        try {
+            await recursiveScan(dirPath);
+            return stats;
+        } catch (error) {
+            console.error('Scan failed:', error);
+            throw error;
+        }
+    });
+
+    // 8. Create GIF & 9. Extract GIF Frames
+    // Integrated into 'start-batch' via worker dispatcher. Legacy handlers removed.
 }

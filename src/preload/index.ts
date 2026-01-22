@@ -13,7 +13,19 @@ const api = {
         ipcRenderer.on('batch-progress', handler);
         return () => ipcRenderer.off('batch-progress', handler);
     },
-    getPathForFile: (file: File) => import('electron').then(({ webUtils }) => webUtils.getPathForFile(file))
+    getPathForFile: (file: File) => import('electron').then(({ webUtils }) => webUtils.getPathForFile(file)),
+
+    // SecurePack
+    startSecurePack: (job: any, outputIpzPath: string, password: string, settings: any) => ipcRenderer.invoke('start-secure-pack', job, outputIpzPath, password, settings),
+
+    // Generic Callbacks (needed for SecurePackSidebar & Store)
+    invoke: (channel: string, ...args: any[]) => ipcRenderer.invoke(channel, ...args),
+    on: (channel: string, func: (...args: any[]) => void) => {
+        const subscription = (_event: any, ...args: any[]) => func(...args);
+        ipcRenderer.on(channel, subscription);
+        return () => ipcRenderer.removeListener(channel, subscription);
+    },
+    scanDirectory: (path: string) => ipcRenderer.invoke('scan-directory', path)
 }
 
 if (process.contextIsolated) {

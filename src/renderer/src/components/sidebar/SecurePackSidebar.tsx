@@ -1,0 +1,361 @@
+import React, { useEffect, useState } from 'react';
+import { FolderOpen, Lock, FileArchive, Settings as SettingsIcon, Play, RefreshCw, AlertTriangle, Unlock } from 'lucide-react';
+import { useSecurePackStore } from '../../store/useSecurePackStore';
+import { SecurePackJob } from '../../../../shared/types';
+
+export function SecurePackSidebar() {
+    const {
+        mode,
+        job,
+        outputIpzPath,
+        inputIpz,
+        unpackDest,
+        password,
+        settings,
+        isProcessing,
+        setMode,
+        setSourceFolder,
+        setOutputIpzPath,
+        setInputIpz,
+        setUnpackDest,
+        setPassword,
+        updateSettings,
+        startPack,
+        startUnpack,
+        updateProgress,
+        setJob
+    } = useSecurePackStore();
+
+    // Local state for toggling advanced settings
+    const [showSettings, setShowSettings] = useState(false);
+
+    // IPC Listener for progress
+    useEffect(() => {
+        // @ts-ignore
+        const removeListener = window.electron.on('secure-pack-progress', (updatedJob: SecurePackJob) => {
+            console.log('SecurePack Progress:', updatedJob);
+            if (!job || updatedJob.id === job.id) {
+                if (job === null) {
+                    setJob(updatedJob);
+                } else {
+                    // Update job status/progress
+                    updateProgress(updatedJob.progress);
+                    // Also update status in store if needed, but progress object has most info
+                    // We might need to sync the full job object if status changes
+                    setJob(updatedJob);
+                }
+            }
+        });
+        return () => { removeListener(); };
+    }, [job, setJob, updateProgress]);
+
+    const handleSelectSource = async () => {
+        // @ts-ignore
+        const path = await window.electron.selectFolder();
+        if (path) setSourceFolder(path);
+    };
+
+    const handleSelectOutput = async () => {
+        // @ts-ignore
+        const folder = await window.electron.selectFolder();
+        if (folder) {
+            const name = job?.sourceRoot ? job.sourceRoot.split('/').pop() : 'archive';
+            setOutputIpzPath(`${folder}/${name}.ipz`);
+        }
+    };
+
+    // Unpack Handlers
+    const handleSelectInputIpz = async () => {
+        // @ts-ignore
+        const path = await window.electron.invoke('dialog:openFile', { filters: [{ name: 'SecurePack', extensions: ['ipz'] }] });
+        if (path) setInputIpz(path);
+    };
+
+    const handleSelectUnpackDest = async () => {
+        // @ts-ignore
+        const path = await window.electron.selectFolder();
+        if (path) setUnpackDest(path);
+    };
+
+    const canStartPack = mode === 'pack' && job?.sourceRoot && outputIpzPath && password.length > 0 && !isProcessing;
+    const canStartUnpack = mode === 'unpack' && inputIpz && unpackDest && password.length > 0 && !isProcessing;
+
+    return (
+        <div className="flex-1 flex flex-col min-h-0 bg-zinc-900/50">
+            <div className="flex-1 p-6 space-y-8 overflow-y-auto custom-scrollbar">
+
+                {/* Mode Toggle */}
+                <div className="p-1 bg-black/40 rounded-xl flex gap-1 border border-white/5">
+                    <button
+                        onClick={() => setMode('pack')}
+                        className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition-all ${mode === 'pack' ? 'bg-zinc-700 text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-300'}`}
+                    >
+                        Pack & Encrypt
+                    </button>
+                    <button
+                        onClick={() => setMode('unpack')}
+                        className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition-all ${mode === 'unpack' ? 'bg-indigo-600/20 text-indigo-300 shadow-sm border border-indigo-500/20' : 'text-zinc-500 hover:text-zinc-300'}`}
+                    >
+                        Decrypt & Extract
+                    </button>
+                </div>
+
+                {mode === 'pack' ? (
+                    <>
+                        {/* PACK: Source */}
+                        <section>
+                            <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                                <FolderOpen size={12} /> Source Folder
+                            </h3>
+                            <div
+                                onClick={!isProcessing ? handleSelectSource : undefined}
+                                className={`
+                                group p-4 bg-black/40 border border-white/5 rounded-xl transition-all relative overflow-hidden
+                                ${!isProcessing ? 'hover:bg-black/60 hover:border-white/20 cursor-pointer active:scale-95' : 'opacity-50 cursor-not-allowed'}
+                            `}
+                            >
+                                <div className="flex items-center gap-3 relative z-10">
+                                    <div className="w-10 h-10 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+                                        <FolderOpen size={20} />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <p className="text-sm font-medium text-zinc-200 truncate">
+                                            {job?.sourceRoot ? job.sourceRoot.split('/').pop() : 'Select Input Folder'}
+                                        </p>
+                                        <p className="text-xs text-zinc-500 truncate">
+                                            {job?.sourceRoot || 'Recursively scans all files'}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </>
+                ) : (
+                    <>
+                        {/* UNPACK: Input File */}
+                        <section>
+                            <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                                <FileArchive size={12} /> SecurePack File
+                            </h3>
+                            <div
+                                onClick={!isProcessing ? handleSelectInputIpz : undefined}
+                                className={`
+                                group p-4 bg-black/40 border border-white/5 rounded-xl transition-all relative overflow-hidden
+                                ${!isProcessing ? 'hover:bg-black/60 hover:border-white/20 cursor-pointer active:scale-95' : 'opacity-50 cursor-not-allowed'}
+                            `}
+                            >
+                                <div className="flex items-center gap-3 relative z-10">
+                                    <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                                        <Lock size={20} />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <p className="text-sm font-medium text-zinc-200 truncate">
+                                            {inputIpz ? inputIpz.split('/').pop() : 'Select .ipz File'}
+                                        </p>
+                                        <p className="text-xs text-zinc-500 truncate">
+                                            {inputIpz || 'Encrypted Archive'}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </>
+                )}
+
+                {/* Security (Shared) */}
+                <section>
+                    <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <Lock size={12} /> {mode === 'pack' ? 'Encryption' : 'Decryption'}
+                    </h3>
+                    <div className="space-y-3">
+                        <div className="p-3 bg-white/5 rounded-xl border border-white/5 focus-within:border-indigo-500/50 transition-colors">
+                            <label className="text-xs text-zinc-400 block mb-1">Password</label>
+                            <input
+                                type="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                disabled={isProcessing}
+                                placeholder={mode === 'pack' ? "Set secure password" : "Enter password to unlock"}
+                                className="w-full bg-transparent outline-none text-white font-mono placeholder:font-sans placeholder:text-zinc-600"
+                            />
+                        </div>
+                        <div className="px-3 py-2 bg-yellow-500/5 rounded-lg border border-yellow-500/10 flex gap-2 items-start">
+                            <AlertTriangle size={14} className="text-yellow-500 mt-0.5 shrink-0" />
+                            <p className="text-[10px] text-yellow-500/80 leading-snug">
+                                {mode === 'pack'
+                                    ? "AES-256-GCM encryption. Data is irrecoverable without this password."
+                                    : "Enter the exact password used during encryption to unlock this file."}
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                {mode === 'pack' ? (
+                    <>
+                        {/* PACK: Output */}
+                        <section>
+                            <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                                <FileArchive size={12} /> Output
+                            </h3>
+                            <div
+                                onClick={!isProcessing ? handleSelectOutput : undefined}
+                                className={`
+                                    p-3 bg-white/5 rounded-xl border border-white/5 flex items-center gap-3
+                                    ${!isProcessing ? 'hover:bg-white/10 cursor-pointer' : 'opacity-50'}
+                                `}
+                            >
+                                <div className="w-8 h-8 rounded bg-zinc-800 flex items-center justify-center text-zinc-400">
+                                    <FileArchive size={16} />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <div className="text-xs text-zinc-400">Destination File (.ipz)</div>
+                                    <div className="text-sm text-zinc-200 truncate">
+                                        {outputIpzPath ? outputIpzPath.split('/').pop() : 'Select Output Location...'}
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* Pack Settings */}
+                        <section>
+                            <div
+                                onClick={() => setShowSettings(!showSettings)}
+                                className="flex items-center justify-between cursor-pointer mb-3 group"
+                            >
+                                <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-2 group-hover:text-zinc-300 transition-colors">
+                                    <SettingsIcon size={12} /> Optimization Settings
+                                </h3>
+                                <span className="text-[10px] text-zinc-600 group-hover:text-zinc-400">
+                                    {showSettings ? 'Hide' : 'Show'}
+                                </span>
+                            </div>
+
+                            {showSettings && (
+                                <div className="space-y-2 animate-in slide-in-from-top-2 fade-in duration-200">
+                                    {/* Images */}
+                                    <div className="flex items-center justify-between p-2 bg-white/5 rounded-lg">
+                                        <span className="text-xs text-zinc-300">Images</span>
+                                        <select
+                                            value={settings.optimization.images}
+                                            onChange={(e) => updateSettings({ optimization: { ...settings.optimization, images: e.target.value as any } })}
+                                            className="bg-black/40 text-xs text-white rounded px-2 py-1 border border-white/10 outline-none"
+                                        >
+                                            <option value="lossless">Lossless</option>
+                                            <option value="balanced">Balanced</option>
+                                            <option value="aggressive">Aggressive</option>
+                                        </select>
+                                    </div>
+                                    {/* Videos */}
+                                    <div className="flex items-center justify-between p-2 bg-white/5 rounded-lg">
+                                        <span className="text-xs text-zinc-300">Videos</span>
+                                        <select
+                                            value={settings.optimization.videos}
+                                            onChange={(e) => updateSettings({ optimization: { ...settings.optimization, videos: e.target.value as any } })}
+                                            className="bg-black/40 text-xs text-white rounded px-2 py-1 border border-white/10 outline-none"
+                                        >
+                                            <option value="copy">Copy (Fast)</option>
+                                            <option value="balanced">Balanced</option>
+                                            <option value="small">Smallest</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            )}
+                        </section>
+                    </>
+                ) : (
+                    <>
+                        {/* UNPACK: Output Dest */}
+                        <section>
+                            <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                                <FolderOpen size={12} /> Extraction Folder
+                            </h3>
+                            <div
+                                onClick={!isProcessing ? handleSelectUnpackDest : undefined}
+                                className={`
+                                    p-3 bg-white/5 rounded-xl border border-white/5 flex items-center gap-3
+                                    ${!isProcessing ? 'hover:bg-white/10 cursor-pointer' : 'opacity-50'}
+                                `}
+                            >
+                                <div className="w-8 h-8 rounded bg-zinc-800 flex items-center justify-center text-zinc-400">
+                                    <FolderOpen size={16} />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <div className="text-xs text-zinc-400">Extract To</div>
+                                    <div className="text-sm text-zinc-200 truncate">
+                                        {unpackDest ? unpackDest.split('/').pop() : 'Select Destination Folder...'}
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </>
+                )}
+
+                {/* Progress Monitor */}
+                {job && (
+                    <div className="bg-zinc-800/50 rounded-xl p-4 border border-white/5 space-y-3">
+                        <div className="flex justify-between items-end">
+                            <div>
+                                <div className="text-xs text-indigo-400 font-bold uppercase tracking-wider mb-1">{job.status}</div>
+                                <div className="text-sm text-white font-mono">{job.progress.currentStage || job.progress.currentFile ? `...${(job.progress.currentStage || job.progress.currentFile || "").slice(-30)}` : 'Ready'}</div>
+                            </div>
+                            <div className="text-2xl font-bold text-white/20">{job.progress.percent}%</div>
+                        </div>
+                        <div className="h-1.5 bg-zinc-700/50 rounded-full overflow-hidden">
+                            <div
+                                className={`h-full bg-indigo-500 transition-all duration-300 ${job.status === 'error' ? 'bg-red-500' : ''}`}
+                                style={{ width: `${job.progress.percent}%` }}
+                            />
+                        </div>
+                        <div className="flex justify-between text-[10px] text-zinc-500 font-mono">
+                            {mode === 'pack' && <span>{job.progress.processedFiles} / {job.progress.totalFiles} Files</span>}
+                            {mode === 'pack' && <span>{job.stats.finalSize > 0 ? `${(job.stats.finalSize / 1024 / 1024).toFixed(2)} MB` : ''}</span>}
+                        </div>
+
+                        {job.status === 'error' && (
+                            <div className="text-xs text-red-400 bg-red-500/10 p-2 rounded border border-red-500/20">
+                                Error: {job.error}
+                            </div>
+                        )}
+                    </div>
+                )}
+
+            </div>
+
+            {/* Action Footer */}
+            <div className="p-6 border-t border-white/5 bg-black/20 backdrop-blur-md">
+                <button
+                    onClick={mode === 'pack' ? startPack : startUnpack}
+                    disabled={mode === 'pack' ? !canStartPack : !canStartUnpack}
+                    className={`
+                            w-full py-4 rounded-xl font-bold flex items-center justify-center gap-2 shadow-xl transition-all duration-300
+                            ${(mode === 'pack' ? !canStartPack : !canStartUnpack)
+                            ? 'bg-zinc-800/50 text-zinc-600 cursor-not-allowed border border-white/5'
+                            : mode === 'pack'
+                                ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:scale-[1.02] active:scale-[0.98] text-white shadow-emerald-500/20 hover:shadow-emerald-500/40 border border-white/10'
+                                : 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:scale-[1.02] active:scale-[0.98] text-white shadow-indigo-500/20 hover:shadow-indigo-500/40 border border-white/10'
+                        }
+                        `}
+                >
+                    {isProcessing ? (
+                        <>
+                            <RefreshCw size={20} className="animate-spin" />
+                            <span className="truncate max-w-[200px]">
+                                {job?.progress.currentStage || 'Processing...'}
+                            </span>
+                        </>
+                    ) : mode === 'pack' ? (
+                        <>
+                            <Lock size={20} className={canStartPack ? 'fill-emerald-100/20' : ''} />
+                            <span>Create SecurePack</span>
+                        </>
+                    ) : (
+                        <>
+                            <Unlock size={20} />
+                            <span>Decrypt & Extract</span>
+                        </>
+                    )}
+                </button>
+            </div>
+        </div >
+    );
+}

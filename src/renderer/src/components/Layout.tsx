@@ -4,9 +4,15 @@ import { ImageGrid } from './ImageGrid';
 import { useBatchStore } from '../store/useBatchStore';
 import { useState } from 'react';
 
+import { SecurePackMain } from './securePack/SecurePackMain';
+
+import { useSecurePackStore } from '../store/useSecurePackStore';
+
 export function Layout() {
     const addFiles = useBatchStore(state => state.addFiles);
     const progress = useBatchStore(state => state.progress);
+    const activeModule = useBatchStore(state => state.activeModule);
+    const { setSourceFolder, setInputIpz, setMode } = useSecurePackStore();
     const [isDragging, setIsDragging] = useState(false);
 
     const handleDragOver = (e: React.DragEvent) => {
@@ -41,7 +47,39 @@ export function Layout() {
             }
         }
         console.log('Layout: Parsed paths', paths);
-        if (paths.length > 0) {
+
+        if (paths.length === 0) return;
+
+        if (activeModule === 'secure') {
+            const path = paths[0];
+            const isIpz = path.toLowerCase().endsWith('.ipz');
+            if (isIpz) {
+                setMode('unpack');
+                setInputIpz(path);
+            } else {
+                setMode('pack');
+                setSourceFolder(path);
+            }
+        } else if (activeModule === 'gif') {
+            const gifMode = useBatchStore.getState().gifMode;
+            const setGifCreateImages = useBatchStore.getState().setGifCreateImages;
+            const addGifCreateImages = useBatchStore.getState().addGifCreateImages;
+            const setGifExtractPath = useBatchStore.getState().setGifExtractPath;
+
+            if (gifMode === 'create') {
+                // If creating, add images
+                addGifCreateImages(paths.filter(p => ['.jpg', '.jpeg', '.png', '.webp'].includes(p.toLowerCase().substring(p.lastIndexOf('.')))));
+            } else if (gifMode === 'extract') {
+                // If extracting, set first GIF found
+                const gif = paths.find(p => p.toLowerCase().endsWith('.gif'));
+                if (gif) {
+                    setGifExtractPath(gif);
+                }
+            } else {
+                // Optimize mode - standard batch behavior
+                await addFiles(paths);
+            }
+        } else {
             await addFiles(paths);
         }
     };
@@ -69,7 +107,11 @@ export function Layout() {
                     </div>
                 </div>
 
-                <ImageGrid />
+                {activeModule === 'secure' ? (
+                    <SecurePackMain />
+                ) : (
+                    <ImageGrid />
+                )}
 
                 {/* Progress Bar (Global) */}
                 <div className="h-1 bg-zinc-900 w-full overflow-hidden">

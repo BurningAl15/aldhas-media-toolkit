@@ -10,11 +10,21 @@ interface BatchState {
     status: 'idle' | 'processing' | 'done';
     progress: number; // 0-100
     addFiles: (paths: string[]) => Promise<void>;
+    addJob: (job: ImageJob) => void;
     updateJob: (id: string, updates: Partial<ImageJob>) => void;
     removeJob: (id: string) => void;
     clearBatch: () => void;
     startProcessing: (config: BatchConfig) => Promise<void>;
     updateJobConfig: (id: string, config: Partial<NonNullable<ImageJob['localConfig']>>) => void;
+
+    // GIF Specific Global State (for Drag & Drop)
+    gifMode: 'optimize' | 'create' | 'extract';
+    setGifMode: (mode: 'optimize' | 'create' | 'extract') => void;
+    gifCreateImages: string[];
+    setGifCreateImages: (images: string[]) => void;
+    addGifCreateImages: (images: string[]) => void;
+    gifExtractPath: string | null;
+    setGifExtractPath: (path: string | null) => void;
 }
 
 export const useBatchStore = create<BatchState>((set, get) => {
@@ -134,6 +144,10 @@ export const useBatchStore = create<BatchState>((set, get) => {
             }
         },
 
+        addJob: (job: ImageJob) => {
+            set(state => ({ jobs: [...state.jobs, job] }));
+        },
+
         updateJob: (id, updates) => {
             set(state => ({
                 jobs: state.jobs.map(j => (j.id === id ? { ...j, ...updates } : j))
@@ -183,6 +197,15 @@ export const useBatchStore = create<BatchState>((set, get) => {
                         : j
                 )
             }));
-        }
+        },
+
+        // GIF Implementation
+        gifMode: 'optimize',
+        setGifMode: (mode) => set({ gifMode: mode }),
+        gifCreateImages: [],
+        setGifCreateImages: (images) => set({ gifCreateImages: images }),
+        addGifCreateImages: (images) => set(state => ({ gifCreateImages: [...state.gifCreateImages, ...images] })),
+        gifExtractPath: null,
+        setGifExtractPath: (path) => set({ gifExtractPath: path })
     };
 });

@@ -5,6 +5,7 @@ import { ModuleSelector } from './sidebar/ModuleSelector';
 import { ImagesSidebar } from './sidebar/ImagesSidebar';
 import { GifsSidebar } from './sidebar/GifsSidebar';
 import { VideoSidebar } from './sidebar/VideoSidebar';
+import { SecurePackSidebar } from './sidebar/SecurePackSidebar';
 
 export function Sidebar() {
     const jobs = useBatchStore(state => state.jobs);
@@ -13,6 +14,7 @@ export function Sidebar() {
 
     // Shared state between modules (like destination)
     const [destination, setDestination] = useState<string | null>(null);
+    const [canExport, setCanExport] = useState(false);
 
     // We use a ref to store the current export function of the active module
     const exportRef = useRef<(() => Promise<void>) | null>(null);
@@ -49,6 +51,7 @@ export function Sidebar() {
                     destination={destination}
                     setDestination={setDestination}
                     onExportReady={(fn) => { exportRef.current = fn; }}
+                    setCanExport={setCanExport}
                 />
             )}
 
@@ -57,6 +60,7 @@ export function Sidebar() {
                     destination={destination}
                     setDestination={setDestination}
                     onExportReady={(fn) => { exportRef.current = fn; }}
+                    setCanExport={setCanExport}
                 />
             )}
 
@@ -65,35 +69,42 @@ export function Sidebar() {
                     destination={destination}
                     setDestination={setDestination}
                     onExportReady={(fn) => { exportRef.current = fn; }}
+                    setCanExport={setCanExport}
                 />
             )}
 
-            {/* Footer / Action */}
-            <div className="p-6 border-t border-white/5 bg-black/20 backdrop-blur-md">
-                <button
-                    onClick={handleExportClick}
-                    disabled={isProcessing || jobs.length === 0 || !destination}
-                    className={`
+            {activeModule === 'secure' && (
+                <SecurePackSidebar />
+            )}
+
+            {/* Footer / Action (Hidden for SecurePack which has its own) */}
+            {activeModule !== 'secure' && (
+                <div className="p-6 border-t border-white/5 bg-black/20 backdrop-blur-md">
+                    <button
+                        onClick={handleExportClick}
+                        disabled={isProcessing || !canExport}
+                        className={`
                         w-full py-4 rounded-xl font-bold flex items-center justify-center gap-2 shadow-xl transition-all duration-300
-                        ${isProcessing || jobs.length === 0 || !destination
-                            ? 'bg-zinc-800/50 text-zinc-600 cursor-not-allowed border border-white/5'
-                            : 'bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:scale-[1.02] active:scale-[0.98] text-white shadow-blue-500/20 hover:shadow-blue-500/40 border border-white/10'
-                        }
+                        ${isProcessing || !canExport
+                                ? 'bg-zinc-800/50 text-zinc-600 cursor-not-allowed border border-white/5'
+                                : 'bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:scale-[1.02] active:scale-[0.98] text-white shadow-blue-500/20 hover:shadow-blue-500/40 border border-white/10'
+                            }
                     `}
-                >
-                    {isProcessing ? (
-                        <>
-                            <Loader2 size={20} className="animate-spin" />
-                            <span>Processing...</span>
-                        </>
-                    ) : (
-                        <>
-                            <Zap size={20} className={jobs.length > 0 && destination ? 'fill-yellow-300 text-yellow-100' : ''} />
-                            <span>Export {jobs.length > 0 ? `${jobs.length} Items` : ''}</span>
-                        </>
-                    )}
-                </button>
-            </div>
+                    >
+                        {isProcessing ? (
+                            <>
+                                <Loader2 size={20} className="animate-spin" />
+                                <span>Processing...</span>
+                            </>
+                        ) : (
+                            <>
+                                <Zap size={20} className={canExport ? 'fill-yellow-300 text-yellow-100' : ''} />
+                                <span>Export {jobs.length > 0 ? `${jobs.length} Items` : ''}</span>
+                            </>
+                        )}
+                    </button>
+                </div>
+            )}
         </aside>
     );
 }

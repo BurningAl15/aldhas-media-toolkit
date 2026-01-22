@@ -14,10 +14,12 @@
   "description": "Image Prep Tool",
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.18",
+    "@types/archiver": "^7.0.0",
     "@types/fluent-ffmpeg": "^2.1.28",
     "@types/node": "^25.0.8",
     "@types/react": "^19.2.8",
     "@types/react-dom": "^19.2.3",
+    "@types/unzipper": "^0.10.11",
     "@vitejs/plugin-react": "^5.1.2",
     "autoprefixer": "^10.4.23",
     "electron": "^39.2.7",
@@ -30,6 +32,8 @@
     "vite-plugin-electron-renderer": "^0.14.6"
   },
   "dependencies": {
+    "@imgly/background-removal-node": "^1.4.5",
+    "archiver": "^7.0.1",
     "clsx": "^2.1.1",
     "ffmpeg-static": "^5.3.0",
     "ffprobe-static": "^3.1.0",
@@ -41,7 +45,11 @@
     "sharp": "^0.34.5",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.4.0",
+    "unzipper": "^0.12.3",
     "zustand": "^5.0.10"
+  },
+  "overrides": {
+    "sharp": "$sharp"
   },
   "build": {
     "appId": "com.imageprep.app",

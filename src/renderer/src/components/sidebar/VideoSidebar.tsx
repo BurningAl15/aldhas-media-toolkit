@@ -7,11 +7,16 @@ interface VideoSidebarProps {
     destination: string | null;
     setDestination: (path: string | null) => void;
     onExportReady: (exportFn: () => Promise<void>) => void;
+    setCanExport: (canExport: boolean) => void;
 }
 
-export function VideoSidebar({ destination, setDestination, onExportReady }: VideoSidebarProps) {
+export function VideoSidebar({ destination, setDestination, onExportReady, setCanExport }: VideoSidebarProps) {
     const jobs = useBatchStore(state => state.jobs);
     const startProcessing = useBatchStore(state => state.startProcessing);
+
+    useEffect(() => {
+        setCanExport(jobs.length > 0 && !!destination);
+    }, [jobs.length, destination, setCanExport]);
 
     // Video State
     const [format, setFormat] = useState<'mp4' | 'webm' | 'gif'>('mp4');

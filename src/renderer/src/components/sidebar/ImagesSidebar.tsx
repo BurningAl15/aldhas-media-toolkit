@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FolderOpen, Plus, X, Save, CheckCircle, Settings2, Trash2, Layers, Loader2 } from 'lucide-react';
 import { useBatchStore } from '../../store/useBatchStore';
 import { BatchConfig, Preset } from '../../../../shared/types';
@@ -8,16 +8,22 @@ interface ImagesSidebarProps {
     destination: string | null;
     setDestination: (path: string | null) => void;
     onExportReady: (exportFn: () => Promise<void>) => void;
+    setCanExport: (canExport: boolean) => void;
 }
 
-export function ImagesSidebar({ destination, setDestination, onExportReady }: ImagesSidebarProps) {
+export function ImagesSidebar({ destination, setDestination, onExportReady, setCanExport }: ImagesSidebarProps) {
     const jobs = useBatchStore(state => state.jobs);
     const startProcessing = useBatchStore(state => state.startProcessing);
+
+    useEffect(() => {
+        setCanExport(jobs.length > 0 && !!destination);
+    }, [jobs.length, destination, setCanExport]);
 
     // Local State
     const [quality, setQuality] = useState(80);
     const [format, setFormat] = useState<'auto' | 'jpg' | 'png' | 'webp'>('auto');
     const [stripMetadata, setStripMetadata] = useState(true);
+    const [removeBackground, setRemoveBackground] = useState(false);
     const [selectedPresets, setSelectedPresets] = useState<string[]>(['ig_post']); // Default selection
     const [filenamePattern, setFilenamePattern] = useState('{name}');
 
@@ -54,7 +60,8 @@ export function ImagesSidebar({ destination, setDestination, onExportReady }: Im
                         quality,
                         removeMetadata: stripMetadata,
                         filenamePattern: filenamePattern,
-                        maintainTransparency: true
+                        maintainTransparency: true,
+                        removeBackground // Pass to estimate too (though estimate might ignore it or we should account for it)
                     },
                     customDefinitions: customPresets,
                     strategy: 'overwrite'
@@ -68,7 +75,7 @@ export function ImagesSidebar({ destination, setDestination, onExportReady }: Im
         }, 600); // 600ms debounce
 
         return () => clearTimeout(timer);
-    }, [jobs, quality, format, stripMetadata, selectedPresets, filenamePattern, customPresets]);
+    }, [jobs, quality, format, stripMetadata, removeBackground, selectedPresets, filenamePattern, customPresets]);
 
     const formatBytes = (bytes: number) => {
         if (bytes === 0) return '0 B';
@@ -150,6 +157,7 @@ export function ImagesSidebar({ destination, setDestination, onExportReady }: Im
                     removeMetadata: stripMetadata,
                     filenamePattern: filenamePattern,
                     maintainTransparency: true,
+                    removeBackground
                 },
                 strategy: 'overwrite',
                 concurrency: 2
@@ -157,7 +165,7 @@ export function ImagesSidebar({ destination, setDestination, onExportReady }: Im
 
             await startProcessing(config);
         });
-    }, [destination, selectedPresets, customPresets, format, quality, stripMetadata, filenamePattern, jobs, startProcessing]);
+    }, [destination, selectedPresets, customPresets, format, quality, stripMetadata, removeBackground, filenamePattern, jobs, startProcessing]);
 
 
     return (
@@ -437,6 +445,18 @@ export function ImagesSidebar({ destination, setDestination, onExportReady }: Im
                             onClick={(e) => { e.preventDefault(); setStripMetadata(!stripMetadata); }}
                         >
                             <div className={`w-4 h-4 rounded-full bg-white shadow-md transition-transform duration-300 ${stripMetadata ? 'translate-x-5' : 'translate-x-0'}`} />
+                        </div>
+                    </label>
+
+                    <label className="flex items-center justify-between p-3 bg-white/5 rounded-xl border border-white/5 cursor-pointer hover:bg-white/10 transition-colors group">
+                        <span className="text-sm text-zinc-300 group-hover:text-white transition-colors flex items-center gap-2">
+                            Remove Background <span className="px-1.5 py-0.5 rounded text-[10px] bg-purple-500/20 text-purple-300 border border-purple-500/30">AI</span>
+                        </span>
+                        <div
+                            className={`w-11 h-6 rounded-full p-1 transition-colors duration-300 ${removeBackground ? 'bg-gradient-to-r from-purple-500 to-pink-500' : 'bg-zinc-700'}`}
+                            onClick={(e) => { e.preventDefault(); setRemoveBackground(!removeBackground); }}
+                        >
+                            <div className={`w-4 h-4 rounded-full bg-white shadow-md transition-transform duration-300 ${removeBackground ? 'translate-x-5' : 'translate-x-0'}`} />
                         </div>
                     </label>
                 </div>

@@ -3,7 +3,8 @@ import { AppModule } from './types';
 export const ALLOWED_EXTENSIONS: Record<AppModule, string[]> = {
     'image': ['png', 'jpg', 'jpeg', 'webp', 'avif'],
     'gif': ['gif'],
-    'video': ['mp4', 'webm', 'mov', 'mkv']
+    'video': ['mp4', 'webm', 'mov', 'mkv'],
+    'secure': ['ipz']
 };
 
 export function filterFilesByModule(paths: string[], module: AppModule): { valid: string[], skipped: number } {

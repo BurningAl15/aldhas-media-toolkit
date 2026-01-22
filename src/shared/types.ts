@@ -1,13 +1,15 @@
 export type FileFormat = 'png' | 'jpg' | 'webp' | 'avif' | 'gif';
 
-export type AppModule = 'image' | 'gif' | 'video';
+export type AppModule = 'image' | 'gif' | 'video' | 'secure';
 
 export type FocusMode = 'center' | 'top' | 'top-left' | 'top-right' | 'left' | 'right' | 'bottom' | 'bottom-left' | 'bottom-right' | 'entropy' | 'attention';
 
 export interface ImageJob {
     id: string;
-    sourcePath: string;
+    sourcePath: string; // Primary input (or first image)
+    sourcePaths?: string[]; // For multi-file jobs (GIF creation)
     type: AppModule;
+    jobType?: 'optimize' | 'create' | 'extract'; // Specific action
     status: 'pending' | 'processing' | 'done' | 'error';
     originalMetadata: ImageMetadata;
     localConfig?: {
@@ -44,7 +46,8 @@ export interface OutputConfig {
     quality: number; // 1-100
     removeMetadata: boolean;
     maintainTransparency: boolean;
-    filenamePattern: string; // e.g., "{name}_{w}x{h}"
+    filenamePattern: string; // e.g. "{name}_{width}x{height}"
+    removeBackground?: boolean;
 }
 
 export interface ImageMetadata {
@@ -82,6 +85,7 @@ export interface BatchConfig {
     targetPresets: string[]; // List of active preset IDs to apply
     globalOutput: OutputConfig;
     gifOptions?: GifOptions; // NEW: Specific options for GIF module
+    gifCreation?: GifCreationConfig; // NEW: Creation settings
     videoOptions?: VideoOptions; // NEW: Video specific options
     destinationFolder: string;
     concurrency?: number;
@@ -101,8 +105,49 @@ export interface Preset {
 }
 
 // IPC Payload types
+export interface GifCreationConfig {
+    fps: number;
+    width?: number; // Optional, if not set use first image size
+    height?: number;
+    repeat: number; // -1 = no loop, 0 = infinite
+    quality: number;
+}
+
 export interface IpcEvents {
     'select-files': () => Promise<string[]>; // Returns paths
     'scan-image': (path: string) => Promise<ImageMetadata>;
     'start-batch': (jobs: ImageJob[], config: BatchConfig) => Promise<void>;
+    'create-gif': (imagePaths: string[], outputDir: string, config: GifCreationConfig) => Promise<{ success: boolean; path?: string; error?: string }>;
+    'extract-gif-frames': (gifPath: string, outputDir: string, format: 'png' | 'jpg') => Promise<{ success: boolean; count?: number; error?: string }>;
+}
+
+// SecurePack Module Types
+export interface SecurePackJob {
+    id: string;
+    sourceRoot: string; // The selected folder
+    status: 'idle' | 'scanning' | 'optimizing' | 'zipping' | 'encrypting' | 'done' | 'error';
+    progress: {
+        totalFiles: number;
+        processedFiles: number;
+        currentFile?: string;
+        currentStage: string;
+        percent: number;
+    };
+    stats: {
+        originalSize: number;
+        finalSize: number;
+        savedBytes: number;
+    };
+    error?: string;
+}
+
+export interface PackSettings {
+    password?: string;
+    optimization: {
+        images: 'lossless' | 'balanced' | 'aggressive';
+        videos: 'copy' | 'balanced' | 'small';
+        resizeLargerThan?: number; // e.g. 1920
+    };
+    keepOriginalExtension: boolean; // false = convert to webp/mp4
+    stopOnError: boolean;
 }
