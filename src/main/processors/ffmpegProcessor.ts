@@ -181,3 +181,87 @@ export async function extractGifFrames(gifPath: string, outputDir: string, forma
 
     return count;
 }
+
+export async function processAudioJob(job: ImageJob, config: BatchConfig, onStatus: StatusCallback) {
+    onStatus({ type: 'job-start', jobId: job.id });
+
+    try {
+        const outputDir = config.destinationFolder;
+        await fs.mkdir(outputDir, { recursive: true });
+
+        const opts = config.audioOptions || { format: 'mp3', bitrate: '128k', channels: 'stereo', normalize: false };
+
+        const baseName = path.basename(job.sourcePath, path.extname(job.sourcePath));
+        const outputPath = path.join(outputDir, `${baseName}.${opts.format}`);
+
+        await new Promise<void>((resolve, reject) => {
+            const command = ffmpeg(job.sourcePath);
+
+            // 1. Bitrate
+            const bitrateVal = parseInt(opts.bitrate); // "128k" -> 128
+            command.audioBitrate(bitrateVal); // accepts number (kbps) or string
+
+            // 2. Format
+            command.format(opts.format);
+
+            // 3. Channels
+            if (opts.channels === 'mono') {
+                command.audioChannels(1);
+            } else {
+                command.audioChannels(2);
+            }
+
+            // 4. Normalization (Loudness Normalization)
+            if (opts.normalize) {
+                // EBU R128 standard or simple peak normalization
+                // Single pass peak normalization is easier with 'loudnorm' filter (EBU R128)
+                // or 'volumedetect' + calculated gain (multi-pass).
+                // 'loudnorm' is simpler and standard for podcasts.
+                command.audioFilters('loudnorm=I=-16:TP=-1.5:LRA=11');
+            }
+
+            command.on('end', () => resolve());
+            command.on('error', (err: any) => reject(err));
+
+            command.save(outputPath);
+        });
+
+        const stats = await fs.stat(outputPath);
+
+        onStatus({
+            type: 'job-complete',
+            jobId: job.id,
+            result: {
+                outputPath: outputPath,
+                finalSizeBytes: stats.size,
+                finalWidth: 0,
+                finalHeight: 0
+            }
+        });
+
+    } catch (error) {
+        onStatus({
+            type: 'job-error',
+            jobId: job.id,
+            error: error instanceof Error ? error.message : String(error)
+        });
+    }
+}
+
+export async function scanMedia(filePath: string): Promise<{ width: number; height: number; duration: number; format: string }> {
+    return new Promise((resolve, reject) => {
+        ffmpeg.ffprobe(filePath, (err: any, metadata: any) => {
+            if (err) return reject(err);
+
+            const stream = metadata.streams.find((s: any) => s.codec_type === 'video' || s.codec_type === 'audio');
+            const format = metadata.format;
+
+            resolve({
+                width: stream?.width || 0,
+                height: stream?.height || 0,
+                duration: format.duration || 0,
+                format: format.format_name || 'unknown'
+            });
+        });
+    });
+}

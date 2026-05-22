@@ -1,7 +1,7 @@
 import { parentPort } from 'worker_threads';
 import path from 'path';
 import { processImageJob, estimateImageSize } from './processors/imageProcessor';
-import { processVideoJob, createGif, extractGifFrames } from './processors/ffmpegProcessor';
+import { processVideoJob, createGif, extractGifFrames, processAudioJob } from './processors/ffmpegProcessor';
 
 console.log('Worker Thread Started');
 
@@ -33,6 +33,8 @@ parentPort.on('message', async (message: any) => {
 
         } else if (job.type === 'video' || (config.videoOptions && ['.mp4', '.webm', '.mov'].includes(path.extname(job.sourcePath).toLowerCase()))) {
             await processVideoJob(job, config, sendMessage);
+        } else if (job.type === 'audio') {
+            await processAudioJob(job, config, sendMessage);
         } else {
             await processImageJob(job, config, sendMessage);
         }

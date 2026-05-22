@@ -71,53 +71,51 @@ export function registerIpcHandlers(mainWindow?: BrowserWindow) {
         try {
             const ext = path.extname(filePath).toLowerCase();
             const isVideo = ['.mp4', '.webm', '.mov', '.mkv'].includes(ext);
+            const isAudio = ['.mp3', '.aac', '.wav', '.ogg', '.m4a'].includes(ext);
 
-            if (isVideo) {
-                return new Promise(async (resolve, reject) => {
+            if (isVideo || isAudio) {
+                const { scanMedia } = await import('./processors/ffmpegProcessor');
+                const metadata = await scanMedia(filePath);
+
+                let thumbPath: string | undefined;
+
+                if (isVideo) {
                     const thumbDir = path.join(app.getPath('userData'), 'thumbnails');
                     await fs.mkdir(thumbDir, { recursive: true });
                     const thumbName = `${path.basename(filePath, ext)}_${Date.now()}.jpg`;
-                    const thumbPath = path.join(thumbDir, thumbName);
+                    thumbPath = path.join(thumbDir, thumbName);
 
-                    ffmpeg(filePath)
-                        .on('error', (err: any) => {
-                            console.error('Thumbnail generation failed:', err);
-                            // Proceed without thumbnail
-                            resolveMetadata(null);
-                        })
-                        .on('end', () => {
-                            resolveMetadata(thumbPath);
-                        })
-                        .screenshots({
-                            count: 1,
-                            filename: thumbName,
-                            folder: thumbDir,
-                            size: '320x?'
+                    try {
+                        await new Promise<void>((resolve, reject) => {
+                            ffmpeg(filePath)
+                                .on('error', reject)
+                                .on('end', () => resolve())
+                                .screenshots({
+                                    count: 1,
+                                    filename: thumbName,
+                                    folder: thumbDir,
+                                    size: '320x?'
+                                });
                         });
-
-                    function resolveMetadata(thumbnail: string | null) {
-                        ffmpeg.ffprobe(filePath, async (err: any, metadata: any) => {
-                            if (err) return reject(err);
-                            const stream = metadata.streams.find((s: any) => s.codec_type === 'video');
-                            const stats = await fs.stat(filePath);
-
-                            resolve({
-                                width: stream?.width || 0,
-                                height: stream?.height || 0,
-                                sizeBytes: stats.size,
-                                format: ext.replace('.', ''),
-                                hasTransparency: false,
-                                isAnimated: true,
-                                duration: metadata.format.duration,
-                                fps: stream?.r_frame_rate ? (() => {
-                                    const parts = stream.r_frame_rate.split('/');
-                                    return parts.length === 2 ? parseInt(parts[0]) / parseInt(parts[1]) : 30;
-                                })() : 30,
-                                thumbnailPath: thumbnail || undefined
-                            });
-                        });
+                    } catch (e) {
+                        console.error('Thumbnail failed', e);
+                        thumbPath = undefined;
                     }
-                });
+                }
+
+                const stats = await fs.stat(filePath);
+
+                return {
+                    width: metadata.width,
+                    height: metadata.height,
+                    sizeBytes: stats.size,
+                    format: metadata.format,
+                    hasTransparency: false,
+                    isAnimated: isVideo, // Audio is technically not animated in the visual sense
+                    duration: metadata.duration,
+                    fps: 30, // Placeholder
+                    thumbnailPath: thumbPath
+                };
             } else {
                 // Image Logic (Existing)
                 const metadata = await sharp(filePath, { animated: true }).metadata();
@@ -171,7 +169,7 @@ export function registerIpcHandlers(mainWindow?: BrowserWindow) {
             }
         });
 
-        worker.on('error', (err) => {
+        worker.on('error', (err: any) => {
             console.error('Worker error:', err);
             // Notify UI of the specific error
             for (const job of jobs) {

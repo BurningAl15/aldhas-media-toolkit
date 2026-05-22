@@ -1,6 +1,6 @@
 export type FileFormat = 'png' | 'jpg' | 'webp' | 'avif' | 'gif';
 
-export type AppModule = 'image' | 'gif' | 'video' | 'secure';
+export type AppModule = 'image' | 'gif' | 'video' | 'audio' | 'secure';
 
 export type FocusMode = 'center' | 'top' | 'top-left' | 'top-right' | 'left' | 'right' | 'bottom' | 'bottom-left' | 'bottom-right' | 'entropy' | 'attention';
 
@@ -80,6 +80,13 @@ export interface VideoOptions {
     removeAudio?: boolean;
 }
 
+export interface AudioOptions {
+    format: 'mp3' | 'aac' | 'wav' | 'ogg' | 'm4a';
+    bitrate: string; // e.g. "128k", "320k"
+    channels: 'mono' | 'stereo';
+    normalize: boolean;
+}
+
 export interface BatchConfig {
     id: string; // Add ID to track specific batch runs
     targetPresets: string[]; // List of active preset IDs to apply
@@ -87,6 +94,7 @@ export interface BatchConfig {
     gifOptions?: GifOptions; // NEW: Specific options for GIF module
     gifCreation?: GifCreationConfig; // NEW: Creation settings
     videoOptions?: VideoOptions; // NEW: Video specific options
+    audioOptions?: AudioOptions; // NEW: Audio specific options
     destinationFolder: string;
     concurrency?: number;
     strategy: 'overwrite' | 'append';

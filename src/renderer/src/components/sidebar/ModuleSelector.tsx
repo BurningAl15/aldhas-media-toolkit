@@ -1,6 +1,6 @@
 import React from 'react';
 import { useBatchStore } from '../../store/useBatchStore';
-import { Image, Film, Video, Lock } from 'lucide-react';
+import { Image, Film, Video, Lock, Music } from 'lucide-react';
 import { AppModule } from '../../../../shared/types';
 import { motion } from 'framer-motion';
 
@@ -9,10 +9,11 @@ export function ModuleSelector() {
     const setActiveModule = useBatchStore(state => state.setActiveModule);
 
     const modules: { id: AppModule; label: string; icon: React.ReactNode }[] = [
-        { id: 'image', label: 'Images', icon: <Image size={14} /> },
-        { id: 'gif', label: 'GIFs', icon: <Film size={14} /> },
-        { id: 'video', label: 'Video', icon: <Video size={14} /> },
-        { id: 'secure', label: 'SecurePack', icon: <Lock size={14} /> },
+        { id: 'image', label: 'Images', icon: <Image size={12} /> },
+        { id: 'gif', label: 'GIFs', icon: <Film size={12} /> },
+        { id: 'video', label: 'Video', icon: <Video size={12} /> },
+        { id: 'audio', label: 'Audio', icon: <Music size={12} /> },
+        { id: 'secure', label: 'SecurePack', icon: <Lock size={12} /> },
     ];
 
     return (
@@ -25,7 +26,7 @@ export function ModuleSelector() {
                             key={module.id}
                             onClick={() => setActiveModule(module.id)}
                             className={`
-                                flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-medium transition-all relative z-0
+                                flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[10px] font-medium transition-all relative z-0
                                 ${isActive ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'}
                             `}
                         >

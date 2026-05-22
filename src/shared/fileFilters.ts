@@ -4,6 +4,7 @@ export const ALLOWED_EXTENSIONS: Record<AppModule, string[]> = {
     'image': ['png', 'jpg', 'jpeg', 'webp', 'avif'],
     'gif': ['gif'],
     'video': ['mp4', 'webm', 'mov', 'mkv'],
+    'audio': ['mp3', 'aac', 'wav', 'ogg', 'm4a'],
     'secure': ['ipz']
 };
 

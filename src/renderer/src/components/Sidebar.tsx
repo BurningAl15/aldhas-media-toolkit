@@ -5,6 +5,7 @@ import { ModuleSelector } from './sidebar/ModuleSelector';
 import { ImagesSidebar } from './sidebar/ImagesSidebar';
 import { GifsSidebar } from './sidebar/GifsSidebar';
 import { VideoSidebar } from './sidebar/VideoSidebar';
+import { AudioSidebar } from './sidebar/AudioSidebar';
 import { SecurePackSidebar } from './sidebar/SecurePackSidebar';
 
 export function Sidebar() {
@@ -66,6 +67,15 @@ export function Sidebar() {
 
             {activeModule === 'video' && (
                 <VideoSidebar
+                    destination={destination}
+                    setDestination={setDestination}
+                    onExportReady={(fn) => { exportRef.current = fn; }}
+                    setCanExport={setCanExport}
+                />
+            )}
+
+            {activeModule === 'audio' && (
+                <AudioSidebar
                     destination={destination}
                     setDestination={setDestination}
                     onExportReady={(fn) => { exportRef.current = fn; }}
