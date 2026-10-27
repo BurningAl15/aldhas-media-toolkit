@@ -1,0 +1,46 @@
+# Avisos de software de terceros
+
+Este archivo resume las dependencias principales de producción registradas en `package-lock.json`. Cada dependencia conserva su propia licencia; la licencia `ISC` declarada para Image Prep no las reemplaza. Deben acompañar a cualquier distribución los textos de licencia y avisos de copyright aplicables.
+
+## Dependencias directas de producción
+
+| Paquete | Versión fijada | Licencia declarada / observación |
+| --- | ---: | --- |
+| `@imgly/background-removal-node` | 1.4.5 | AGPL-3.0 en `LICENSE.md`; el modelo ISNET se atribuye como MIT en `ThirdPartyLicenses.json`. |
+| `archiver` | 7.0.1 | MIT |
+| `clsx` | 2.1.1 | MIT |
+| `ffmpeg-static` | 5.3.0 | GPL-3.0-or-later; el binario macOS arm64 comprobado además tiene `--enable-nonfree` y declara que no es redistribuible. |
+| `ffprobe-static` | 3.1.0 | MIT para el wrapper npm; el binario macOS arm64 comprobado es un build FFmpeg con GPL-3.0. |
+| `fluent-ffmpeg` | 2.1.3 | MIT |
+| `framer-motion` | 12.26.2 | MIT |
+| `lucide-react` | 0.562.0 | ISC |
+| `react` | 19.2.3 | MIT |
+| `react-dom` | 19.2.3 | MIT |
+| `sharp` | 0.35.5 | Apache-2.0; usa el paquete nativo libvips descrito abajo. |
+| `sonner` | 2.0.7 | MIT |
+| `tailwind-merge` | 3.4.0 | MIT |
+| `unzipper` | 0.12.3 | MIT |
+| `zustand` | 5.0.10 | MIT |
+
+## Componentes nativos y transitivos relevantes
+
+| Componente | Versión fijada | Licencia / nota |
+| --- | ---: | --- |
+| `onnxruntime-node` | 1.17.3 | MIT |
+| `@img/sharp-libvips-darwin-arm64` | 1.3.4 | LGPL-3.0-or-later; incluye `libvips-cpp.8.18.7.dylib`. Véanse los [avisos de sharp-libvips](https://github.com/lovell/sharp-libvips/blob/main/THIRD-PARTY-NOTICES.md). |
+| `async` (bajo `fluent-ffmpeg`) | 0.2.10 | MIT según el archivo `LICENSE` instalado; falta el campo SPDX en el lockfile. |
+| `parse-cache-control` | 1.0.1 | BSD según el archivo `LICENSE` instalado; falta el campo SPDX en el lockfile. |
+
+El paquete de IMG.LY incluye además `ThirdPartyLicenses.json`, que atribuye el modelo ISNET a su proyecto fuente bajo MIT y `onnxruntime-web` bajo MIT. La aplicación usa `onnxruntime-node`, cuya licencia declarada también es MIT.
+
+## Fuentes de licencias
+
+- [IMG.LY Node package — AGPL-3.0](https://github.com/imgly/background-removal-js/blob/main/packages/node/LICENSE.md)
+- [IMG.LY Node package — README y configuración de recursos/modelos](https://github.com/imgly/background-removal-js/blob/main/packages/node/README.md)
+- [FFmpeg — licencias y requisitos de distribución](https://ffmpeg.org/legal.html)
+- [FFmpeg — bibliotecas de terceros y `--enable-nonfree`](https://ffmpeg.org/doxygen/4.3/md_LICENSE.html)
+- [Sharp — licencia Apache-2.0](https://github.com/lovell/sharp/blob/main/LICENSE)
+- [Sharp/libvips — avisos de bibliotecas incluidas](https://github.com/lovell/sharp-libvips/blob/main/THIRD-PARTY-NOTICES.md)
+- [ONNX Runtime Node — licencia MIT](https://github.com/microsoft/onnxruntime/blob/main/js/node/package.json)
+
+Este resumen no reemplaza las licencias completas. Para el estado del DMG macOS arm64 y las acciones pendientes, consulta [LICENSING_REVIEW.md](LICENSING_REVIEW.md).

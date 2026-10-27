@@ -75,3 +75,12 @@ npm run build:mac:unsigned
 ```
 
 Los artefactos de producción se generarán en la carpeta `release/`. Para distribuir a usuarios de macOS sin avisos de seguridad, la app debe firmarse y notarizarse con una identidad válida de Apple Developer.
+
+## Licencias y distribución
+
+El campo `ISC` de `package.json` solo declara la licencia del proyecto; no cambia las licencias de las dependencias ni de los binarios incluidos. **No publiques el DMG actual:** el FFmpeg que contiene se identifica como un build con componentes `nonfree` y declara que no es redistribuible. Además, el producto incluye componentes AGPL/GPL y una biblioteca LGPL que requieren decisiones y avisos propios.
+
+- [Revisión de licencias](LICENSING_REVIEW.md): hallazgos, evidencia local y pasos necesarios antes de distribuir.
+- [Avisos de terceros](THIRD_PARTY_NOTICES.md): versiones y licencias declaradas de las dependencias de producción principales.
+
+La revisión cubre el artefacto macOS arm64 actual. Los paquetes de Windows y Linux requieren revisar por separado sus binarios y licencias antes de publicar esas builds.
