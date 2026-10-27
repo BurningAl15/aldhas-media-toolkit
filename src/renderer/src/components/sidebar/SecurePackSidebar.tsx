@@ -107,11 +107,14 @@ export function SecurePackSidebar() {
                             <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
                                 <FolderOpen size={12} /> Source Folder
                             </h3>
-                            <div
+                            <button
+                                type="button"
+                                aria-label="Choose source folder"
+                                disabled={isProcessing}
                                 onClick={!isProcessing ? handleSelectSource : undefined}
                                 className={`
-                                group p-4 bg-black/40 border border-white/5 rounded-xl transition-all relative overflow-hidden
-                                ${!isProcessing ? 'hover:bg-black/60 hover:border-white/20 cursor-pointer active:scale-95' : 'opacity-50 cursor-not-allowed'}
+                                group w-full text-left p-4 bg-black/40 border border-white/5 rounded-xl transition-all relative overflow-hidden focus-visible:ring-2 focus-visible:ring-indigo-400
+                                ${!isProcessing ? 'hover:bg-black/60 hover:border-white/20 active:scale-95' : 'opacity-50 cursor-not-allowed'}
                             `}
                             >
                                 <div className="flex items-center gap-3 relative z-10">
@@ -127,7 +130,7 @@ export function SecurePackSidebar() {
                                         </p>
                                     </div>
                                 </div>
-                            </div>
+                            </button>
                         </section>
                     </>
                 ) : (
@@ -137,11 +140,14 @@ export function SecurePackSidebar() {
                             <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
                                 <FileArchive size={12} /> SecurePack File
                             </h3>
-                            <div
+                            <button
+                                type="button"
+                                aria-label="Choose SecurePack file"
+                                disabled={isProcessing}
                                 onClick={!isProcessing ? handleSelectInputIpz : undefined}
                                 className={`
-                                group p-4 bg-black/40 border border-white/5 rounded-xl transition-all relative overflow-hidden
-                                ${!isProcessing ? 'hover:bg-black/60 hover:border-white/20 cursor-pointer active:scale-95' : 'opacity-50 cursor-not-allowed'}
+                                group w-full text-left p-4 bg-black/40 border border-white/5 rounded-xl transition-all relative overflow-hidden focus-visible:ring-2 focus-visible:ring-emerald-400
+                                ${!isProcessing ? 'hover:bg-black/60 hover:border-white/20 active:scale-95' : 'opacity-50 cursor-not-allowed'}
                             `}
                             >
                                 <div className="flex items-center gap-3 relative z-10">
@@ -157,7 +163,7 @@ export function SecurePackSidebar() {
                                         </p>
                                     </div>
                                 </div>
-                            </div>
+                            </button>
                         </section>
                     </>
                 )}
@@ -169,8 +175,9 @@ export function SecurePackSidebar() {
                     </h3>
                     <div className="space-y-3">
                         <div className="p-3 bg-white/5 rounded-xl border border-white/5 focus-within:border-indigo-500/50 transition-colors">
-                            <label className="text-xs text-zinc-400 block mb-1">Password</label>
+                            <label htmlFor="secure-pack-password" className="text-xs text-zinc-300 block mb-1">Password</label>
                             <input
+                                id="secure-pack-password"
                                 type="password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
@@ -197,11 +204,14 @@ export function SecurePackSidebar() {
                             <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
                                 <FileArchive size={12} /> Output
                             </h3>
-                            <div
+                            <button
+                                type="button"
+                                aria-label="Choose SecurePack output location"
+                                disabled={isProcessing}
                                 onClick={!isProcessing ? handleSelectOutput : undefined}
                                 className={`
-                                    p-3 bg-white/5 rounded-xl border border-white/5 flex items-center gap-3
-                                    ${!isProcessing ? 'hover:bg-white/10 cursor-pointer' : 'opacity-50'}
+                                    w-full text-left p-3 bg-white/5 rounded-xl border border-white/5 flex items-center gap-3 focus-visible:ring-2 focus-visible:ring-indigo-400
+                                    ${!isProcessing ? 'hover:bg-white/10' : 'opacity-50'}
                                 `}
                             >
                                 <div className="w-8 h-8 rounded bg-zinc-800 flex items-center justify-center text-zinc-400">
@@ -213,14 +223,17 @@ export function SecurePackSidebar() {
                                         {outputIpzPath ? outputIpzPath.split('/').pop() : 'Select Output Location...'}
                                     </div>
                                 </div>
-                            </div>
+                            </button>
                         </section>
 
                         {/* Pack Settings */}
                         <section>
-                            <div
+                            <button
+                                type="button"
+                                aria-expanded={showSettings}
+                                aria-controls="secure-pack-settings"
                                 onClick={() => setShowSettings(!showSettings)}
-                                className="flex items-center justify-between cursor-pointer mb-3 group"
+                                className="w-full flex items-center justify-between mb-3 group focus-visible:ring-2 focus-visible:ring-indigo-400"
                             >
                                 <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-2 group-hover:text-zinc-300 transition-colors">
                                     <SettingsIcon size={12} /> Optimization Settings
@@ -228,14 +241,15 @@ export function SecurePackSidebar() {
                                 <span className="text-[10px] text-zinc-600 group-hover:text-zinc-400">
                                     {showSettings ? 'Hide' : 'Show'}
                                 </span>
-                            </div>
+                            </button>
 
                             {showSettings && (
-                                <div className="space-y-2 animate-in slide-in-from-top-2 fade-in duration-200">
+                                <div id="secure-pack-settings" className="space-y-2 animate-in slide-in-from-top-2 fade-in duration-200">
                                     {/* Images */}
                                     <div className="flex items-center justify-between p-2 bg-white/5 rounded-lg">
                                         <span className="text-xs text-zinc-300">Images</span>
                                         <select
+                                            aria-label="Image optimization level"
                                             value={settings.optimization.images}
                                             onChange={(e) => updateSettings({ optimization: { ...settings.optimization, images: e.target.value as any } })}
                                             className="bg-black/40 text-xs text-white rounded px-2 py-1 border border-white/10 outline-none"
@@ -249,6 +263,7 @@ export function SecurePackSidebar() {
                                     <div className="flex items-center justify-between p-2 bg-white/5 rounded-lg">
                                         <span className="text-xs text-zinc-300">Videos</span>
                                         <select
+                                            aria-label="Video optimization level"
                                             value={settings.optimization.videos}
                                             onChange={(e) => updateSettings({ optimization: { ...settings.optimization, videos: e.target.value as any } })}
                                             className="bg-black/40 text-xs text-white rounded px-2 py-1 border border-white/10 outline-none"
@@ -269,11 +284,14 @@ export function SecurePackSidebar() {
                             <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
                                 <FolderOpen size={12} /> Extraction Folder
                             </h3>
-                            <div
+                            <button
+                                type="button"
+                                aria-label="Choose extraction destination folder"
+                                disabled={isProcessing}
                                 onClick={!isProcessing ? handleSelectUnpackDest : undefined}
                                 className={`
-                                    p-3 bg-white/5 rounded-xl border border-white/5 flex items-center gap-3
-                                    ${!isProcessing ? 'hover:bg-white/10 cursor-pointer' : 'opacity-50'}
+                                    w-full text-left p-3 bg-white/5 rounded-xl border border-white/5 flex items-center gap-3 focus-visible:ring-2 focus-visible:ring-indigo-400
+                                    ${!isProcessing ? 'hover:bg-white/10' : 'opacity-50'}
                                 `}
                             >
                                 <div className="w-8 h-8 rounded bg-zinc-800 flex items-center justify-center text-zinc-400">
@@ -285,7 +303,7 @@ export function SecurePackSidebar() {
                                         {unpackDest ? unpackDest.split('/').pop() : 'Select Destination Folder...'}
                                     </div>
                                 </div>
-                            </div>
+                            </button>
                         </section>
                     </>
                 )}

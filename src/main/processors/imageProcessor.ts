@@ -189,12 +189,17 @@ export async function processImageJob(job: ImageJob, config: BatchConfig, onStat
 
             await pipeline.toFile(outputPath);
 
-            // Collect stats
-            const finalStats = await fs.stat(outputPath);
+            // Read output stats and dimensions from the actual generated file.
+            const [finalStats, outputMetadata] = await Promise.all([
+                fs.stat(outputPath),
+                sharp(outputPath).metadata()
+            ]);
             results.push({
                 outputPath,
                 preset: presetId,
-                size: finalStats.size
+                size: finalStats.size,
+                width: outputMetadata.width,
+                height: outputMetadata.height
             });
         }
 
@@ -206,8 +211,8 @@ export async function processImageJob(job: ImageJob, config: BatchConfig, onStat
             result: {
                 outputPath: mainResult.outputPath,
                 finalSizeBytes: mainResult.size,
-                finalWidth: 0, // Todo: get from file if needed
-                finalHeight: 0
+                finalWidth: mainResult.width,
+                finalHeight: mainResult.height
             }
         });
 

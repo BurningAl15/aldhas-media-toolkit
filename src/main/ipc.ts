@@ -30,7 +30,11 @@ export function registerIpcHandlers(mainWindow?: BrowserWindow) {
         const result = await dialog.showOpenDialog({
             properties: ['openFile', 'multiSelections'],
             filters: [
-                { name: 'Media', extensions: ['png', 'jpg', 'jpeg', 'webp', 'avif', 'gif', 'mp4', 'webm', 'mov'] }
+                { name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp', 'avif'] },
+                { name: 'GIFs', extensions: ['gif'] },
+                { name: 'Videos', extensions: ['mp4', 'webm', 'mov', 'mkv'] },
+                { name: 'Audio', extensions: ['mp3', 'aac', 'wav', 'ogg', 'm4a'] },
+                { name: 'All supported media', extensions: ['png', 'jpg', 'jpeg', 'webp', 'avif', 'gif', 'mp4', 'webm', 'mov', 'mkv', 'mp3', 'aac', 'wav', 'ogg', 'm4a'] }
             ]
         });
         return result.filePaths;
@@ -113,7 +117,7 @@ export function registerIpcHandlers(mainWindow?: BrowserWindow) {
                     hasTransparency: false,
                     isAnimated: isVideo, // Audio is technically not animated in the visual sense
                     duration: metadata.duration,
-                    fps: 30, // Placeholder
+                    fps: metadata.fps,
                     thumbnailPath: thumbPath
                 };
             } else {

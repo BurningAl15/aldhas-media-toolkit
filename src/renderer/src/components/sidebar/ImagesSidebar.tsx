@@ -175,9 +175,11 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                 <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
                     Output Folder
                 </h3>
-                <div
+                <button
+                    type="button"
+                    aria-label={destination ? 'Change output folder' : 'Choose output folder'}
                     onClick={handleSelectFolder}
-                    className="group p-4 bg-black/40 hover:bg-black/60 border border-white/5 hover:border-white/20 rounded-xl transition-all cursor-pointer relative overflow-hidden active:scale-95 shadow-inner"
+                    className="group w-full text-left p-4 bg-black/40 hover:bg-black/60 border border-white/5 hover:border-white/20 rounded-xl transition-all relative overflow-hidden active:scale-95 shadow-inner focus-visible:ring-2 focus-visible:ring-blue-400"
                 >
                     <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
@@ -194,7 +196,7 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                             </p>
                         </div>
                     </div>
-                </div>
+                </button>
             </section>
 
             {/* Presets Section */}
@@ -215,6 +217,7 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                     <div className="mb-4 p-3 bg-zinc-800/80 rounded-lg border border-blue-500/30 animate-in fade-in slide-in-from-top-2">
                         <div className="space-y-2">
                             <input
+                                aria-label="Preset name"
                                 type="text"
                                 placeholder="Preset Name"
                                 className="w-full bg-black/40 border border-white/10 rounded px-2 py-1 text-xs text-white focus:border-blue-500/50 outline-none"
@@ -224,6 +227,7 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                             <div className="flex gap-2">
                                 <div className="relative flex-1">
                                     <input
+                                        aria-label="Preset width in pixels"
                                         type="number"
                                         placeholder="W"
                                         className="w-full bg-black/40 border border-white/10 rounded px-2 py-1 text-xs text-white focus:border-blue-500/50 outline-none pl-6"
@@ -234,6 +238,7 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                                 </div>
                                 <div className="relative flex-1">
                                     <input
+                                        aria-label="Preset height in pixels"
                                         type="number"
                                         placeholder="H"
                                         className="w-full bg-black/40 border border-white/10 rounded px-2 py-1 text-xs text-white focus:border-blue-500/50 outline-none pl-6"
@@ -260,9 +265,20 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                                 {customPresets.map(preset => (
                                     <div
                                         key={preset.id}
+                                        role="checkbox"
+                                        aria-checked={selectedPresets.includes(preset.id)}
+                                        aria-label={`${preset.label}, ${preset.width} by ${preset.height}`}
+                                        tabIndex={0}
                                         onClick={() => togglePreset(preset.id)}
+                                        onKeyDown={event => {
+                                            if (event.target !== event.currentTarget) return;
+                                            if (event.key === ' ' || event.key === 'Enter') {
+                                                event.preventDefault();
+                                                togglePreset(preset.id);
+                                            }
+                                        }}
                                         className={`
-                                            relative p-3 rounded-lg border transition-all cursor-pointer flex items-center justify-between gap-3 group
+                                            relative p-3 rounded-lg border transition-all cursor-pointer flex items-center justify-between gap-3 group focus-visible:ring-2 focus-visible:ring-blue-400
                                             ${selectedPresets.includes(preset.id)
                                                 ? 'bg-blue-500/10 border-blue-500/50 text-blue-100 shadow-lg shadow-blue-500/10'
                                                 : 'bg-white/5 border-white/5 text-zinc-400 hover:bg-white/10 hover:border-white/10'}
@@ -280,8 +296,10 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                                                 <span className="text-[10px] text-zinc-500">{preset.width} x {preset.height}</span>
                                             </div>
                                         </div>
-                                        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity">
                                             <button
+                                                type="button"
+                                                aria-label={`Edit ${preset.label}`}
                                                 onClick={(e) => handleEditPreset(preset, e)}
                                                 className="p-1 hover:bg-blue-500/20 hover:text-blue-400 rounded"
                                                 title="Edit"
@@ -289,6 +307,8 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                                                 <Settings2 size={12} />
                                             </button>
                                             <button
+                                                type="button"
+                                                aria-label={`Delete ${preset.label}`}
                                                 onClick={(e) => handleDeletePreset(preset.id, e)}
                                                 className="p-1 hover:bg-red-500/20 hover:text-red-400 rounded"
                                                 title="Delete"
@@ -311,9 +331,19 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                                     return (
                                         <div
                                             key={presetId}
+                                            role="checkbox"
+                                            aria-checked={selectedPresets.includes(presetId)}
+                                            aria-label={`${preset?.label || presetId.replace(/_/g, ' ')}, ${preset?.width || ''} by ${preset?.height || ''}`}
+                                            tabIndex={0}
                                             onClick={() => togglePreset(presetId)}
+                                            onKeyDown={event => {
+                                                if (event.key === ' ' || event.key === 'Enter') {
+                                                    event.preventDefault();
+                                                    togglePreset(presetId);
+                                                }
+                                            }}
                                             className={`
-                                                relative p-3 rounded-lg border transition-all cursor-pointer flex items-center justify-between gap-3
+                                                relative p-3 rounded-lg border transition-all cursor-pointer flex items-center justify-between gap-3 focus-visible:ring-2 focus-visible:ring-blue-400
                                                 ${selectedPresets.includes(presetId)
                                                     ? 'bg-blue-500/10 border-blue-500/50 text-blue-100 shadow-lg shadow-blue-500/10'
                                                     : 'bg-white/5 border-white/5 text-zinc-400 hover:bg-white/10 hover:border-white/10'}
@@ -350,6 +380,7 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                     {/* Format Dropdown */}
                     <div className="relative">
                         <select
+                            aria-label="Image output format"
                             value={format}
                             onChange={(e) => setFormat(e.target.value as any)}
                             className="w-full bg-black/40 border border-white/10 rounded-lg p-2.5 text-xs text-white outline-none focus:border-blue-500/50 appearance-none cursor-pointer"
@@ -373,6 +404,7 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                         </div>
 
                         <input
+                            aria-label="Output filename pattern"
                             type="text"
                             value={filenamePattern}
                             onChange={(e) => setFilenamePattern(e.target.value)}
@@ -422,6 +454,7 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                         </div>
                         <div className="px-1 py-2">
                             <input
+                                aria-label="Image quality"
                                 type="range"
                                 min="10"
                                 max="100"
@@ -438,27 +471,21 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
             <section>
                 <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">Optimization</h3>
                 <div className="space-y-3">
-                    <label className="flex items-center justify-between p-3 bg-white/5 rounded-xl border border-white/5 cursor-pointer hover:bg-white/10 transition-colors group">
+                    <button type="button" role="switch" aria-checked={stripMetadata} aria-label="Strip metadata" onClick={() => setStripMetadata(!stripMetadata)} className="w-full text-left flex items-center justify-between p-3 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition-colors group focus-visible:ring-2 focus-visible:ring-emerald-400">
                         <span className="text-sm text-zinc-300 group-hover:text-white transition-colors">Strip Metadata</span>
-                        <div
-                            className={`w-11 h-6 rounded-full p-1 transition-colors duration-300 ${stripMetadata ? 'bg-gradient-to-r from-emerald-500 to-green-500' : 'bg-zinc-700'}`}
-                            onClick={(e) => { e.preventDefault(); setStripMetadata(!stripMetadata); }}
-                        >
+                        <span className={`w-11 h-6 rounded-full p-1 transition-colors duration-300 ${stripMetadata ? 'bg-gradient-to-r from-emerald-500 to-green-500' : 'bg-zinc-700'}`}>
                             <div className={`w-4 h-4 rounded-full bg-white shadow-md transition-transform duration-300 ${stripMetadata ? 'translate-x-5' : 'translate-x-0'}`} />
-                        </div>
-                    </label>
+                        </span>
+                    </button>
 
-                    <label className="flex items-center justify-between p-3 bg-white/5 rounded-xl border border-white/5 cursor-pointer hover:bg-white/10 transition-colors group">
+                    <button type="button" role="switch" aria-checked={removeBackground} aria-label="Remove background with AI" onClick={() => setRemoveBackground(!removeBackground)} className="w-full text-left flex items-center justify-between p-3 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition-colors group focus-visible:ring-2 focus-visible:ring-purple-400">
                         <span className="text-sm text-zinc-300 group-hover:text-white transition-colors flex items-center gap-2">
                             Remove Background <span className="px-1.5 py-0.5 rounded text-[10px] bg-purple-500/20 text-purple-300 border border-purple-500/30">AI</span>
                         </span>
-                        <div
-                            className={`w-11 h-6 rounded-full p-1 transition-colors duration-300 ${removeBackground ? 'bg-gradient-to-r from-purple-500 to-pink-500' : 'bg-zinc-700'}`}
-                            onClick={(e) => { e.preventDefault(); setRemoveBackground(!removeBackground); }}
-                        >
+                        <span className={`w-11 h-6 rounded-full p-1 transition-colors duration-300 ${removeBackground ? 'bg-gradient-to-r from-purple-500 to-pink-500' : 'bg-zinc-700'}`}>
                             <div className={`w-4 h-4 rounded-full bg-white shadow-md transition-transform duration-300 ${removeBackground ? 'translate-x-5' : 'translate-x-0'}`} />
-                        </div>
-                    </label>
+                        </span>
+                    </button>
                 </div>
             </section>
         </div>

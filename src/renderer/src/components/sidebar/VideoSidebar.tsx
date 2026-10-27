@@ -75,9 +75,11 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
                 <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
                     Output Folder
                 </h3>
-                <div
+                <button
+                    type="button"
+                    aria-label={destination ? 'Change output folder' : 'Choose output folder'}
                     onClick={handleSelectFolder}
-                    className="group p-4 bg-black/40 hover:bg-black/60 border border-white/5 hover:border-white/20 rounded-xl transition-all cursor-pointer relative overflow-hidden active:scale-95 shadow-inner"
+                    className="group w-full text-left p-4 bg-black/40 hover:bg-black/60 border border-white/5 hover:border-white/20 rounded-xl transition-all relative overflow-hidden active:scale-95 shadow-inner focus-visible:ring-2 focus-visible:ring-blue-400"
                 >
                     <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                     <div className="flex items-center gap-3 relative z-10">
@@ -93,7 +95,7 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
                             </p>
                         </div>
                     </div>
-                </div>
+                </button>
             </section>
 
             {/* Config Sections */}
@@ -203,6 +205,8 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
                         {['mp4', 'webm', 'gif'].map((fmt) => (
                             <button
                                 key={fmt}
+                                type="button"
+                                aria-pressed={format === fmt}
                                 onClick={() => setFormat(fmt as any)}
                                 className={`
                                     py-2 px-3 rounded-lg border text-xs font-medium uppercase transition-all
@@ -225,6 +229,7 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
                         </h3>
                     </div>
                     <select
+                        aria-label="Video output bitrate"
                         value={bitrate}
                         onChange={(e) => setBitrate(e.target.value)}
                         className="w-full bg-black/40 border border-white/10 rounded-lg p-2.5 text-xs text-white outline-none focus:border-indigo-500/50 appearance-none cursor-pointer"
@@ -244,9 +249,13 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
 
                     <div className="space-y-3">
                         {/* Audio Toggle */}
-                        <div
+                        <button
+                            type="button"
+                            role="switch"
+                            aria-label="Keep source audio"
+                            aria-checked={!removeAudio}
                             onClick={() => setRemoveAudio(!removeAudio)}
-                            className="flex items-center justify-between p-3 bg-white/5 rounded-xl border border-white/5 cursor-pointer hover:bg-white/10 transition-colors"
+                            className="w-full text-left flex items-center justify-between p-3 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition-colors focus-visible:ring-2 focus-visible:ring-blue-400"
                         >
                             <span className="text-sm text-zinc-300 flex items-center gap-2">
                                 <Volume2 size={14} className={removeAudio ? 'text-zinc-600' : 'text-zinc-300'} />
@@ -255,7 +264,7 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
                             <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${!removeAudio ? 'bg-indigo-500 border-indigo-500' : 'border-zinc-600'}`}>
                                 {!removeAudio && <Zap size={10} className="text-white bg-transparent" />}
                             </div>
-                        </div>
+                        </button>
 
                         {/* Scale */}
                         <div className="p-3 bg-white/5 rounded-xl border border-white/5">
@@ -264,6 +273,7 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
                                 <span className="text-xs text-zinc-500">{scale * 100}%</span>
                             </div>
                             <input
+                                aria-label="Video output scale"
                                 type="range"
                                 min="0.25"
                                 max="1.0"

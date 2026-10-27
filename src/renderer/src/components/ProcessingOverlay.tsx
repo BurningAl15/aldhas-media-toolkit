@@ -39,7 +39,7 @@ export function ProcessingOverlay() {
     if (!isVisible) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xl animate-in fade-in duration-300">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xl animate-in fade-in duration-300" role="status" aria-live="polite" aria-atomic="true">
             <div className="w-96 text-center space-y-6 p-8 rounded-3xl bg-white/5 border border-white/10 shadow-2xl">
 
                 {/* Icon Animation */}
@@ -60,14 +60,14 @@ export function ProcessingOverlay() {
                     </h2>
                     <p className="text-sm text-zinc-400">
                         {completedCount === totalCount
-                            ? `Successfully processed ${totalCount} images`
-                            : `Processing image ${Math.min(completedCount + 1, totalCount)} of ${totalCount}`
+                            ? `Successfully processed ${totalCount} files`
+                            : `Processing file ${Math.min(completedCount + 1, totalCount)} of ${totalCount}`
                         }
                     </p>
                 </div>
 
                 {/* Progress Bar */}
-                <div className="h-2 bg-zinc-800 rounded-full overflow-hidden relative">
+                <div className="h-2 bg-zinc-800 rounded-full overflow-hidden relative" role="progressbar" aria-label="Export progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
                     <div
                         className="absolute inset-y-0 left-0 bg-gradient-to-r from-blue-500 to-indigo-500 transition-all duration-500 ease-out"
                         style={{ width: `${progress}%` }}

@@ -101,7 +101,7 @@ export async function processVideoJob(job: ImageJob, config: BatchConfig, onStat
             command.save(outputPath);
         });
 
-        const stats = await fs.stat(outputPath);
+        const [stats, metadata] = await Promise.all([fs.stat(outputPath), scanMedia(outputPath)]);
 
         onStatus({
             type: 'job-complete',
@@ -109,8 +109,8 @@ export async function processVideoJob(job: ImageJob, config: BatchConfig, onStat
             result: {
                 outputPath: outputPath,
                 finalSizeBytes: stats.size,
-                finalWidth: 0,
-                finalHeight: 0
+                finalWidth: metadata.width || undefined,
+                finalHeight: metadata.height || undefined
             }
         });
 
@@ -234,8 +234,6 @@ export async function processAudioJob(job: ImageJob, config: BatchConfig, onStat
             result: {
                 outputPath: outputPath,
                 finalSizeBytes: stats.size,
-                finalWidth: 0,
-                finalHeight: 0
             }
         });
 
@@ -248,19 +246,24 @@ export async function processAudioJob(job: ImageJob, config: BatchConfig, onStat
     }
 }
 
-export async function scanMedia(filePath: string): Promise<{ width: number; height: number; duration: number; format: string }> {
+export async function scanMedia(filePath: string): Promise<{ width: number; height: number; duration: number; format: string; fps?: number }> {
     return new Promise((resolve, reject) => {
         ffmpeg.ffprobe(filePath, (err: any, metadata: any) => {
             if (err) return reject(err);
 
-            const stream = metadata.streams.find((s: any) => s.codec_type === 'video' || s.codec_type === 'audio');
+            const stream = metadata.streams.find((s: any) => s.codec_type === 'video') || metadata.streams.find((s: any) => s.codec_type === 'audio');
             const format = metadata.format;
+            const [fpsNumerator, fpsDenominator] = String(stream?.avg_frame_rate || stream?.r_frame_rate || '').split('/').map(Number);
+            const fps = fpsDenominator > 0 && Number.isFinite(fpsNumerator / fpsDenominator)
+                ? Math.round((fpsNumerator / fpsDenominator) * 100) / 100
+                : undefined;
 
             resolve({
                 width: stream?.width || 0,
                 height: stream?.height || 0,
                 duration: format.duration || 0,
-                format: format.format_name || 'unknown'
+                format: format.format_name || 'unknown',
+                fps: stream?.codec_type === 'video' ? fps : undefined
             });
         });
     });

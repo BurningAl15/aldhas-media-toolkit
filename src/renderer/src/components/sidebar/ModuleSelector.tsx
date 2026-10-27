@@ -18,15 +18,30 @@ export function ModuleSelector() {
 
     return (
         <div className="px-6 py-4 border-b border-white/5">
-            <div className="flex bg-black/40 p-1 rounded-xl border border-white/5">
+            <div className="flex bg-black/40 p-1 rounded-xl border border-white/5" role="tablist" aria-label="Processing tools">
                 {modules.map((module) => {
                     const isActive = activeModule === module.id;
                     return (
                         <button
                             key={module.id}
+                            role="tab"
+                            aria-selected={isActive}
+                            tabIndex={isActive ? 0 : -1}
                             onClick={() => setActiveModule(module.id)}
+                            onKeyDown={(event) => {
+                                if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                                    event.preventDefault();
+                                    const direction = event.key === 'ArrowRight' ? 1 : -1;
+                                    const currentIndex = modules.findIndex(item => item.id === activeModule);
+                                    const next = modules[(currentIndex + direction + modules.length) % modules.length];
+                                    setActiveModule(next.id);
+                                    document.getElementById(`module-tab-${next.id}`)?.focus();
+                                }
+                            }}
+                            id={`module-tab-${module.id}`}
+                            aria-controls="module-panel"
                             className={`
-                                flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[10px] font-medium transition-all relative z-0
+                                flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-all relative z-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400
                                 ${isActive ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'}
                             `}
                         >

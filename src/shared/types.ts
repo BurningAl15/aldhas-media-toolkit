@@ -19,8 +19,8 @@ export interface ImageJob {
     result?: {
         outputPath: string;
         finalSizeBytes: number;
-        finalWidth: number;
-        finalHeight: number;
+        finalWidth?: number;
+        finalHeight?: number;
     };
     error?: string;
 }

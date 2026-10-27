@@ -73,9 +73,11 @@ export function AudioSidebar({ destination, setDestination, onExportReady, setCa
                 <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
                     Output Folder
                 </h3>
-                <div
+                <button
+                    type="button"
+                    aria-label={destination ? 'Change output folder' : 'Choose output folder'}
                     onClick={handleSelectFolder}
-                    className="group p-4 bg-black/40 hover:bg-black/60 border border-white/5 hover:border-white/20 rounded-xl transition-all cursor-pointer relative overflow-hidden active:scale-95 shadow-inner"
+                    className="group w-full text-left p-4 bg-black/40 hover:bg-black/60 border border-white/5 hover:border-white/20 rounded-xl transition-all relative overflow-hidden active:scale-95 shadow-inner focus-visible:ring-2 focus-visible:ring-blue-400"
                 >
                     <div className="flex items-center gap-3 relative z-10">
                         <div className="w-10 h-10 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 group-hover:text-indigo-300 transition-colors shadow-lg shadow-indigo-900/10">
@@ -90,7 +92,7 @@ export function AudioSidebar({ destination, setDestination, onExportReady, setCa
                             </p>
                         </div>
                     </div>
-                </div>
+                </button>
             </section>
 
             {/* Config Sections */}
@@ -161,6 +163,8 @@ export function AudioSidebar({ destination, setDestination, onExportReady, setCa
                         {['mp3', 'aac', 'wav', 'ogg', 'm4a'].map((fmt) => (
                             <button
                                 key={fmt}
+                                type="button"
+                                aria-pressed={format === fmt}
                                 onClick={() => setFormat(fmt as any)}
                                 className={`
                                     py-2 px-3 rounded-lg border text-xs font-medium uppercase transition-all
@@ -181,6 +185,7 @@ export function AudioSidebar({ destination, setDestination, onExportReady, setCa
                         <Zap size={12} /> Bitrate
                     </h3>
                     <select
+                        aria-label="Audio output bitrate"
                         value={bitrate}
                         onChange={(e) => setBitrate(e.target.value)}
                         className="w-full bg-black/40 border border-white/10 rounded-lg p-2.5 text-xs text-white outline-none focus:border-indigo-500/50 appearance-none cursor-pointer"
@@ -205,6 +210,8 @@ export function AudioSidebar({ destination, setDestination, onExportReady, setCa
                             {['stereo', 'mono'].map((ch) => (
                                 <button
                                     key={ch}
+                                    type="button"
+                                    aria-pressed={channels === ch}
                                     onClick={() => setChannels(ch as any)}
                                     className={`flex-1 py-1.5 text-xs font-medium rounded-md capitalize transition-colors ${channels === ch ? 'bg-indigo-500 text-white shadow' : 'text-zinc-400 hover:text-zinc-200'
                                         }`}
@@ -215,15 +222,19 @@ export function AudioSidebar({ destination, setDestination, onExportReady, setCa
                         </div>
 
                         {/* Normalize */}
-                        <div
+                        <button
+                            type="button"
+                            role="switch"
+                            aria-label="Normalize audio"
+                            aria-checked={normalize}
                             onClick={() => setNormalize(!normalize)}
-                            className="flex items-center justify-between p-3 bg-white/5 rounded-xl border border-white/5 cursor-pointer hover:bg-white/10 transition-colors"
+                            className="w-full text-left flex items-center justify-between p-3 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition-colors focus-visible:ring-2 focus-visible:ring-blue-400"
                         >
                             <span className="text-sm text-zinc-300">Normalize Audio</span>
                             <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${normalize ? 'bg-indigo-500 border-indigo-500' : 'border-zinc-600'}`}>
                                 {normalize && <Zap size={10} className="text-white bg-transparent" />}
                             </div>
-                        </div>
+                        </button>
                     </div>
                 </div>
 

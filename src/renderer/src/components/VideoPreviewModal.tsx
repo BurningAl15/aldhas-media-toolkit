@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, Monitor } from 'lucide-react';
 import { ImageJob } from '../../../shared/types';
+import { useDialogAccessibility } from '../hooks/useDialogAccessibility';
 
 interface VideoPreviewModalProps {
     job: ImageJob;
@@ -8,17 +9,18 @@ interface VideoPreviewModalProps {
 }
 
 export function VideoPreviewModal({ job, onClose }: VideoPreviewModalProps) {
+    const dialogRef = useDialogAccessibility(onClose);
     // Basic video preview UI
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in">
-            <div className="bg-zinc-900 border border-white/10 rounded-2xl w-[900px] h-[650px] flex flex-col shadow-2xl overflow-hidden">
+        <div ref={dialogRef} tabIndex={-1} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in" role="dialog" aria-modal="true" aria-labelledby="video-preview-title">
+            <div className="bg-zinc-900 border border-white/10 rounded-2xl w-[min(900px,calc(100vw-2rem))] h-[min(650px,calc(100vh-2rem))] flex flex-col shadow-2xl overflow-hidden">
                 {/* Header */}
                 <div className="h-14 border-b border-white/5 flex items-center justify-between px-6 bg-zinc-800/50">
-                    <h2 className="font-bold text-white flex items-center gap-2">
+                    <h2 id="video-preview-title" className="font-bold text-white flex items-center gap-2">
                         <Monitor size={18} className="text-blue-400" />
                         Video Preview
                     </h2>
-                    <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full text-zinc-400 hover:text-white transition-colors">
+                    <button type="button" onClick={onClose} aria-label="Close video preview" className="p-2 hover:bg-white/10 rounded-full text-zinc-400 hover:text-white transition-colors">
                         <X size={20} />
                     </button>
                 </div>
@@ -67,7 +69,7 @@ export function VideoPreviewModal({ job, onClose }: VideoPreviewModalProps) {
 
                 {/* Footer */}
                 <div className="p-4 border-t border-white/5 bg-black/20 flex justify-end gap-3">
-                    <button onClick={onClose} className="px-4 py-2 rounded-lg text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">
+                    <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">
                         Close
                     </button>
                 </div>

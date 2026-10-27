@@ -3,6 +3,7 @@ import { X, Check, Grid3X3, Monitor, Zap } from 'lucide-react';
 import { ImageJob, FocusMode } from '../../../shared/types';
 import { PRESETS } from '../../../shared/presets';
 import { useBatchStore } from '../store/useBatchStore';
+import { useDialogAccessibility } from '../hooks/useDialogAccessibility';
 
 interface ImageEditorModalProps {
     job: ImageJob;
@@ -22,6 +23,7 @@ const FOCUS_OPTIONS: { id: FocusMode; label: string; icon?: React.ReactNode }[] 
 ];
 
 export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
+    const dialogRef = useDialogAccessibility(onClose);
     const updateJobConfig = useBatchStore(state => state.updateJobConfig);
     const [focus, setFocus] = useState<FocusMode>(job.localConfig?.focus || 'center');
     const [fit, setFit] = useState<'cover' | 'contain' | 'contain-blur'>(job.localConfig?.fit || 'cover');
@@ -52,15 +54,15 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
     const aspectRatio = (activePreset?.width && activePreset?.height) ? activePreset.width / activePreset.height : 1;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in">
-            <div className="bg-zinc-900 border border-white/10 rounded-2xl w-[900px] h-[650px] flex flex-col shadow-2xl overflow-hidden">
+        <div ref={dialogRef} tabIndex={-1} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in" role="dialog" aria-modal="true" aria-labelledby="image-editor-title">
+            <div className="bg-zinc-900 border border-white/10 rounded-2xl w-[min(900px,calc(100vw-2rem))] h-[min(650px,calc(100vh-2rem))] flex flex-col shadow-2xl overflow-hidden">
                 {/* Header */}
                 <div className="h-14 border-b border-white/5 flex items-center justify-between px-6 bg-zinc-800/50">
-                    <h2 className="font-bold text-white flex items-center gap-2">
+                    <h2 id="image-editor-title" className="font-bold text-white flex items-center gap-2">
                         <Grid3X3 size={18} className="text-blue-400" />
                         Adjust Focus Point
                     </h2>
-                    <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full text-zinc-400 hover:text-white transition-colors">
+                    <button type="button" onClick={onClose} aria-label="Close image editor" className="p-2 hover:bg-white/10 rounded-full text-zinc-400 hover:text-white transition-colors">
                         <X size={20} />
                     </button>
                 </div>
@@ -73,6 +75,7 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                         <div className="flex items-center gap-3 bg-zinc-900/80 p-2 rounded-lg border border-white/10">
                             <span className="text-xs text-zinc-400 font-medium pl-2">Preview Crop As:</span>
                             <select
+                                aria-label="Preview crop preset"
                                 value={previewPresetId}
                                 onChange={(e) => setPreviewPresetId(e.target.value)}
                                 className="bg-black/40 border border-white/10 rounded px-2 py-1 text-xs text-white outline-none focus:border-blue-500/50"
@@ -144,12 +147,16 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                             <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">Fit Mode</h3>
                             <div className="flex bg-black/40 p-1 rounded-lg border border-white/5">
                                 <button
+                                    type="button"
+                                    aria-pressed={fit === 'cover'}
                                     onClick={() => setFit('cover')}
                                     className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-md text-xs font-medium transition-all ${fit === 'cover' ? 'bg-zinc-700 text-white shadow' : 'text-zinc-500 hover:text-zinc-300'}`}
                                 >
                                     Crop to Fill
                                 </button>
                                 <button
+                                    type="button"
+                                    aria-pressed={fit === 'contain-blur'}
                                     onClick={() => setFit('contain-blur')}
                                     className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-md text-xs font-medium transition-all ${fit === 'contain-blur' ? 'bg-blue-600 text-white shadow' : 'text-zinc-500 hover:text-zinc-300'}`}
                                 >
@@ -164,13 +171,16 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                         </section>
 
                         {/* Focus Grid (Only valid for Cover) */}
-                        <div className={`transition-opacity duration-300 ${fit === 'contain-blur' ? 'opacity-30 pointer-events-none grayscale' : 'opacity-100'}`}>
+                        <div inert={fit === 'contain-blur'} className={`transition-opacity duration-300 ${fit === 'contain-blur' ? 'opacity-30 pointer-events-none grayscale' : 'opacity-100'}`}>
                             <section>
                                 <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">Manual Focus</h3>
                                 <div className="grid grid-cols-3 gap-2 aspect-square">
                                     {FOCUS_OPTIONS.map(option => (
                                         <button
                                             key={option.id}
+                                            type="button"
+                                            aria-label={`Focus ${option.label}`}
+                                            aria-pressed={focus === option.id}
                                             onClick={() => setFocus(option.id)}
                                             className={`
                                                 rounded-lg border flex flex-col items-center justify-center gap-1 transition-all
@@ -193,6 +203,8 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                                 <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">Smart Focus</h3>
                                 <div className="space-y-2">
                                     <button
+                                        type="button"
+                                        aria-pressed={focus === 'attention'}
                                         onClick={() => setFocus('attention')}
                                         className={`
                                             w-full p-3 rounded-lg border flex items-center gap-3 transition-all
@@ -209,6 +221,8 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                                     </button>
 
                                     <button
+                                        type="button"
+                                        aria-pressed={focus === 'entropy'}
                                         onClick={() => setFocus('entropy')}
                                         className={`
                                             w-full p-3 rounded-lg border flex items-center gap-3 transition-all
@@ -231,7 +245,7 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
 
                 {/* Footer */}
                 <div className="p-4 border-t border-white/5 bg-black/20 flex justify-end gap-3">
-                    <button onClick={onClose} className="px-4 py-2 rounded-lg text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">
+                    <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">
                         Cancel
                     </button>
                     <button

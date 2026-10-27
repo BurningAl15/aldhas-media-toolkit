@@ -1,10 +1,8 @@
 # Image Prep 🎨
 
-> **Versión 1.2.0 (Beta)** - *Soporte Multimedia Completo* 🎬
+> **Beta · versión del paquete 1.0.0** — Imágenes, GIF y transcodificación completa de video.
 
-**Image Prep** es una aplicación de escritorio nativa para macOS diseñada para optimizar y preparar activos digitales. Originalmente enfocada en imágenes, ahora soporta **Video y GIFs**, convirtiéndola en una herramienta "Navaja Suiza" para creadores de contenido. Construida con **Electron, React, TypeScript, Sharp y FFmpeg**.
-
-![Screenshot](https://via.placeholder.com/800x450?text=Image+Prep+Screenshot)
+**Image Prep** es una aplicación de escritorio para preparar imágenes, GIFs, video y audio, y crear archivos cifrados SecurePack. Está construida con **Electron, React, TypeScript, Sharp y FFmpeg**.
 
 ## ✨ Características Principales
 
@@ -26,19 +24,24 @@
 - **Opciones Avanzadas**: Control de Bitrate, FPS, Escalado y eliminación de audio.
 
 ### 🎞️ Módulo de GIF (v1.1)
-- **Compresión Extrema**: Control total sobre paleta de colores y dither.
-- **Slider "Effort"**: Ajusta cuánto tiempo de CPU dedicar a encontrar la mejor compresión (Nivel 1-10).
+- Optimiza GIFs, crea GIFs a partir de imágenes y extrae fotogramas.
+- Permite ajustar la paleta, el dithering y el esfuerzo de compresión.
+
+### 🎧 Audio y SecurePack
+- Convierte audio entre MP3, AAC, WAV, OGG y M4A, con controles de bitrate, canales y normalización.
+- SecurePack comprime y cifra carpetas en archivos `.ipz`, y permite extraerlos con una contraseña.
+- La eliminación de fondo descarga modelos de IA la primera vez que se usa; requiere conexión y puede tardar según la velocidad de red.
 
 ### 🛠️ Arquitectura & Rendimiento
-- **Separación de Contextos**: Cada pestaña (Image, GIF, Video) mantiene su propio estado y memoria.
-- **Workers Dedicados**: Procesamiento pesado en hilos separados para mantener la UI fluida.
-- **Strict Typing**: Base de código robusta y totalmente tipada en TypeScript.
+- Los trabajos de imagen, GIF, video y audio se procesan localmente; las operaciones pesadas usan hilos separados.
+- La interfaz agrupa las herramientas por módulo y mantiene una cola compartida de trabajos.
+- TypeScript se usa para los tipos de la app.
 
 ---
 
 ## 🛠️ Stack Tecnológico
 
-- **Frontend**: React 18, TailwindCSS v4, Zustand (Store), Sonner (Toasts).
+- **Frontend**: React 19, TailwindCSS v4, Zustand (Store), Sonner (Toasts).
 - **Core**: Electron, Node.js.
 - **Motores de Procesamiento**:
   - **Imágenes/GIFs**: `sharp` (vía `worker_threads`).
@@ -49,7 +52,7 @@
 
 ## 🏗️ Estado Actual y Deuda Técnica
 
-1.  **Video**: La funcionalidad de recorte (trimming) visual aún está en desarrollo. Actualmente solo transcodifica el archivo completo.
+1.  **Video**: Image Prep transcodifica el archivo completo. El recorte y el trimming visual aún no están disponibles; no se puede seleccionar un segmento de entrada.
 2.  **Memoria**: Se ha mejorado la gestión de memoria por pestañas, pero lotes masivos de video 4K aún podrían requerir optimización de streams.
 
 ---
@@ -63,9 +66,12 @@ npm install
 # Modo Desarrollo
 npm run dev
 
-# Compilar para Producción
-# Incluye binarios de FFmpeg automáticamente en el paquete
+# Compilar para Producción (firma automática si hay certificado instalado)
 npm run build
+
+# Crear un instalador local de macOS sin certificado de firma
+# No recomendado para distribuir a usuarios finales; macOS mostrará un aviso de seguridad.
+npm run build:mac:unsigned
 ```
 
-Los artefactos de producción se generarán en la carpeta `release/`.
+Los artefactos de producción se generarán en la carpeta `release/`. Para distribuir a usuarios de macOS sin avisos de seguridad, la app debe firmarse y notarizarse con una identidad válida de Apple Developer.

@@ -29,7 +29,7 @@ export function Sidebar() {
     };
 
     return (
-        <aside className="w-80 h-full bg-zinc-900/60 backdrop-blur-xl border-r border-white/5 flex flex-col z-20 shadow-2xl relative">
+            <aside className="w-80 h-full bg-zinc-900/60 backdrop-blur-xl border-r border-white/5 flex flex-col z-20 shadow-2xl relative" aria-label="Image Prep controls">
             {/* Header */}
             <div
                 className="h-14 border-b border-white/5 flex items-center pl-24 pr-6 gap-3 bg-gradient-to-r from-transparent to-white/5 select-none"
@@ -93,6 +93,7 @@ export function Sidebar() {
                     <button
                         onClick={handleExportClick}
                         disabled={isProcessing || !canExport}
+                        aria-label={isProcessing ? 'Processing files' : `Export ${jobs.length} items`}
                         className={`
                         w-full py-4 rounded-xl font-bold flex items-center justify-center gap-2 shadow-xl transition-all duration-300
                         ${isProcessing || !canExport

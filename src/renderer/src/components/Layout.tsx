@@ -93,11 +93,14 @@ export function Layout() {
         >
             {isDragging && (
                 <div className="absolute inset-0 bg-blue-500/20 z-50 pointer-events-none border-4 border-blue-500 backdrop-blur-sm flex items-center justify-center">
-                    <h2 className="text-3xl font-bold text-blue-100 animate-pulse">Drop images to import</h2>
+                    <div role="status" aria-live="polite" className="text-center">
+                        <h2 className="text-3xl font-bold text-blue-100">Drop files to import</h2>
+                        <p className="mt-2 text-base text-blue-100/80">Images, GIFs, video, or audio depending on the selected tool</p>
+                    </div>
                 </div>
             )}
             <Sidebar />
-            <main className="flex-1 flex flex-col relative">
+            <main id="module-panel" role="tabpanel" aria-labelledby={`module-tab-${activeModule}`} className="flex-1 flex flex-col relative">
                 {/* Top Bar / Header could go here */}
                 <div className="h-14 border-b border-zinc-900/50 flex items-center px-6 justify-between bg-zinc-950/50 backdrop-blur z-10">
                     <h2 className="text-sm font-medium text-zinc-400">Batch #001</h2>

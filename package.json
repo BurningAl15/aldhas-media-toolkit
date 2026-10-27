@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "rm -rf dist release && tsc && vite build && electron-builder",
+    "build:mac:unsigned": "CSC_IDENTITY_AUTO_DISCOVERY=false npm run build",
     "preview": "vite preview"
   },
   "keywords": [],

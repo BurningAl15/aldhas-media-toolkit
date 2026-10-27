@@ -227,6 +227,8 @@ export function GifsSidebar({ destination, setDestination, onExportReady, setCan
                     {(['optimize', 'create', 'extract'] as const).map(m => (
                         <button
                             key={m}
+                            type="button"
+                            aria-pressed={gifMode === m}
                             onClick={() => setGifMode(m)}
                             className={`flex-1 py-1.5 rounded-lg text-xs font-medium capitalize transition-all ${gifMode === m
                                 ? 'bg-purple-600/20 text-purple-300 shadow-sm border border-purple-500/20'
@@ -246,9 +248,11 @@ export function GifsSidebar({ destination, setDestination, onExportReady, setCan
                     <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
                         {gifMode === 'extract' ? 'Output Folder' : 'Destination'}
                     </h3>
-                    <div
+                    <button
+                        type="button"
+                        aria-label={destination ? 'Change output folder' : 'Choose output folder'}
                         onClick={handleSelectFolder}
-                        className="group p-4 bg-black/40 hover:bg-black/60 border border-white/5 hover:border-white/20 rounded-xl transition-all cursor-pointer relative overflow-hidden active:scale-95 shadow-inner"
+                        className="group w-full text-left p-4 bg-black/40 hover:bg-black/60 border border-white/5 hover:border-white/20 rounded-xl transition-all relative overflow-hidden active:scale-95 shadow-inner focus-visible:ring-2 focus-visible:ring-blue-400"
                     >
                         <div className="flex items-center gap-3 relative z-10">
                             <div className="w-10 h-10 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
@@ -263,7 +267,7 @@ export function GifsSidebar({ destination, setDestination, onExportReady, setCan
                                 </p>
                             </div>
                         </div>
-                    </div>
+                    </button>
                 </section>
 
                 {gifMode === 'optimize' && (
@@ -278,6 +282,7 @@ export function GifsSidebar({ destination, setDestination, onExportReady, setCan
                                     <span className="text-xs font-mono text-purple-400 bg-purple-500/10 px-1.5 rounded border border-purple-500/20">{colors}</span>
                                 </div>
                                 <input
+                                    aria-label="Maximum GIF colors"
                                     type="range"
                                     min="2"
                                     max="256"
@@ -298,6 +303,7 @@ export function GifsSidebar({ destination, setDestination, onExportReady, setCan
                                     <span className="text-xs font-mono text-purple-400 bg-purple-500/10 px-1.5 rounded border border-purple-500/20">{effort}</span>
                                 </div>
                                 <input
+                                    aria-label="GIF compression effort"
                                     type="range"
                                     min="1"
                                     max="10"
@@ -307,7 +313,11 @@ export function GifsSidebar({ destination, setDestination, onExportReady, setCan
                                     className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-purple-500 hover:accent-purple-400"
                                 />
                             </div>
-                            <div
+                            <button
+                                type="button"
+                                role="switch"
+                                aria-label="Dithering"
+                                aria-checked={dither}
                                 className="flex items-center justify-between p-3 bg-white/5 rounded-xl border border-white/5 cursor-pointer hover:bg-white/10 transition-colors mb-3"
                                 onClick={() => setDither(!dither)}
                             >
@@ -315,13 +325,14 @@ export function GifsSidebar({ destination, setDestination, onExportReady, setCan
                                 <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${dither ? 'bg-purple-500 border-purple-500' : 'border-zinc-600'}`}>
                                     {dither && <CheckSquare size={10} className="text-white" />}
                                 </div>
-                            </div>
+                            </button>
                             <div className="p-3 bg-white/5 rounded-xl border border-white/5">
                                 <div className="flex items-center justify-between mb-2">
                                     <span className="text-sm text-zinc-300 flex items-center gap-2"><Repeat size={14} /> Loops</span>
                                     <span className="text-xs text-zinc-500">{loop === 0 ? 'Infinite' : `${loop}x`}</span>
                                 </div>
                                 <input
+                                    aria-label="GIF loop count"
                                     type="range"
                                     min="0"
                                     max="10"
@@ -345,10 +356,10 @@ export function GifsSidebar({ destination, setDestination, onExportReady, setCan
                                 </button>
                             </h3>
                             {gifCreateImages.length === 0 ? (
-                                <div onClick={handleAddImages} className="h-32 border-2 border-dashed border-zinc-700 hover:border-zinc-500 rounded-xl flex flex-col items-center justify-center text-zinc-500 cursor-pointer transition-colors bg-white/5">
+                                <button type="button" onClick={handleAddImages} className="w-full h-32 border-2 border-dashed border-zinc-700 hover:border-zinc-500 rounded-xl flex flex-col items-center justify-center text-zinc-400 transition-colors bg-white/5 focus-visible:ring-2 focus-visible:ring-purple-400">
                                     <Plus size={24} className="mb-2 opacity-50" />
-                                    <span className="text-xs">Add Images</span>
-                                </div>
+                                    <span className="text-sm">Add images</span>
+                                </button>
                             ) : (
                                 <div className="space-y-2">
                                     {gifCreateImages.map((img, i) => (
@@ -359,7 +370,7 @@ export function GifsSidebar({ destination, setDestination, onExportReady, setCan
                                             <div className="flex-1 min-w-0 text-xs text-zinc-300 truncate">
                                                 {img.split('/').pop()}
                                             </div>
-                                            <button onClick={() => setGifCreateImages(gifCreateImages.filter((_, idx) => idx !== i))} className="text-zinc-500 hover:text-red-400">
+                                            <button type="button" aria-label={`Remove ${img.split('/').pop()} from GIF frames`} onClick={() => setGifCreateImages(gifCreateImages.filter((_, idx) => idx !== i))} className="text-zinc-500 hover:text-red-400">
                                                 <Trash2 size={14} />
                                             </button>
                                         </div>
@@ -378,6 +389,7 @@ export function GifsSidebar({ destination, setDestination, onExportReady, setCan
                                 <div className="p-3 bg-white/5 rounded-xl border border-white/5">
                                     <label className="text-[10px] text-zinc-500 uppercase font-bold block mb-1">FPS</label>
                                     <input
+                                        aria-label="GIF frame rate"
                                         type="number"
                                         value={createFps}
                                         onChange={(e) => setCreateFps(Number(e.target.value))}
@@ -387,6 +399,7 @@ export function GifsSidebar({ destination, setDestination, onExportReady, setCan
                                 <div className="p-3 bg-white/5 rounded-xl border border-white/5">
                                     <label className="text-[10px] text-zinc-500 uppercase font-bold block mb-1">Loops</label>
                                     <select
+                                        aria-label="GIF loop behavior"
                                         value={createLoop}
                                         onChange={(e) => setCreateLoop(Number(e.target.value))}
                                         className="w-full bg-transparent text-sm text-white outline-none [&>option]:bg-zinc-900"
@@ -408,9 +421,11 @@ export function GifsSidebar({ destination, setDestination, onExportReady, setCan
                             <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
                                 <Film size={12} /> Source GIF
                             </h3>
-                            <div
+                            <button
+                                type="button"
+                                aria-label="Choose a GIF to extract frames from"
                                 onClick={handleSelectGifToExtract}
-                                className="group p-4 bg-black/40 hover:bg-black/60 border border-white/5 hover:border-white/20 rounded-xl transition-all cursor-pointer relative overflow-hidden active:scale-95 shadow-inner"
+                                className="group w-full text-left p-4 bg-black/40 hover:bg-black/60 border border-white/5 hover:border-white/20 rounded-xl transition-all relative overflow-hidden active:scale-95 shadow-inner focus-visible:ring-2 focus-visible:ring-emerald-400"
                             >
                                 <div className="flex items-center gap-3 relative z-10">
                                     <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
@@ -425,7 +440,7 @@ export function GifsSidebar({ destination, setDestination, onExportReady, setCan
                                         </p>
                                     </div>
                                 </div>
-                            </div>
+                            </button>
                         </div>
 
                         <div>
