@@ -85,9 +85,17 @@ export const useBatchStore = create<BatchState>((set, get) => {
 
             if (completed === jobs.length) {
                 set({ status: 'done', progress: 100 });
-                toast.success('Batch Processing Complete', {
-                    description: `Processed ${completed} files successfully.`
-                });
+                const failed = jobs.filter(j => j.status === 'error').length;
+                const succeeded = completed - failed;
+                if (failed > 0) {
+                    toast.error('Batch finished with errors', {
+                        description: `${succeeded} succeeded, ${failed} failed.`
+                    });
+                } else {
+                    toast.success('Batch Processing Complete', {
+                        description: `Processed ${succeeded} files successfully.`
+                    });
+                }
             }
         }
     });

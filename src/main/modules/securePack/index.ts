@@ -77,8 +77,6 @@ export async function runSecurePack(
     window.webContents.send('secure-pack-progress', { ...job, status: 'scanning' });
 
     let worker: Worker | null = null;
-    let encryptionEnded = false;
-
     try {
         // 0. Worker Setup
         const workerPath = getWorkerPath();
@@ -268,18 +266,38 @@ export async function runSecurePack(
         // 6. Finalize
         window.webContents.send('secure-pack-progress', { ...job, status: 'encrypting' });
 
-        await archive.finalize();
+        // Attach completion listeners before finalizing. Small archives can
+        // finish the cipher synchronously relative to finalize(), otherwise
+        // the `end` event can be missed and the UI remains stuck at 100%.
+        const encryptionComplete = new Promise<void>((resolve, reject) => {
+            let settled = false;
+            const fail = (error: Error) => {
+                if (settled) return;
+                settled = true;
+                output.destroy();
+                reject(error);
+            };
 
-        await new Promise<void>((resolve, reject) => {
-            cipher.on('end', () => {
-                const tag = cipher.getAuthTag();
-                output.write(tag);
-                output.end();
-                encryptionEnded = true;
+            output.once('error', fail);
+            cipher.once('error', fail);
+            archive.once('error', fail);
+            output.once('finish', () => {
+                if (settled) return;
+                settled = true;
                 resolve();
             });
-            cipher.on('error', reject);
+            cipher.once('end', () => {
+                try {
+                    output.write(cipher.getAuthTag());
+                    output.end();
+                } catch (error) {
+                    fail(error instanceof Error ? error : new Error(String(error)));
+                }
+            });
         });
+
+        await archive.finalize();
+        await encryptionComplete;
 
         // Cleanup Temps
         for (const t of tempFilesToDelete) {

@@ -1,5 +1,8 @@
 import fs from 'fs';
 import crypto from 'crypto';
+import os from 'os';
+import path from 'path';
+import { pipeline } from 'stream/promises';
 import unzipper from 'unzipper';
 import { BrowserWindow } from 'electron';
 
@@ -16,6 +19,8 @@ export async function unlockSecurePack(
         id: 'decrypt', status: 'scanning',
         progress: { percent: 0, currentStage: 'Reading Header' }
     });
+
+    let temporaryDirectory: string | undefined;
 
     try {
         const stats = await fs.promises.stat(inputIpzPath);
@@ -60,7 +65,9 @@ export async function unlockSecurePack(
         const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
         decipher.setAuthTag(tagBuf);
 
-        // 4. Stream & Unzip
+        // 4. Decrypt to a temporary archive first. GCM only authenticates the
+        // payload when the stream reaches its end; extracting before then could
+        // write unauthenticated or partial files into the user's destination.
         // Read from 33 to FILE_SIZE - 16
         const readStream = fs.createReadStream(inputIpzPath, {
             start: 33,
@@ -69,20 +76,25 @@ export async function unlockSecurePack(
 
         window.webContents.send('secure-pack-progress', {
             id: 'decrypt', status: 'optimizing', // Reusing status keys
-            progress: { percent: 10, currentStage: 'Decrypting & Extracting...' }
+            progress: { percent: 10, currentStage: 'Decrypting & verifying...' }
         });
 
-        const unzipStream = unzipper.Extract({ path: outputDir });
+        temporaryDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'image-prep-securepack-'));
+        const decryptedArchivePath = path.join(temporaryDirectory, 'archive.zip');
 
-        // Pipeline: Read -> Decrypt -> Unzip
-        await new Promise<void>((resolve, reject) => {
-            readStream
-                .pipe(decipher)
-                .on('error', (err) => reject(new Error('Decryption Failed: ' + err.message)))
-                .pipe(unzipStream)
-                .on('close', resolve) // Unzipper emits close when done
-                .on('error', reject);
+        // pipeline waits for decipher.final(), which verifies the GCM tag.
+        // The destination folder stays untouched on a bad password or corrupt file.
+        await pipeline(readStream, decipher, fs.createWriteStream(decryptedArchivePath));
+
+        window.webContents.send('secure-pack-progress', {
+            id: 'decrypt', status: 'optimizing',
+            progress: { percent: 70, currentStage: 'Extracting verified archive...' }
         });
+
+        await pipeline(
+            fs.createReadStream(decryptedArchivePath),
+            unzipper.Extract({ path: outputDir })
+        );
 
         window.webContents.send('secure-pack-progress', {
             id: 'decrypt', status: 'done',
@@ -96,5 +108,10 @@ export async function unlockSecurePack(
             id: 'decrypt', status: 'error', error: String(error)
         });
         throw error;
+    } finally {
+        if (temporaryDirectory) {
+            await fs.promises.rm(temporaryDirectory, { recursive: true, force: true })
+                .catch((cleanupError) => console.warn('[SecurePack] Temporary file cleanup failed:', cleanupError));
+        }
     }
 }

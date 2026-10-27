@@ -18,7 +18,11 @@ export default defineConfig({
                     build: {
                         outDir: resolve(__dirname, 'dist-electron/main'),
                         rollupOptions: {
-                            external: ['sharp', '@aws-sdk/client-s3'],
+                            // Keep unzipper in Node's runtime module loader. Bundling its
+                            // CommonJS entry lifts its optional S3-only dependency into
+                            // a top-level import, which breaks local archive extraction
+                            // when @aws-sdk/client-s3 is not installed.
+                            external: ['sharp', 'unzipper'],
                         },
                     },
                 },

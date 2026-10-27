@@ -1,5 +1,7 @@
 import fs from 'fs/promises';
 import path from 'path';
+import os from 'os';
+import sharp from 'sharp';
 import { createRequire } from 'module';
 import { ImageJob, BatchConfig, GifCreationConfig } from '../../shared/types';
 import { getMediaBinaries } from '../mediaBinaries';
@@ -118,29 +120,63 @@ export async function processVideoJob(job: ImageJob, config: BatchConfig, onStat
 }
 
 export async function createGif(imagePaths: string[], outputDir: string, config: GifCreationConfig): Promise<string> {
-    const listPath = path.join(outputDir, `temp_file_list_${Date.now()}.txt`);
+    await fs.mkdir(outputDir, { recursive: true });
+    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'imageprep-gif-'));
+    const listPath = path.join(tempDir, 'frames.txt');
+    const outputPath = path.join(outputDir, `animation_${Date.now()}.gif`);
+    let completed = false;
 
     try {
-        await fs.mkdir(outputDir, { recursive: true });
-
         const frameDuration = 1 / (config.fps || 10);
+        const firstMetadata = await sharp(imagePaths[0]).metadata();
+        const sourceWidth = firstMetadata.width || 1;
+        const sourceHeight = firstMetadata.height || 1;
+        const targetWidth = config.width
+            ? Math.max(1, Math.round(config.width))
+            : config.height
+                ? Math.max(1, Math.round(config.height * sourceWidth / sourceHeight))
+                : sourceWidth;
+        const targetHeight = config.height
+            ? Math.max(1, Math.round(config.height))
+            : config.width
+                ? Math.max(1, Math.round(config.width * sourceHeight / sourceWidth))
+                : sourceHeight;
+
+        // The concat demuxer reads every image as the first frame's codec, so
+        // mixed JPEG/PNG/WebP inputs can silently produce empty GIFs. Normalize
+        // all frames to PNG with matching dimensions before passing them on.
+        const normalizedFrames: string[] = [];
+        for (const [index, imagePath] of imagePaths.entries()) {
+            const framePath = path.join(tempDir, `frame_${String(index + 1).padStart(5, '0')}.png`);
+            await sharp(imagePath)
+                .rotate()
+                .resize(targetWidth, targetHeight, {
+                    fit: 'contain',
+                    background: { r: 0, g: 0, b: 0, alpha: 0 }
+                })
+                // Keep a consistent pixel format across all frames. Without
+                // this, JPEG (RGB) followed by PNG (RGBA) makes FFmpeg rebuild
+                // the palette graph mid-stream and can silently drop frames.
+                .ensureAlpha()
+                .png()
+                .toFile(framePath);
+            normalizedFrames.push(framePath);
+        }
 
         // Format: 
         // file 'path'
         // duration 0.5
-        const fileContent = imagePaths.map(p => `file '${p}'\nduration ${frameDuration}`).join('\n');
+        const fileContent = normalizedFrames.map(p => `file '${p}'\nduration ${frameDuration}`).join('\n');
         // Add last file again to ensure the last frame is shown for its duration
-        const finalContent = fileContent + `\nfile '${imagePaths[imagePaths.length - 1]}'`;
+        const finalContent = fileContent + `\nfile '${normalizedFrames[normalizedFrames.length - 1]}'`;
 
         await fs.writeFile(listPath, finalContent);
-
-        const outputPath = path.join(outputDir, `animation_${Date.now()}.gif`);
 
         await new Promise<void>((resolve, reject) => {
             ffmpeg(listPath)
                 .inputOptions(['-f concat', '-safe 0'])
                 .complexFilter([
-                    `fps=${config.fps || 10},scale=${config.width || -1}:${config.height || -1}:flags=lanczos,split [a][b];[a] palettegen [p];[b][p] paletteuse`
+                    `fps=${config.fps || 10},scale=${targetWidth}:${targetHeight}:flags=lanczos,split [a][b];[a] palettegen [p];[b][p] paletteuse`
                 ])
                 .outputOption('-loop', String(config.repeat ?? 0))
                 .save(outputPath)
@@ -148,11 +184,12 @@ export async function createGif(imagePaths: string[], outputDir: string, config:
                 .on('error', (err: any) => reject(err));
         });
 
+        completed = true;
         return outputPath;
 
     } finally {
-        // Always cleanup temp list
-        await fs.unlink(listPath).catch(() => { });
+        await fs.rm(tempDir, { recursive: true, force: true }).catch(() => { });
+        if (!completed) await fs.unlink(outputPath).catch(() => { });
     }
 }
 

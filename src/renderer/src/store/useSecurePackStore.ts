@@ -115,7 +115,30 @@ export const useSecurePackStore = create<SecurePackState>((set, get) => ({
         settings: { ...state.settings, ...partial }
     })),
 
-    setJob: (job) => set({ job }),
+    setJob: (job) => set((state) => {
+        const previousJob = state.job?.id === job.id ? state.job : null;
+        const mergedJob: SecurePackJob = {
+            ...previousJob,
+            ...job,
+            progress: {
+                totalFiles: job.progress?.totalFiles ?? previousJob?.progress.totalFiles ?? 0,
+                processedFiles: job.progress?.processedFiles ?? previousJob?.progress.processedFiles ?? 0,
+                percent: job.progress?.percent ?? previousJob?.progress.percent ?? 0,
+                currentStage: job.progress?.currentStage ?? previousJob?.progress.currentStage ?? '',
+                currentFile: job.progress?.currentFile ?? previousJob?.progress.currentFile
+            },
+            stats: {
+                originalSize: job.stats?.originalSize ?? previousJob?.stats.originalSize ?? 0,
+                finalSize: job.stats?.finalSize ?? previousJob?.stats.finalSize ?? 0,
+                savedBytes: job.stats?.savedBytes ?? previousJob?.stats.savedBytes ?? 0
+            }
+        };
+
+        return {
+            job: mergedJob,
+            ...(job.status === 'done' || job.status === 'error' ? { isProcessing: false } : {})
+        };
+    }),
 
     updateProgress: (progress) => set(state => state.job ? ({
         job: { ...state.job, progress }

@@ -133,7 +133,11 @@ export function registerIpcHandlers(mainWindow?: BrowserWindow) {
 
                 return {
                     width: metadata.width || 0,
-                    height: metadata.height || 0,
+                    // Sharp reports animated GIF height as the full vertically
+                    // stacked frame buffer. For the UI, report one frame's size.
+                    height: metadata.pageHeight || (isAnimated && metadata.pages && metadata.pages > 1
+                        ? Math.round((metadata.height || 0) / metadata.pages)
+                        : metadata.height || 0),
                     sizeBytes: stats.size,
                     format: metadata.format || 'unknown',
                     hasTransparency: metadata.hasAlpha || false,

@@ -11,6 +11,7 @@ export function ProcessingOverlay() {
 
     // Track completed jobs count
     const completedCount = jobs.filter(j => j.status === 'done' || j.status === 'error').length;
+    const failedCount = jobs.filter(j => j.status === 'error').length;
     const totalCount = jobs.length;
 
     useEffect(() => {
@@ -56,11 +57,15 @@ export function ProcessingOverlay() {
 
                 <div className="space-y-2">
                     <h2 className="text-xl font-bold text-white tracking-tight">
-                        {completedCount === totalCount ? 'All Done!' : 'Exporting...'}
+                        {completedCount === totalCount
+                            ? failedCount > 0 ? 'Finished with errors' : 'All Done!'
+                            : 'Exporting...'}
                     </h2>
                     <p className="text-sm text-zinc-400">
                         {completedCount === totalCount
-                            ? `Successfully processed ${totalCount} files`
+                            ? failedCount > 0
+                                ? `${totalCount - failedCount} succeeded, ${failedCount} failed`
+                                : `Successfully processed ${totalCount} files`
                             : `Processing file ${Math.min(completedCount + 1, totalCount)} of ${totalCount}`
                         }
                     </p>

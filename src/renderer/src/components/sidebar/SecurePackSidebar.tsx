@@ -21,9 +21,7 @@ export function SecurePackSidebar() {
         setPassword,
         updateSettings,
         startPack,
-        startUnpack,
-        updateProgress,
-        setJob
+        startUnpack
     } = useSecurePackStore();
 
     // Local state for toggling advanced settings
@@ -34,20 +32,13 @@ export function SecurePackSidebar() {
         // @ts-ignore
         const removeListener = window.electron.on('secure-pack-progress', (updatedJob: SecurePackJob) => {
             console.log('SecurePack Progress:', updatedJob);
-            if (!job || updatedJob.id === job.id) {
-                if (job === null) {
-                    setJob(updatedJob);
-                } else {
-                    // Update job status/progress
-                    updateProgress(updatedJob.progress);
-                    // Also update status in store if needed, but progress object has most info
-                    // We might need to sync the full job object if status changes
-                    setJob(updatedJob);
-                }
+            const currentJob = useSecurePackStore.getState().job;
+            if (!currentJob || updatedJob.id === currentJob.id) {
+                useSecurePackStore.getState().setJob(updatedJob);
             }
         });
         return () => { removeListener(); };
-    }, [job, setJob, updateProgress]);
+    }, []);
 
     const handleSelectSource = async () => {
         // @ts-ignore
