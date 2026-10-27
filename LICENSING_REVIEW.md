@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-10-27  
 **Alcance:** dependencias de producción de `package-lock.json` y el `.app` macOS arm64 generado en esta revisión.  
-**Estado:** no distribuir públicamente el DMG actual hasta resolver los bloqueos de FFmpeg y definir cómo se usará IMG.LY.
+**Estado:** el DMG actual no es redistribuible por el build de FFmpeg incluido. El objetivo declarado es Open Source; si se conserva IMG.LY, la ruta recomendada es publicar el proyecto y su fuente correspondiente bajo AGPL-3.0, con aviso legal y titular correctamente identificados.
 
 Este es un inventario técnico, no una opinión legal. La clasificación de una obra combinada, las condiciones de distribución y las patentes de códecs requieren revisión legal para el uso y los territorios previstos.
 
@@ -21,6 +21,14 @@ Hay además una discrepancia que hace falta corregir para tener builds reproduci
 La metadata npm de `@imgly/background-removal-node@1.4.5` dice `SEE LICENSE IN LICENSE.md`; el `LICENSE.md` incluido es AGPL-3.0. El repositorio del proveedor publica esa licencia y remite a IMG.LY para otras opciones ([licencia del paquete](https://github.com/imgly/background-removal-js/blob/main/packages/node/LICENSE.md)). El modelo ISNET se atribuye como MIT en el `ThirdPartyLicenses.json` incluido; eso no cambia la licencia del código de la biblioteca.
 
 La aplicación importa esta biblioteca dentro de su proceso. Antes de distribuirla hay que decidir si se cumplirán las condiciones AGPL aplicables a la obra combinada y se entregará el código fuente correspondiente, si se obtiene una licencia alternativa de IMG.LY, o si se reemplaza la dependencia. No asumir que una licencia permisiva del modelo cubre la biblioteca.
+
+### Dirección según el objetivo Open Source
+
+El propietario indicó que Image Prep no busca lucro y quiere publicarlo como Open Source. Mantener IMG.LY es compatible con ese objetivo si se distribuye el programa con los términos AGPL-3.0 aplicables y se ofrece el código fuente correspondiente. AGPL no restringe que otras personas cobren por copias o por servicios; esa libertad forma parte de las licencias Open Source ([GNU GPL FAQ](https://www.gnu.org/licenses/gpl-faq.en.html)).
+
+Por tanto, la recomendación técnica es mantener IMG.LY y publicar el código bajo AGPL-3.0, después de identificar el titular de copyright y completar los avisos. Si “sin lucro” significara prohibir que terceros lo vendan o utilicen comercialmente, esa restricción sería incompatible con la definición habitual de Open Source y requeriría revisar una estrategia de licencia distinta.
+
+Esta decisión no autoriza a incluir el binario FFmpeg actual: `--enable-nonfree` deja ese ejecutable no redistribuible. Los componentes GPL y LGPL sí pueden acompañar una distribución Open Source cuando se respetan sus términos, se incluyen las fuentes/configuraciones que correspondan y se publican los avisos correctos.
 
 ### 3. El wrapper de ffprobe dice MIT, pero el binario es GPL
 
@@ -44,11 +52,11 @@ La aplicación importa esta biblioteca dentro de su proceso. Antes de distribuir
 
 ## Lista de trabajo antes de publicar
 
-1. Resolver la licencia de IMG.LY: distribución AGPL con su fuente correspondiente, licencia alternativa del proveedor, o reemplazo.
-2. Retirar el binario FFmpeg que activa `--enable-nonfree`; decidir el nivel de licencia permitido para FFmpeg, compilar/seleccionar un build redistribuible y verificar la fuente exacta y sus avisos.
-3. Resolver el binario GPL de ffprobe y fijar su versión/origen para que una instalación limpia produzca el mismo ejecutable.
-4. Preparar los textos de licencia, código fuente y avisos de FFmpeg/libvips y demás componentes que correspondan; añadirlos al instalador y a la interfaz.
-5. Añadir una licencia raíz válida para el código propio, con titular identificado, y confirmar el origen de los iconos.
+1. Identificar el titular de copyright, cambiar la metadata ISC sin archivo de licencia por una licencia AGPL-3.0 explícita y añadir el `LICENSE` completo.
+2. Retirar el binario FFmpeg que activa `--enable-nonfree`; seleccionar/compilar un build redistribuible compatible con el plan Open Source y verificar su fuente, configuración y avisos.
+3. Fijar el binario GPL de ffprobe y hacer disponible la fuente/configuración exactas de la versión que distribuya una instalación limpia.
+4. Preparar los textos de licencia, código fuente y avisos de FFmpeg/libvips y demás componentes; añadirlos al instalador y a una sección de licencias en la interfaz.
+5. Confirmar el origen de los iconos y documentar sus atribuciones.
 6. Repetir la auditoría para cada artefacto final de macOS Intel, Windows y Linux; las licencias de los binarios cambian según el proveedor/plataforma.
 7. Revisar patentes de códecs según territorios y uso comercial previsto.
 

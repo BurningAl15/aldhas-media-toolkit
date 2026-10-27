@@ -78,7 +78,7 @@ Los artefactos de producción se generarán en la carpeta `release/`. Para distr
 
 ## Licencias y distribución
 
-El campo `ISC` de `package.json` solo declara la licencia del proyecto; no cambia las licencias de las dependencias ni de los binarios incluidos. **No publiques el DMG actual:** el FFmpeg que contiene se identifica como un build con componentes `nonfree` y declara que no es redistribuible. Además, el producto incluye componentes AGPL/GPL y una biblioteca LGPL que requieren decisiones y avisos propios.
+La intención del proyecto es publicarlo como software Open Source. Si mantenemos IMG.LY, la ruta recomendada es licenciar el proyecto bajo AGPL-3.0 y publicar el código fuente correspondiente; esa licencia permite que terceros también redistribuyan el programa comercialmente. **No publiques el DMG actual:** el FFmpeg que contiene se identifica como un build con componentes `nonfree` y declara que no es redistribuible, incluso si el proyecto no obtiene ingresos. También hay que cumplir los avisos y fuentes de los componentes GPL/LGPL.
 
 - [Revisión de licencias](LICENSING_REVIEW.md): hallazgos, evidencia local y pasos necesarios antes de distribuir.
 - [Avisos de terceros](THIRD_PARTY_NOTICES.md): versiones y licencias declaradas de las dependencias de producción principales.

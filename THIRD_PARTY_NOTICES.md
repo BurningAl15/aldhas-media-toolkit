@@ -2,6 +2,8 @@
 
 Este archivo resume las dependencias principales de producción registradas en `package-lock.json`. Cada dependencia conserva su propia licencia; la licencia `ISC` declarada para Image Prep no las reemplaza. Deben acompañar a cualquier distribución los textos de licencia y avisos de copyright aplicables.
 
+Image Prep se prepara para publicarse como Open Source. Al mantener IMG.LY, AGPL-3.0 es la licencia recomendada para el proyecto; permite redistribución comercial por terceros, sujeta a las obligaciones de la licencia. Véanse la [revisión de licencias](LICENSING_REVIEW.md) y la [GNU GPL FAQ](https://www.gnu.org/licenses/gpl-faq.en.html).
+
 ## Dependencias directas de producción
 
 | Paquete | Versión fijada | Licencia declarada / observación |
