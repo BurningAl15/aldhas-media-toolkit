@@ -10,7 +10,10 @@
     "preview": "vite preview"
   },
   "keywords": [],
-  "author": "",
+  "author": {
+    "name": "BurningAl15",
+    "url": "https://github.com/BurningAl15"
+  },
   "license": "ISC",
   "description": "Image Prep Tool",
   "devDependencies": {
