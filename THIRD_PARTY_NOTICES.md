@@ -11,8 +11,6 @@ Image Prep se prepara para publicarse como Open Source. Al mantener IMG.LY, AGPL
 | `@imgly/background-removal-node` | 1.4.5 | AGPL-3.0 en `LICENSE.md`; el modelo ISNET se atribuye como MIT en `ThirdPartyLicenses.json`. |
 | `archiver` | 7.0.1 | MIT |
 | `clsx` | 2.1.1 | MIT |
-| `ffmpeg-static` | 5.3.0 | GPL-3.0-or-later; el binario macOS arm64 comprobado además tiene `--enable-nonfree` y declara que no es redistribuible. |
-| `ffprobe-static` | 3.1.0 | MIT para el wrapper npm; el binario macOS arm64 comprobado es un build FFmpeg con GPL-3.0. |
 | `fluent-ffmpeg` | 2.1.3 | MIT |
 | `framer-motion` | 12.26.2 | MIT |
 | `lucide-react` | 0.562.0 | ISC |
@@ -33,6 +31,12 @@ Image Prep se prepara para publicarse como Open Source. Al mantener IMG.LY, AGPL
 | `async` (bajo `fluent-ffmpeg`) | 0.2.10 | MIT según el archivo `LICENSE` instalado; falta el campo SPDX en el lockfile. |
 | `parse-cache-control` | 1.0.1 | BSD según el archivo `LICENSE` instalado; falta el campo SPDX en el lockfile. |
 
+## Runtime FFmpeg distribuido
+
+La build macOS arm64 generada por `build_release.sh` incluye FFmpeg y FFprobe 8.1.2 bajo GPL-3.0-or-later. La configuración habilita GPL y version 3, conserva H.264 (`libx264`), VP9 (`libvpx-vp9`), MP3, AAC y Vorbis, y **no** activa `--enable-nonfree`. El binario y sus 17 dylibs se colocan en `Contents/Resources/ffmpeg/darwin-arm64/`; sus textos de licencia se copian a `licenses/` dentro de esa carpeta.
+
+El runtime lleva `BUILD-CONFIG.txt`, `SOURCE-CODE-AVAILABILITY.txt` y los archivos de receta exactos devueltos por Homebrew en `source-formulas/`. Esas recetas incluyen URL, revisión y checksum de las fuentes upstream; no contienen los archivos fuente completos. Antes de una publicación pública se debe conservar y ofrecer el código fuente correspondiente a esos binarios y bibliotecas junto con la distribución.
+
 El paquete de IMG.LY incluye además `ThirdPartyLicenses.json`, que atribuye el modelo ISNET a su proyecto fuente bajo MIT y `onnxruntime-web` bajo MIT. La aplicación usa `onnxruntime-node`, cuya licencia declarada también es MIT.
 
 ## Fuentes de licencias
@@ -41,8 +45,10 @@ El paquete de IMG.LY incluye además `ThirdPartyLicenses.json`, que atribuye el 
 - [IMG.LY Node package — README y configuración de recursos/modelos](https://github.com/imgly/background-removal-js/blob/main/packages/node/README.md)
 - [FFmpeg — licencias y requisitos de distribución](https://ffmpeg.org/legal.html)
 - [FFmpeg — bibliotecas de terceros y `--enable-nonfree`](https://ffmpeg.org/doxygen/4.3/md_LICENSE.html)
+- [FFmpeg 8.1.2 — archivo de fuentes oficial](https://ffmpeg.org/releases/ffmpeg-8.1.2.tar.xz)
+- [Homebrew — fórmula FFmpeg](https://github.com/Homebrew/homebrew-core/blob/HEAD/Formula/f/ffmpeg.rb)
 - [Sharp — licencia Apache-2.0](https://github.com/lovell/sharp/blob/main/LICENSE)
 - [Sharp/libvips — avisos de bibliotecas incluidas](https://github.com/lovell/sharp-libvips/blob/main/THIRD-PARTY-NOTICES.md)
 - [ONNX Runtime Node — licencia MIT](https://github.com/microsoft/onnxruntime/blob/main/js/node/package.json)
 
-Este resumen no reemplaza las licencias completas. Para el estado del DMG macOS arm64 y las acciones pendientes, consulta [LICENSING_REVIEW.md](LICENSING_REVIEW.md).
+Este resumen no reemplaza las licencias completas ni ofrece por sí solo los archivos fuente correspondientes. Para el estado del DMG macOS arm64 y las acciones pendientes, consulta [LICENSING_REVIEW.md](LICENSING_REVIEW.md).

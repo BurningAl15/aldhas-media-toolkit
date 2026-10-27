@@ -15,7 +15,7 @@
 - **Formatos**: JPG, PNG, WebP, AVIF.
 
 ### 🎥 Módulo de Video (v1.2)
-- **Transcodificación FFmpeg**: Procesa videos localmente usando binarios estáticos (`ffmpeg-static`).
+- **Transcodificación FFmpeg**: Procesa videos localmente con FFmpeg y FFprobe incluidos en el instalador.
 - **Quick Presets**:
   - **Max Optimization**: Para compartir por WhatsApp/Email (Archivos minúsculos).
   - **Balanced**: Ideal para redes sociales.
@@ -45,7 +45,7 @@
 - **Core**: Electron, Node.js.
 - **Motores de Procesamiento**:
   - **Imágenes/GIFs**: `sharp` (vía `worker_threads`).
-  - **Video**: `fluent-ffmpeg` + `ffmpeg-static` + `ffprobe-static`.
+  - **Video**: `fluent-ffmpeg` + FFmpeg/FFprobe incluidos como recursos nativos de cada build.
 - **Build**: Vite, TypeScript, Electron-Builder (con soporte ASAR Unpacked para binarios).
 
 ---
@@ -65,20 +65,26 @@ npm install
 
 # Modo Desarrollo
 npm run dev
-
-# Compilar para Producción (firma automática si hay certificado instalado)
-npm run build
-
-# Crear un instalador local de macOS sin certificado de firma
-# No recomendado para distribuir a usuarios finales; macOS mostrará un aviso de seguridad.
-npm run build:mac:unsigned
 ```
 
-Los artefactos de producción se generarán en la carpeta `release/`. Para distribuir a usuarios de macOS sin avisos de seguridad, la app debe firmarse y notarizarse con una identidad válida de Apple Developer.
+```bash
+## Crear un paquete ZIP de macOS arm64
+./build_release.sh --mac-arm64
+
+# El DMG es opcional y puede requerir descargar una herramienta de electron-builder
+./build_release.sh --mac-arm64 --format dmg
+
+# Ver opciones y requisitos
+./build_release.sh --help
+```
+
+El script usa el FFmpeg de Homebrew disponible en la máquina de build, comprueba que no tenga `--enable-nonfree`, empaqueta FFmpeg/FFprobe y sus dylibs, y escribe el ZIP en una carpeta nueva dentro de `release/`. No modifica la versión ni elimina builds anteriores. Actualmente solo prepara macOS arm64; Windows y Linux necesitan sus propios runtimes auditados.
+
+La app dentro del ZIP aún no está firmada ni notarizada. macOS puede bloquearla o mostrar una advertencia al abrirla; para distribuirla públicamente con una instalación fluida se necesita una identidad válida de Apple Developer y notarización.
 
 ## Licencias y distribución
 
-La intención del proyecto es publicarlo como software Open Source. Si mantenemos IMG.LY, la ruta recomendada es licenciar el proyecto bajo AGPL-3.0 y publicar el código fuente correspondiente; esa licencia permite que terceros también redistribuyan el programa comercialmente. **No publiques el DMG actual:** el FFmpeg que contiene se identifica como un build con componentes `nonfree` y declara que no es redistribuible, incluso si el proyecto no obtiene ingresos. También hay que cumplir los avisos y fuentes de los componentes GPL/LGPL.
+La intención del proyecto es publicarlo como software Open Source. Si mantenemos IMG.LY, la ruta recomendada es licenciar el proyecto bajo AGPL-3.0 y publicar el código fuente correspondiente; esa licencia permite que terceros también redistribuyan el programa comercialmente. El DMG anterior (`release/Image Prep-1.0.0-arm64.dmg`) contiene un FFmpeg `nonfree` y no se debe redistribuir. El nuevo script genera un candidato con FFmpeg GPLv3+ sin `--enable-nonfree`; para publicarlo aún hay que ofrecer los archivos fuente exactos y completar los demás puntos de [LICENSING_REVIEW.md](LICENSING_REVIEW.md).
 
 - [Revisión de licencias](LICENSING_REVIEW.md): hallazgos, evidencia local y pasos necesarios antes de distribuir.
 - [Avisos de terceros](THIRD_PARTY_NOTICES.md): versiones y licencias declaradas de las dependencias de producción principales.

@@ -5,20 +5,14 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { Worker } from 'worker_threads';
 import { ImageMetadata, ImageJob, BatchConfig, SecurePackJob, PackSettings, GifCreationConfig } from '../shared/types';
+import { getMediaBinaries } from './mediaBinaries';
 
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
 const ffmpeg = require('fluent-ffmpeg');
-const ffmpegStatic = require('ffmpeg-static');
-const ffprobeStatic = require('ffprobe-static');
-
-// Configure FFmpeg/FFprobe paths for Production (ASAR)
-if (ffmpegStatic) {
-    ffmpeg.setFfmpegPath(ffmpegStatic.replace('app.asar', 'app.asar.unpacked'));
-}
-if (ffprobeStatic && ffprobeStatic.path) {
-    ffmpeg.setFfprobePath(ffprobeStatic.path.replace('app.asar', 'app.asar.unpacked'));
-}
+const mediaBinaries = getMediaBinaries();
+ffmpeg.setFfmpegPath(mediaBinaries.ffmpeg);
+ffmpeg.setFfprobePath(mediaBinaries.ffprobe);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

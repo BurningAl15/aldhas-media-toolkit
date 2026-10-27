@@ -2,19 +2,13 @@ import fs from 'fs/promises';
 import path from 'path';
 import { createRequire } from 'module';
 import { ImageJob, BatchConfig, GifCreationConfig } from '../../shared/types';
+import { getMediaBinaries } from '../mediaBinaries';
 
 const require = createRequire(import.meta.url);
 const ffmpeg = require('fluent-ffmpeg');
-const ffmpegStatic = require('ffmpeg-static');
-const ffprobeStatic = require('ffprobe-static');
-
-// Configure FFmpeg/FFprobe paths for Production (ASAR)
-if (ffmpegStatic) {
-    ffmpeg.setFfmpegPath(ffmpegStatic.replace('app.asar', 'app.asar.unpacked'));
-}
-if (ffprobeStatic && ffprobeStatic.path) {
-    ffmpeg.setFfprobePath(ffprobeStatic.path.replace('app.asar', 'app.asar.unpacked'));
-}
+const mediaBinaries = getMediaBinaries();
+ffmpeg.setFfmpegPath(mediaBinaries.ffmpeg);
+ffmpeg.setFfprobePath(mediaBinaries.ffprobe);
 
 type StatusCallback = (message: any) => void;
 
@@ -203,6 +197,14 @@ export async function processAudioJob(job: ImageJob, config: BatchConfig, onStat
 
             // 2. Format
             command.format(opts.format);
+
+            // FFmpeg's built-in Vorbis encoder is experimental. Mark that
+            // explicitly so OGG export also works with redistributable builds
+            // that do not bundle the separate libvorbis library.
+            if (opts.format === 'ogg') {
+                command.audioCodec('vorbis');
+                command.outputOptions('-strict experimental');
+            }
 
             // 3. Channels
             if (opts.channels === 'mono') {
