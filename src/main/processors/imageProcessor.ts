@@ -1,9 +1,19 @@
 import sharp from 'sharp';
 import fs from 'fs/promises';
 import path from 'path';
+import { Blob } from 'node:buffer';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 import { removeBackground } from '@imgly/background-removal-node';
 import { ImageJob, BatchConfig } from '../../shared/types';
 import { PRESETS } from '../../shared/presets';
+
+// Resolve assets relative to the installed package, not process.cwd(). The
+// latter changes depending on how the user launches the app and can point
+// outside the installation, leaving the bundled model files unreachable.
+const require = createRequire(import.meta.url);
+const backgroundRemovalEntry = require.resolve('@imgly/background-removal-node');
+const backgroundRemovalPublicPath = new URL('./', pathToFileURL(backgroundRemovalEntry)).href;
 
 type StatusCallback = (message: any) => void;
 
@@ -21,10 +31,15 @@ export async function processImageJob(job: ImageJob, config: BatchConfig, onStat
             try {
                 // Read file buffer for input
                 const inputBuffer = await fs.readFile(job.sourcePath);
+                const normalizedInput = await sharp(inputBuffer).png().toBuffer();
+                const inputBlob = new Blob([Uint8Array.from(normalizedInput)], { type: 'image/png' });
 
                 // Remove background
                 // @ts-ignore - types for imgly might be loose
-                const blob = await removeBackground(inputBuffer);
+                const blob = await removeBackground(inputBlob, {
+                    publicPath: backgroundRemovalPublicPath,
+                    model: 'medium'
+                });
                 const arrayBuffer = await blob.arrayBuffer();
                 const pngBuffer = Buffer.from(arrayBuffer);
 

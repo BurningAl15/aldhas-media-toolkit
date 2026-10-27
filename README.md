@@ -30,7 +30,7 @@
 ### 🎧 Audio y SecurePack
 - Convierte audio entre MP3, AAC, WAV, OGG y M4A, con controles de bitrate, canales y normalización.
 - SecurePack comprime y cifra carpetas en archivos `.ipz`, y permite extraerlos con una contraseña.
-- La eliminación de fondo descarga modelos de IA la primera vez que se usa; requiere conexión y puede tardar según la velocidad de red.
+- La eliminación de fondo usa modelos de IA incluidos en el paquete de escritorio. El primer uso no requiere descargar modelos y las imágenes se procesan localmente.
 
 ### 🛠️ Arquitectura & Rendimiento
 - Los trabajos de imagen, GIF, video y audio se procesan localmente; las operaciones pesadas usan hilos separados.
