@@ -53,6 +53,7 @@ The video is processed on this computer and is not uploaded for transcription. T
 ### Base64 text and media
 
 - Paste multiple Base64 values, one per line, or load text files with one value each. Raw Base64 and data URLs are supported.
+- If a `.txt` file actually contains raw image/video bytes, the app detects its media signature and converts it to Base64 before previewing; it does not rely on the filename extension.
 - Detects PNG, JPG/JPEG, WebP, AVIF, and GIF images, plus MP4, MOV, M4V, WebM, MKV, and AVI videos.
 - Preview an item, save it individually, or export the decoded batch while preserving the detected format.
 - In the reverse direction, select image or video files and export one `.txt` file per source, with raw Base64 or a `data:` URL header. This matches the plain-text Base64 workflow used by APIs and other tools.
@@ -74,7 +75,7 @@ The video is processed on this computer and is not uploaded for transcription. T
 | Video conversion | MP4, WebM, MOV, MKV |
 | Frame extraction and transcription | MP4, WebM, MOV, MKV, M4V |
 | Audio | MP3, AAC, WAV, OGG, M4A |
-| Base64 text and media | Images: PNG/JPG/WebP/AVIF/GIF; videos: MP4/MOV/M4V/WebM/MKV/AVI; raw Base64 or data URLs |
+| Base64 text and media | Images: PNG/JPG/WebP/AVIF/GIF; videos: MP4/MOV/M4V/WebM/MKV/AVI; Base64 text, data URLs, or raw media files mislabeled as text |
 | SecurePack | A folder to archive, or an `.ipz` archive to extract |
 
 ## Typical workflow

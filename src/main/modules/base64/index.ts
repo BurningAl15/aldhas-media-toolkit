@@ -37,6 +37,8 @@ function decodePayload(input: string): DecodedPayload {
 function detectVideo(buffer: Buffer): Omit<Base64MediaInfo, 'sizeBytes'> | null {
     if (buffer.length >= 12 && buffer.toString('ascii', 4, 8) === 'ftyp') {
         const brand = buffer.toString('ascii', 8, 12).toLowerCase();
+        // AVIF uses the same ISO-BMFF container marker as MP4, but it is an image.
+        if (brand === 'avif' || brand === 'avis') return null;
         if (brand === 'qt  ') return { kind: 'video', mime: 'video/quicktime', extension: 'mov', format: 'MOV' };
         if (brand === 'm4v ') return { kind: 'video', mime: 'video/x-m4v', extension: 'm4v', format: 'M4V' };
         return { kind: 'video', mime: 'video/mp4', extension: 'mp4', format: 'MP4' };

@@ -53,6 +53,7 @@ El video se procesa en este equipo y no se sube para transcribirlo. La descarga 
 ### Texto Base64 y archivos multimedia
 
 - Pega varios valores Base64, uno por línea, o carga archivos de texto con un valor cada uno. Se aceptan Base64 sin formato y URL de datos.
+- Si un `.txt` contiene bytes reales de imagen o video, la aplicación detecta el tipo de medio y lo convierte a Base64 antes de mostrar la vista previa; no depende de la extensión del archivo.
 - Detecta imágenes PNG, JPG/JPEG, WebP, AVIF y GIF, además de videos MP4, MOV, M4V, WebM, MKV y AVI.
 - Revisa la vista previa, guarda un elemento o exporta el lote decodificado conservando el formato detectado.
 - En sentido inverso, selecciona imágenes o videos y exporta un `.txt` por archivo con Base64 sin encabezado o con una URL `data:`. Sirve para el flujo de texto Base64 de APIs y otras herramientas.
@@ -74,7 +75,7 @@ El video se procesa en este equipo y no se sube para transcribirlo. La descarga 
 | Conversión de video | MP4, WebM, MOV, MKV |
 | Fotogramas y transcripción | MP4, WebM, MOV, MKV, M4V |
 | Audio | MP3, AAC, WAV, OGG, M4A |
-| Texto Base64 y archivos multimedia | Imágenes PNG/JPG/WebP/AVIF/GIF y videos MP4/MOV/M4V/WebM/MKV/AVI; Base64 sin formato o URL de datos |
+| Texto Base64 y archivos multimedia | Imágenes PNG/JPG/WebP/AVIF/GIF y videos MP4/MOV/M4V/WebM/MKV/AVI; texto Base64, URL de datos o medios binarios con extensión de texto |
 | SecurePack | Una carpeta para archivar o un `.ipz` para extraer |
 
 ## Flujo de uso habitual

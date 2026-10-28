@@ -152,7 +152,7 @@ export function Base64Sidebar() {
                         </button>
                         <input ref={textFileRef} type="file" accept=".txt,.b64,.base64,text/plain" multiple className="sr-only" aria-label={t('Load text files')} onChange={event => void chooseTextFiles(event.target.files)} />
                         <button type="button" disabled={busy !== 'idle'} onClick={() => textFileRef.current?.click()} className="secondary-action"><FileText size={15} aria-hidden="true" />{t('Load text files')}</button>
-                        <p className="text-[11px] leading-relaxed text-zinc-500">{t('Or load text files containing Base64.')}</p>
+                        <p className="text-[11px] leading-relaxed text-zinc-500">{t('Or load text files containing Base64. Raw media files named .txt are detected too.')}</p>
                         <p className="text-[10px] leading-relaxed text-zinc-600">{t('Up to 50 MiB per item, 90 MiB per batch, and 50 items.')}</p>
                     </section>
                 ) : (

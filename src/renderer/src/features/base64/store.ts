@@ -43,6 +43,48 @@ const MAX_MEDIA_BYTES = 50 * 1024 * 1024;
 const MAX_TOTAL_MEDIA_BYTES = 90 * 1024 * 1024;
 const MEDIA_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'webp', 'avif', 'gif', 'mp4', 'mov', 'm4v', 'webm', 'mkv', 'avi']);
 
+function isRawImageOrVideo(bytes: Uint8Array): boolean {
+    const ascii = (start: number, end: number) => String.fromCharCode(...bytes.subarray(start, end));
+    if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return true;
+    if (bytes.length >= 8 && bytes.subarray(0, 8).join(',') === '137,80,78,71,13,10,26,10') return true;
+    if (bytes.length >= 6 && ['GIF87a', 'GIF89a'].includes(ascii(0, 6))) return true;
+    if (bytes.length >= 12 && ascii(0, 4) === 'RIFF' && ['WEBP', 'AVI '].includes(ascii(8, 12))) return true;
+    if (bytes.length >= 4 && bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) return true;
+    if (bytes.length >= 12 && ascii(4, 8) === 'ftyp') {
+        const brand = ascii(8, 12).toLowerCase();
+        return !['heic', 'heix', 'hevc', 'hevx', 'mif1', 'msf1'].includes(brand);
+    }
+    return false;
+}
+
+function encodeBinaryAsBase64(bytes: Uint8Array): string {
+    // Keep chunk boundaries divisible by three so concatenated chunks need no interior padding.
+    const chunkSize = 32_766;
+    const chunks: string[] = [];
+    for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+        const chunk = bytes.subarray(offset, Math.min(offset + chunkSize, bytes.length));
+        chunks.push(btoa(String.fromCharCode(...chunk)));
+    }
+    return chunks.join('');
+}
+
+function suggestedRawMediaName(fileName: string): string {
+    const sourceStem = fileName.replace(/\.(txt|b64|base64)$/i, '');
+    const normalized = sourceStem.replace(/-/g, '+').replace(/_/g, '/');
+    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(normalized) || normalized.length % 4 === 1) return sourceStem;
+
+    try {
+        const decoded = atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '='));
+        const bytes = Uint8Array.from(decoded, char => char.charCodeAt(0));
+        const originalName = new TextDecoder('utf-8', { fatal: true }).decode(bytes).trim();
+        const extension = originalName.split('.').pop()?.toLowerCase() ?? '';
+        if (!MEDIA_EXTENSIONS.has(extension) || /[\\/\u0000-\u001f]/.test(originalName)) return sourceStem;
+        return originalName.slice(0, -(extension.length + 1)) || sourceStem;
+    } catch {
+        return sourceStem;
+    }
+}
+
 export const useBase64Store = create<Base64State>((set, get) => ({
     mode: 'decode',
     items: [],
@@ -142,13 +184,33 @@ export const useBase64Store = create<Base64State>((set, get) => ({
                 continue;
             }
             try {
-                const input = await file.text();
+                const bytes = new Uint8Array(await file.arrayBuffer());
+                let input: string;
+                const rawMediaDetected = isRawImageOrVideo(bytes);
+                if (rawMediaDetected) {
+                    if (bytes.byteLength > MAX_MEDIA_BYTES) {
+                        toast.error(translate('Media file exceeds {{max}} MB.', { max: 50 }), { description: file.name });
+                        continue;
+                    }
+                    input = encodeBinaryAsBase64(bytes);
+                } else {
+                    try {
+                        input = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+                    } catch {
+                        toast.error(translate('This binary file is not a supported image or video.'), { description: file.name });
+                        continue;
+                    }
+                }
                 if (input.length > remainingChars) {
                     toast.error(translate('The combined Base64 text is over {{max}} MB.', { max: 120 }));
                     continue;
                 }
                 remainingChars -= input.length;
-                entries.push({ input, name: file.name.replace(/\.(txt|b64|base64)$/i, '') });
+                entries.push({
+                    input,
+                    name: rawMediaDetected ? suggestedRawMediaName(file.name) : file.name.replace(/\.(txt|b64|base64)$/i, ''),
+                });
+                if (rawMediaDetected) toast.info(translate('Raw image or video detected; converted to Base64 for preview.'), { description: file.name });
             } catch {
                 toast.error(translate('Could not read text file.'), { description: file.name });
             }
