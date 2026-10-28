@@ -1,6 +1,28 @@
 export type FileFormat = 'png' | 'jpg' | 'webp' | 'avif' | 'gif';
 
-export type AppModule = 'image' | 'gif' | 'video' | 'audio' | 'secure';
+export type AppModule = 'image' | 'gif' | 'video' | 'audio' | 'secure' | 'base64';
+
+export interface Base64MediaInfo {
+    kind: 'image' | 'video';
+    mime: string;
+    extension: string;
+    sizeBytes: number;
+    width?: number;
+    height?: number;
+    format: string;
+}
+
+export interface Base64ExportItem {
+    input: string;
+    name: string;
+}
+
+export interface CropPosition {
+    /** Normalized crop-window position from the left edge (0–1). */
+    x: number;
+    /** Normalized crop-window position from the top edge (0–1). */
+    y: number;
+}
 
 export type FocusMode = 'center' | 'top' | 'top-left' | 'top-right' | 'left' | 'right' | 'bottom' | 'bottom-left' | 'bottom-right' | 'entropy' | 'attention';
 
@@ -15,6 +37,7 @@ export interface ImageJob {
     localConfig?: {
         fit?: 'cover' | 'contain' | 'contain-blur';
         focus?: FocusMode;
+        cropPosition?: CropPosition;
     };
     result?: {
         outputPath: string;
@@ -131,6 +154,9 @@ export interface IpcEvents {
     'start-batch': (jobs: ImageJob[], config: BatchConfig) => Promise<void>;
     'create-gif': (imagePaths: string[], outputDir: string, config: GifCreationConfig) => Promise<{ success: boolean; path?: string; error?: string }>;
     'extract-gif-frames': (gifPath: string, outputDir: string, format: 'png' | 'jpg') => Promise<{ success: boolean; count?: number; error?: string }>;
+    'base64:inspect': (input: string) => Promise<Base64MediaInfo>;
+    'base64:save': (input: string, suggestedName: string) => Promise<string | null>;
+    'base64:export-batch': (items: Base64ExportItem[], destination: string) => Promise<string[]>;
 }
 
 // SecurePack Module Types

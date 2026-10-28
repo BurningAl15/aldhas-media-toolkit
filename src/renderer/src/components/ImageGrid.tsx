@@ -20,7 +20,7 @@ export function ImageGrid() {
     const removeJob = useBatchStore(state => state.removeJob);
     const [editingJob, setEditingJob] = useState<ImageJob | null>(null);
     const addFiles = useBatchStore(state => state.addFiles);
-    const typeLabel = ({ image: t('images'), gif: t('GIF images'), video: t('videos'), audio: t('audio files'), secure: t('files') } as const)[activeModule];
+    const typeLabel = ({ image: t('images'), gif: t('GIF images'), video: t('videos'), audio: t('audio files'), secure: t('files'), base64: t('Base64') } as const)[activeModule];
 
     const filteredJobs = jobs.filter(job => job.type === activeModule);
 

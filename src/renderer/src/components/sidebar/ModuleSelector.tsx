@@ -1,6 +1,6 @@
 import React from 'react';
 import { useBatchStore } from '../../store/useBatchStore';
-import { Image, Film, Clapperboard, FolderLock, AudioWaveform } from 'lucide-react';
+import { Image, Film, Clapperboard, FolderLock, AudioWaveform, Binary } from 'lucide-react';
 import { AppModule } from '../../../../shared/types';
 import { useLocale } from '../../i18n';
 
@@ -15,6 +15,7 @@ export function ModuleSelector() {
         { id: 'video', label: t('Video'), icon: <Clapperboard size={17} aria-hidden="true" /> },
         { id: 'audio', label: t('Audio'), icon: <AudioWaveform size={17} aria-hidden="true" /> },
         { id: 'secure', label: t('Encrypted archive'), icon: <FolderLock size={17} aria-hidden="true" /> },
+        { id: 'base64', label: t('Base64'), icon: <Binary size={17} aria-hidden="true" /> },
     ];
 
     return (

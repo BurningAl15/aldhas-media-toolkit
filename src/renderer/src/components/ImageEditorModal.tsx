@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { X, Check, Grid3X3, Crosshair, Monitor, Zap, ArrowUpLeft, ArrowUp, ArrowUpRight, ArrowLeft, ArrowRight, ArrowDownLeft, ArrowDown, ArrowDownRight } from 'lucide-react';
 import { ImageJob, FocusMode } from '../../../shared/types';
 import { PRESETS } from '../../../shared/presets';
@@ -30,27 +30,72 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
     const updateJobConfig = useBatchStore(state => state.updateJobConfig);
     const [focus, setFocus] = useState<FocusMode>(job.localConfig?.focus || 'center');
     const [fit, setFit] = useState<'cover' | 'contain' | 'contain-blur'>(job.localConfig?.fit || 'cover');
+    const [customPosition, setCustomPosition] = useState(job.localConfig?.cropPosition || null);
+    const [dragging, setDragging] = useState(false);
+    const previewRef = useRef<HTMLDivElement>(null);
+    const dragStart = useRef<{ pointerId: number; x: number; y: number; position: { x: number; y: number } } | null>(null);
     const [previewPresetId, setPreviewPresetId] = useState<string>('ig_story');
 
     const handleSave = () => {
-        updateJobConfig(job.id, { focus, fit });
+        updateJobConfig(job.id, { focus, fit, cropPosition: customPosition || undefined });
         onClose();
     };
 
-    // calculate object position based on focus
-    const getObjectPosition = (mode: FocusMode) => {
+    const getPositionForFocus = (mode: FocusMode) => {
         switch (mode) {
-            case 'top-left': return '0% 0%';
-            case 'top': return '50% 0%';
-            case 'top-right': return '100% 0%';
-            case 'left': return '0% 50%';
-            case 'center': return '50% 50%';
-            case 'right': return '100% 50%';
-            case 'bottom-left': return '0% 100%';
-            case 'bottom': return '50% 100%';
-            case 'bottom-right': return '100% 100%';
-            default: return '50% 50%';
+            case 'top-left': return { x: 0, y: 0 };
+            case 'top': return { x: 0.5, y: 0 };
+            case 'top-right': return { x: 1, y: 0 };
+            case 'left': return { x: 0, y: 0.5 };
+            case 'right': return { x: 1, y: 0.5 };
+            case 'bottom-left': return { x: 0, y: 1 };
+            case 'bottom': return { x: 0.5, y: 1 };
+            case 'bottom-right': return { x: 1, y: 1 };
+            default: return { x: 0.5, y: 0.5 };
         }
+    };
+
+    const position = customPosition || getPositionForFocus(focus);
+    const setPosition = (next: { x: number; y: number }) => {
+        setFocus('center');
+        setCustomPosition({ x: Math.max(0, Math.min(1, next.x)), y: Math.max(0, Math.min(1, next.y)) });
+    };
+    const startDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+        if (fit !== 'cover' || event.button !== 0) return;
+        const frame = previewRef.current;
+        if (!frame) return;
+        event.preventDefault();
+        dragStart.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, position };
+        event.currentTarget.setPointerCapture(event.pointerId);
+        setDragging(true);
+    };
+    const moveDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+        const start = dragStart.current;
+        const frame = previewRef.current;
+        const image = frame?.querySelector('img[data-crop-image]');
+        if (!start || start.pointerId !== event.pointerId || !frame || !(image instanceof HTMLImageElement)) return;
+        const bounds = frame.getBoundingClientRect();
+        const aspectRatio = image.naturalWidth / Math.max(1, image.naturalHeight);
+        const renderedWidth = Math.max(bounds.width, bounds.height * aspectRatio);
+        const renderedHeight = Math.max(bounds.height, bounds.width / aspectRatio);
+        const overflowX = Math.max(0, renderedWidth - bounds.width);
+        const overflowY = Math.max(0, renderedHeight - bounds.height);
+        if (overflowX === 0 && overflowY === 0) return;
+        setPosition({
+            x: overflowX ? start.position.x - (event.clientX - start.x) / overflowX : start.position.x,
+            y: overflowY ? start.position.y - (event.clientY - start.y) / overflowY : start.position.y,
+        });
+    };
+    const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+        if (dragStart.current?.pointerId === event.pointerId) {
+            dragStart.current = null;
+            setDragging(false);
+            if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+        }
+    };
+    const changeFocus = (nextFocus: FocusMode) => {
+        setFocus(nextFocus);
+        setCustomPosition(null);
     };
 
     const activePreset = PRESETS[previewPresetId];
@@ -97,11 +142,18 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
 
                         {/* Crop Simulator Container */}
                         <div
+                            ref={previewRef}
+                            onPointerDown={startDrag}
+                            onPointerMove={moveDrag}
+                            onPointerUp={endDrag}
+                            onPointerCancel={endDrag}
                             className="relative shadow-2xl border border-white/10 bg-zinc-800 overflow-hidden transition-all duration-500 ease-in-out"
                             style={{
                                 height: '400px',
                                 aspectRatio: aspectRatio,
-                                maxWidth: '100%'
+                                maxWidth: '100%',
+                                cursor: fit === 'cover' ? (dragging ? 'grabbing' : 'grab') : 'default',
+                                touchAction: 'none'
                             }}
                         >
                             {/* BLUR BACKGROUND LAYER (Visible only in contain-blur mode) */}
@@ -110,20 +162,25 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                                     src={mediaUrl(job.sourcePath)}
                                     alt=""
                                     className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-70"
+                                    style={{ objectPosition: `${position.x * 100}% ${position.y * 100}%` }}
                                 />
                             )}
 
                             {/* MAIN IMAGE */}
                             <img
                                 src={mediaUrl(job.sourcePath)}
+                                data-crop-image
                                 alt={t('Crop preview of {{name}}', { name: job.sourcePath.split(/[\\/]/).pop() || job.sourcePath })}
-                                className="relative h-full w-auto mx-auto transition-all duration-300 z-10 block"
+                                draggable={false}
+                                className="relative h-full w-auto mx-auto transition-all duration-150 z-10 block pointer-events-none select-none"
                                 style={{
                                     width: '100%',
                                     objectFit: fit === 'contain-blur' ? 'contain' : 'cover',
-                                    objectPosition: fit === 'contain-blur' ? 'center' : getObjectPosition(focus)
+                                    objectPosition: fit === 'contain-blur' ? 'center' : `${position.x * 100}% ${position.y * 100}%`
                                 }}
                             />
+
+                            {fit === 'cover' && <div className="pointer-events-none absolute bottom-2 left-1/2 z-30 -translate-x-1/2 rounded-full border border-white/15 bg-black/65 px-3 py-1 text-[10px] text-white/80">{t('Drag the image to adjust the crop.')}</div>}
 
                             {/* Grid Overlay */}
                             <div className="absolute inset-0 pointer-events-none opacity-20 z-20"
@@ -185,11 +242,11 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                                             type="button"
                                             aria-label={t(option.label)}
                                             title={t(option.label)}
-                                            aria-pressed={focus === option.id}
-                                            onClick={() => setFocus(option.id)}
+                                            aria-pressed={focus === option.id && !customPosition}
+                                            onClick={() => changeFocus(option.id)}
                                             className={`
                                                 rounded-lg border flex flex-col items-center justify-center gap-1 transition-all
-                                                ${focus === option.id
+                                                ${focus === option.id && !customPosition
                                                     ? 'bg-blue-500 border-blue-400 text-white shadow-lg shadow-blue-500/20'
                                                     : 'bg-white/5 border-white/5 text-zinc-400 hover:bg-white/10 hover:border-white/10'}
                                             `}
@@ -199,7 +256,17 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                                     ))}
                                 </div>
                                 <div className="mt-2 text-center text-xs font-medium text-white/50 capitalize">
-                                    {translateFocusMode(focus)}
+                                    {customPosition ? t('Custom position') : translateFocusMode(focus)}
+                                </div>
+                                <div className="mt-4 space-y-3">
+                                    <label className="block text-[11px] text-zinc-400">
+                                        <span className="mb-1 flex justify-between"><span>{t('Horizontal crop position')}</span><span>{Math.round(position.x * 100)}%</span></span>
+                                        <input type="range" min="0" max="100" value={Math.round(position.x * 100)} onChange={event => setPosition({ ...position, x: Number(event.target.value) / 100 })} aria-label={t('Horizontal crop position')} className="w-full accent-blue-500" />
+                                    </label>
+                                    <label className="block text-[11px] text-zinc-400">
+                                        <span className="mb-1 flex justify-between"><span>{t('Vertical crop position')}</span><span>{Math.round(position.y * 100)}%</span></span>
+                                        <input type="range" min="0" max="100" value={Math.round(position.y * 100)} onChange={event => setPosition({ ...position, y: Number(event.target.value) / 100 })} aria-label={t('Vertical crop position')} className="w-full accent-blue-500" />
+                                    </label>
                                 </div>
                             </section>
 
@@ -210,7 +277,7 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                                     <button
                                         type="button"
                                         aria-pressed={focus === 'attention'}
-                                        onClick={() => setFocus('attention')}
+                                        onClick={() => changeFocus('attention')}
                                         className={`
                                             w-full p-3 rounded-lg border flex items-center gap-3 transition-all
                                             ${focus === 'attention'
@@ -228,7 +295,7 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                                     <button
                                         type="button"
                                         aria-pressed={focus === 'entropy'}
-                                        onClick={() => setFocus('entropy')}
+                                        onClick={() => changeFocus('entropy')}
                                         className={`
                                             w-full p-3 rounded-lg border flex items-center gap-3 transition-all
                                             ${focus === 'entropy'

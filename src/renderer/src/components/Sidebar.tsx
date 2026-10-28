@@ -7,6 +7,7 @@ import { VideoSidebar } from './sidebar/VideoSidebar';
 import { AudioSidebar } from './sidebar/AudioSidebar';
 import { SecurePackSidebar } from './sidebar/SecurePackSidebar';
 import { VideoReviewSidebar } from './sidebar/VideoReviewSidebar';
+import { Base64Sidebar } from './sidebar/Base64Sidebar';
 import { useVideoReviewStore } from '../features/videoReview/store';
 import { useLocale } from '../i18n';
 
@@ -33,7 +34,7 @@ export function Sidebar({ width }: { width: number }) {
         }
     };
 
-    const moduleName = ({ image: t('Images'), gif: t('GIF'), video: t('Video'), audio: t('Audio'), secure: t('Encrypted archive') } as const)[activeModule];
+    const moduleName = ({ image: t('Images'), gif: t('GIF'), video: t('Video'), audio: t('Audio'), secure: t('Encrypted archive'), base64: t('Base64') } as const)[activeModule];
 
     return (
             <aside style={{ width }} className="h-full shrink-0 bg-zinc-900/70 backdrop-blur-xl border-r border-white/5 flex flex-col z-20 shadow-xl relative" aria-label={t('Controls for {{module}}', { module: moduleName })}>
@@ -88,8 +89,10 @@ export function Sidebar({ width }: { width: number }) {
                 <SecurePackSidebar />
             )}
 
+            {activeModule === 'base64' && <Base64Sidebar />}
+
             {/* Footer / Action (Hidden for SecurePack which has its own) */}
-            {activeModule !== 'secure' && !(activeModule === 'video' && videoTool === 'review') && (
+            {activeModule !== 'secure' && activeModule !== 'base64' && !(activeModule === 'video' && videoTool === 'review') && (
                 <div className="p-6 border-t border-white/5 bg-black/20 backdrop-blur-md">
                     <button
                         onClick={handleExportClick}

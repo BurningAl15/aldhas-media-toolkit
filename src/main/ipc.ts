@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 import { Worker } from 'worker_threads';
 import { ImageMetadata, ImageJob, BatchConfig, SecurePackJob, PackSettings, GifCreationConfig } from '../shared/types';
 import { getMediaBinaries } from './mediaBinaries';
+import { exportBase64Batch, inspectBase64Media, saveBase64Payload } from './modules/base64';
 import {
     downloadWhisperModel,
     extractVideoFrames,
@@ -54,6 +55,28 @@ export function registerIpcHandlers(mainWindow?: BrowserWindow) {
 
     ipcMain.handle('video-review:extract-frames', async (_, videoPath: string, destination: string, interval: number, format: 'jpg' | 'png') =>
         extractVideoFrames(videoPath, destination, interval, format));
+
+    ipcMain.handle('base64:inspect', async (_, input: string) => inspectBase64Media(input));
+
+    ipcMain.handle('base64:save', async (_, input: string, suggestedName: string) => {
+        const info = await inspectBase64Media(input);
+        const suggestedStem = path.parse(path.basename(suggestedName || 'media')).name || 'media';
+        const result = await dialog.showSaveDialog({
+            defaultPath: suggestedStem + '.' + info.extension,
+            filters: [{ name: info.format, extensions: [info.extension] }],
+        });
+        if (result.canceled || !result.filePath) return null;
+        const parsed = path.parse(result.filePath);
+        const outputExtension = '.' + info.extension;
+        const outputPath = path.extname(result.filePath).toLowerCase() === outputExtension
+            ? result.filePath
+            : path.join(parsed.dir, parsed.name + outputExtension);
+        await saveBase64Payload(input, outputPath);
+        return outputPath;
+    });
+
+    ipcMain.handle('base64:export-batch', async (_, items: Array<{ input: string; name: string }>, destination: string) =>
+        exportBase64Batch(items, destination));
 
     ipcMain.handle('video-review:setup', () => getTranscriptionSetup());
 

@@ -82,9 +82,12 @@ export async function processVideoJob(job: ImageJob, config: BatchConfig, onStat
                 const scale = opts.scale ?? 1;
                 const width = Math.max(2, Math.round(platformPreset.width * scale / 2) * 2);
                 const height = Math.max(2, Math.round(platformPreset.height * scale / 2) * 2);
+                const position = job.localConfig?.cropPosition ?? { x: 0.5, y: 0.5 };
+                const cropX = Math.max(0, Math.min(1, position.x)).toFixed(4);
+                const cropY = Math.max(0, Math.min(1, position.y)).toFixed(4);
                 const filter = opts.fitMode === 'contain'
                     ? `scale=${width}:${height}:force_original_aspect_ratio=decrease:flags=lanczos,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1`
-                    : `scale=${width}:${height}:force_original_aspect_ratio=increase:flags=lanczos,crop=${width}:${height},setsar=1`;
+                    : `scale=${width}:${height}:force_original_aspect_ratio=increase:flags=lanczos,crop=${width}:${height}:(iw-ow)*${cropX}:(ih-oh)*${cropY},setsar=1`;
                 command.videoFilters(filter);
             } else if (opts.scale && opts.scale !== 1.0) {
                 // For Original, resize proportionally without changing the aspect ratio.

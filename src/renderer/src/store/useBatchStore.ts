@@ -1,5 +1,5 @@
 import { create } from 'zustand'; // Verified zustand import
-import { ImageJob, BatchConfig, AppModule } from '../../../shared/types';
+import { ImageJob, BatchConfig, AppModule, VideoPlatformPreset } from '../../../shared/types';
 import { toast } from 'sonner';
 import { filterFilesByModule } from '../../../shared/fileFilters';
 import { translate } from '../i18n';
@@ -10,6 +10,8 @@ interface BatchState {
     jobs: ImageJob[];
     status: 'idle' | 'processing' | 'done';
     progress: number; // 0-100
+    videoLayout: { platformPreset: VideoPlatformPreset; fitMode: 'crop' | 'contain' };
+    setVideoLayout: (layout: Partial<BatchState['videoLayout']>) => void;
     addFiles: (paths: string[]) => Promise<void>;
     addJob: (job: ImageJob) => void;
     updateJob: (id: string, updates: Partial<ImageJob>) => void;
@@ -107,16 +109,23 @@ export const useBatchStore = create<BatchState>((set, get) => {
         jobs: [],
         status: 'idle',
         progress: 0,
+        videoLayout: { platformPreset: 'original', fitMode: 'crop' },
+        setVideoLayout: (layout) => set(state => ({ videoLayout: { ...state.videoLayout, ...layout } })),
 
         addFiles: async (paths: string[]) => {
             console.log('Store: addFiles called with', paths);
             const activeModule = get().activeModule;
 
+            if (activeModule === 'base64') {
+                toast.info(translate('Load text files containing Base64 from the Base64 controls.'));
+                return;
+            }
+
             const { valid: validPaths, skipped } = filterFilesByModule(paths, activeModule);
 
             if (skipped > 0) {
                 console.warn(`Skipped ${skipped} files due to type mismatch`);
-                const allowedType = ({ image: translate('images'), gif: 'GIF', video: translate('videos'), audio: translate('audio files'), secure: translate('files') } as const)[activeModule];
+                const allowedType = ({ image: translate('images'), gif: 'GIF', video: translate('videos'), audio: translate('audio files'), secure: translate('files'), base64: translate('Base64') } as const)[activeModule];
                 toast.error(translate('Skipped {{count}} unsupported files', { count: skipped }), {
                     description: translate('Only {{type}} can be added in this tool.', { type: allowedType })
                 });

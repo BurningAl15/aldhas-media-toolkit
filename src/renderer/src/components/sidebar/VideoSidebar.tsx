@@ -16,6 +16,8 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
     const { t } = useLocale();
     const jobs = useBatchStore(state => state.jobs);
     const startProcessing = useBatchStore(state => state.startProcessing);
+    const videoLayout = useBatchStore(state => state.videoLayout);
+    const setVideoLayout = useBatchStore(state => state.setVideoLayout);
 
     useEffect(() => {
         setCanExport(jobs.length > 0 && !!destination);
@@ -27,8 +29,7 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
     const [fps, setFps] = useState<number>(30); // Default target 30, or 0/null for auto
     const [scale, setScale] = useState<number>(1.0);
     const [removeAudio, setRemoveAudio] = useState(false);
-    const [platformPreset, setPlatformPreset] = useState<VideoPlatformPreset>('original');
-    const [fitMode, setFitMode] = useState<'crop' | 'contain'>('crop');
+    const { platformPreset, fitMode } = videoLayout;
 
     const handleSelectFolder = async () => {
         // @ts-ignore
@@ -118,7 +119,7 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
                         id="video-platform-preset"
                         aria-label={t('Platform and aspect ratio')}
                         value={platformPreset}
-                        onChange={event => setPlatformPreset(event.target.value as VideoPlatformPreset)}
+                        onChange={event => setVideoLayout({ platformPreset: event.target.value as VideoPlatformPreset })}
                         className="w-full bg-black/40 border border-white/10 rounded-lg p-2.5 text-xs text-white outline-none focus:border-indigo-500/50"
                     >
                         {VIDEO_PLATFORM_PRESETS.map(preset => <option key={preset.id} value={preset.id}>{t(preset.label)}</option>)}
@@ -127,8 +128,8 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
                         <p className="text-xs font-medium text-zinc-300">{t(getVideoPlatformPreset(platformPreset).description)}</p>
                         {platformPreset !== 'original' && <>
                             <div className="mt-2 grid grid-cols-2 gap-1 rounded-lg bg-black/30 p-1" role="group" aria-label={t('How should the video fit?')}>
-                                <button type="button" aria-pressed={fitMode === 'crop'} onClick={() => setFitMode('crop')} className={`rounded-md px-2 py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 ${fitMode === 'crop' ? 'bg-indigo-500/25 text-indigo-100' : 'text-zinc-500 hover:text-zinc-200'}`}>{t('Fill frame (crop edges)')}</button>
-                                <button type="button" aria-pressed={fitMode === 'contain'} onClick={() => setFitMode('contain')} className={`rounded-md px-2 py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 ${fitMode === 'contain' ? 'bg-indigo-500/25 text-indigo-100' : 'text-zinc-500 hover:text-zinc-200'}`}>{t('Fit full video (may add bars)')}</button>
+                                <button type="button" aria-pressed={fitMode === 'crop'} onClick={() => setVideoLayout({ fitMode: 'crop' })} className={`rounded-md px-2 py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 ${fitMode === 'crop' ? 'bg-indigo-500/25 text-indigo-100' : 'text-zinc-500 hover:text-zinc-200'}`}>{t('Fill frame (crop edges)')}</button>
+                                <button type="button" aria-pressed={fitMode === 'contain'} onClick={() => setVideoLayout({ fitMode: 'contain' })} className={`rounded-md px-2 py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 ${fitMode === 'contain' ? 'bg-indigo-500/25 text-indigo-100' : 'text-zinc-500 hover:text-zinc-200'}`}>{t('Fit full video (may add bars)')}</button>
                             </div>
                             <p className="mt-2 text-[10px] leading-relaxed text-zinc-500">{fitMode === 'crop' ? t('Fills the frame and crops the edges. Check the result before exporting.') : t('Keeps the entire video and adds black bars if needed.')}</p>
                         </>}

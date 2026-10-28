@@ -5,7 +5,7 @@ import { Blob } from 'node:buffer';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { removeBackground } from '@imgly/background-removal-node';
-import { ImageJob, BatchConfig } from '../../shared/types';
+import { ImageJob, BatchConfig, CropPosition } from '../../shared/types';
 import { PRESETS } from '../../shared/presets';
 
 // Resolve assets relative to the installed package, not process.cwd(). The
@@ -16,6 +16,16 @@ const backgroundRemovalEntry = require.resolve('@imgly/background-removal-node')
 const backgroundRemovalPublicPath = new URL('./', pathToFileURL(backgroundRemovalEntry)).href;
 
 type StatusCallback = (message: any) => void;
+
+function coverCropRect(sourceWidth: number, sourceHeight: number, targetWidth: number, targetHeight: number, position: CropPosition) {
+    const sourceRatio = sourceWidth / sourceHeight;
+    const targetRatio = targetWidth / targetHeight;
+    const width = sourceRatio > targetRatio ? Math.max(1, Math.round(sourceHeight * targetRatio)) : sourceWidth;
+    const height = sourceRatio > targetRatio ? sourceHeight : Math.max(1, Math.round(sourceWidth / targetRatio));
+    const left = Math.round((sourceWidth - width) * Math.max(0, Math.min(1, position.x)));
+    const top = Math.round((sourceHeight - height) * Math.max(0, Math.min(1, position.y)));
+    return { left, top, width, height };
+}
 
 export async function processImageJob(job: ImageJob, config: BatchConfig, onStatus: StatusCallback) {
     try {
@@ -58,6 +68,10 @@ export async function processImageJob(job: ImageJob, config: BatchConfig, onStat
         // Auto-rotate once
         sourceImage.rotate();
 
+        const cropPosition = job.localConfig?.cropPosition;
+        const cropSource = cropPosition ? await sourceImage.clone().toBuffer() : undefined;
+        const cropMetadata = cropSource ? await sharp(cropSource, { animated: true }).metadata() : undefined;
+
         // Determine output list (Presets or fallback)
         const activePresets = config.targetPresets || [];
 
@@ -78,7 +92,7 @@ export async function processImageJob(job: ImageJob, config: BatchConfig, onStat
 
         for (const presetId of passes) {
             // Clone pipeline for this pass
-            let pipeline = sourceImage.clone();
+            let pipeline = cropSource ? sharp(cropSource, { animated: true }) : sourceImage.clone();
             const preset = mergedPresets[presetId];
 
             // 2. Resize Logic (if preset exists)
@@ -114,32 +128,40 @@ export async function processImageJob(job: ImageJob, config: BatchConfig, onStat
                             gravity: 'center'
                         }]);
                     } else {
-                        // Default Cover Logic with Focus
-                        let position: number | string = 'center';
-                        const userFocus = job.localConfig?.focus;
+                        if (cropSource && cropMetadata?.width && (cropMetadata.pageHeight || cropMetadata.height)) {
+                            const cropHeight = cropMetadata.pageHeight || cropMetadata.height || 0;
+                            const rect = coverCropRect(cropMetadata.width, cropHeight, preset.width, preset.height, cropPosition!);
+                            pipeline = sharp(cropSource, { animated: true })
+                                .extract(rect)
+                                .resize({ width: preset.width, height: preset.height, fit: 'fill' });
+                        } else {
+                            // Default Cover Logic with Focus
+                            let resizePosition: number | string = 'center';
+                            const userFocus = job.localConfig?.focus;
 
-                        if (userFocus) {
-                            switch (userFocus) {
-                                case 'top': position = 'top'; break;
-                                case 'bottom': position = 'bottom'; break;
-                                case 'left': position = 'left'; break;
-                                case 'right': position = 'right'; break;
-                                case 'top-left': position = 'left top'; break;
-                                case 'top-right': position = 'right top'; break;
-                                case 'bottom-left': position = 'left bottom'; break;
-                                case 'bottom-right': position = 'right bottom'; break;
-                                case 'center': position = 'center'; break;
-                                case 'entropy': position = sharp.strategy.entropy; break;
-                                case 'attention': position = sharp.strategy.attention; break;
+                            if (userFocus) {
+                                switch (userFocus) {
+                                    case 'top': resizePosition = 'top'; break;
+                                    case 'bottom': resizePosition = 'bottom'; break;
+                                    case 'left': resizePosition = 'left'; break;
+                                    case 'right': resizePosition = 'right'; break;
+                                    case 'top-left': resizePosition = 'left top'; break;
+                                    case 'top-right': resizePosition = 'right top'; break;
+                                    case 'bottom-left': resizePosition = 'left bottom'; break;
+                                    case 'bottom-right': resizePosition = 'right bottom'; break;
+                                    case 'center': resizePosition = 'center'; break;
+                                    case 'entropy': resizePosition = sharp.strategy.entropy; break;
+                                    case 'attention': resizePosition = sharp.strategy.attention; break;
+                                }
                             }
-                        }
 
-                        pipeline.resize({
-                            width: preset.width,
-                            height: preset.height,
-                            fit: 'cover', // Always cover for standard crop
-                            position: position as any
-                        });
+                            pipeline.resize({
+                                width: preset.width,
+                                height: preset.height,
+                                fit: 'cover', // Always cover for standard crop
+                                position: resizePosition as any
+                            });
+                        }
                     }
                 }
             } else if (presetId === 'default') {
@@ -268,6 +290,14 @@ export async function estimateImageSize(job: ImageJob, config: BatchConfig, onSt
                 const foreground = await sourceImage.clone()
                     .resize({ width: preset.width, height: preset.height, fit: 'inside' }).toBuffer();
                 pipeline = background.composite([{ input: foreground, gravity: 'center' }]);
+            } else if (job.localConfig?.cropPosition) {
+                const orientedBuffer = await sourceImage.clone().toBuffer();
+                const orientedMetadata = await sharp(orientedBuffer, { animated: true }).metadata();
+                const sourceHeight = orientedMetadata.pageHeight || orientedMetadata.height || 0;
+                if (orientedMetadata.width && sourceHeight) {
+                    const rect = coverCropRect(orientedMetadata.width, sourceHeight, preset.width, preset.height, job.localConfig.cropPosition);
+                    pipeline = sharp(orientedBuffer, { animated: true }).extract(rect).resize({ width: preset.width, height: preset.height, fit: 'fill' });
+                }
             } else {
                 let position: any = 'center';
                 if (job.localConfig?.focus) {

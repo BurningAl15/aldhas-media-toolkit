@@ -5,7 +5,8 @@ export const ALLOWED_EXTENSIONS: Record<AppModule, string[]> = {
     'gif': ['gif'],
     'video': ['mp4', 'webm', 'mov', 'mkv'],
     'audio': ['mp3', 'aac', 'wav', 'ogg', 'm4a'],
-    'secure': ['ipz']
+    'secure': ['ipz'],
+    'base64': []
 };
 
 export function filterFilesByModule(paths: string[], module: AppModule): { valid: string[], skipped: number } {

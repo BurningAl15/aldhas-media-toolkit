@@ -23,6 +23,10 @@ const api = {
     transcribeVideo: (videoPath: string) => ipcRenderer.invoke('video-review:transcribe', videoPath),
     saveVideoTranscript: (fileName: string, segments: Array<{ start: number; end: number; text: string }>, format: 'txt' | 'srt') =>
         ipcRenderer.invoke('video-review:save-transcript', fileName, segments, format),
+    inspectBase64Media: (input: string) => ipcRenderer.invoke('base64:inspect', input),
+    saveBase64Media: (input: string, suggestedName: string) => ipcRenderer.invoke('base64:save', input, suggestedName),
+    exportBase64MediaBatch: (items: Array<{ input: string; name: string }>, destination: string) =>
+        ipcRenderer.invoke('base64:export-batch', items, destination),
     onVideoReviewProgress: (callback: (data: { phase: string; message?: string; percent: number }) => void) => {
         const setupHandler = (_: any, data: any) => callback(data);
         const transcriptionHandler = (_: any, data: any) => callback({ phase: 'transcription', ...data });

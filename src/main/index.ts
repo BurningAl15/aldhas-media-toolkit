@@ -1,6 +1,9 @@
-import { app, shell, BrowserWindow, protocol, net } from 'electron'
-import { join, dirname, isAbsolute, resolve } from 'path'
-import { fileURLToPath, pathToFileURL } from 'url'
+import { app, shell, BrowserWindow, protocol } from 'electron'
+import { createReadStream } from 'node:fs'
+import { stat } from 'node:fs/promises'
+import { Readable } from 'node:stream'
+import { join, dirname, extname, isAbsolute, resolve } from 'path'
+import { fileURLToPath } from 'url'
 import { registerIpcHandlers } from './ipc'
 
 const __filename = fileURLToPath(import.meta.url)
@@ -62,7 +65,7 @@ app.whenReady().then(() => {
     // Let's create window then register.
 
     // Register custom protocol 'media' to serve local files
-    protocol.handle('media', (request) => {
+    protocol.handle('media', async (request) => {
         const mediaUrl = new URL(request.url)
         const urlPath = decodeURIComponent(mediaUrl.pathname)
         // The stable host avoids URL parsers lowercasing a case-sensitive path.
@@ -72,8 +75,50 @@ app.whenReady().then(() => {
             : `/${mediaUrl.hostname}${urlPath}`
         if (!isAbsolute(filePath)) return new Response('Invalid local media path', { status: 400 })
         const safePath = resolve(filePath)
-        const fileUrl = pathToFileURL(safePath).toString()
-        return net.fetch(fileUrl)
+        let fileInfo
+        try {
+            fileInfo = await stat(safePath)
+        } catch {
+            return new Response('Media file not found', { status: 404 })
+        }
+        if (!fileInfo.isFile()) return new Response('Media file not found', { status: 404 })
+
+        const contentType = ({
+            '.avif': 'image/avif', '.gif': 'image/gif', '.jpeg': 'image/jpeg', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp',
+            '.aac': 'audio/aac', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav',
+            '.avi': 'video/x-msvideo', '.m4v': 'video/mp4', '.mkv': 'video/x-matroska', '.mov': 'video/quicktime', '.mp4': 'video/mp4', '.webm': 'video/webm',
+        } as Record<string, string>)[extname(safePath).toLowerCase()] || 'application/octet-stream'
+        const baseHeaders = {
+            'accept-ranges': 'bytes',
+            'cache-control': 'no-store',
+            'content-type': contentType,
+        }
+
+        if (request.method === 'HEAD') {
+            return new Response(null, { status: 200, headers: { ...baseHeaders, 'content-length': String(fileInfo.size) } })
+        }
+
+        const range = request.headers.get('range')
+        if (range) {
+            const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim())
+            if (!match || (!match[1] && !match[2])) {
+                return new Response(null, { status: 416, headers: { ...baseHeaders, 'content-range': `bytes */${fileInfo.size}` } })
+            }
+            const suffixLength = match[1] ? 0 : Number(match[2])
+            const start = match[1] ? Number(match[1]) : Math.max(0, fileInfo.size - suffixLength)
+            const end = match[2] && match[1] ? Math.min(Number(match[2]), fileInfo.size - 1) : fileInfo.size - 1
+            if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start >= fileInfo.size || end < start) {
+                return new Response(null, { status: 416, headers: { ...baseHeaders, 'content-range': `bytes */${fileInfo.size}` } })
+            }
+            const body = Readable.toWeb(createReadStream(safePath, { start, end })) as ReadableStream
+            return new Response(body, {
+                status: 206,
+                headers: { ...baseHeaders, 'content-length': String(end - start + 1), 'content-range': `bytes ${start}-${end}/${fileInfo.size}` },
+            })
+        }
+
+        const body = Readable.toWeb(createReadStream(safePath)) as ReadableStream
+        return new Response(body, { status: 200, headers: { ...baseHeaders, 'content-length': String(fileInfo.size) } })
     })
 
     createWindow()

@@ -8,6 +8,8 @@ import { useSecurePackStore } from '../store/useSecurePackStore';
 import { ModuleSelector } from './sidebar/ModuleSelector';
 import { VideoReviewMain } from './VideoReviewMain';
 import { useVideoReviewStore } from '../features/videoReview/store';
+import { Base64Main } from './Base64Main';
+import { useBase64Store } from '../features/base64/store';
 import { useLocale } from '../i18n';
 
 const MIN_SIDEBAR_WIDTH = 260;
@@ -24,6 +26,8 @@ export function Layout() {
     const videoTool = useVideoReviewStore(state => state.tool);
     const setVideoSource = useVideoReviewStore(state => state.setSource);
     const videoBusy = useVideoReviewStore(state => state.busy);
+    const base64Busy = useBase64Store(state => state.busy);
+    const base64ItemsCount = useBase64Store(state => state.items.length);
     const [isDragging, setIsDragging] = useState(false);
     const [sidebarWidth, setSidebarWidth] = useState(() => {
         const stored = Number(localStorage.getItem('imageprep-sidebar-width'));
@@ -85,6 +89,10 @@ export function Layout() {
     const handleDrop = async (event: React.DragEvent) => {
         event.preventDefault();
         setIsDragging(false);
+        if (activeModule === 'base64') {
+            await useBase64Store.getState().addTextFiles(Array.from(event.dataTransfer.files));
+            return;
+        }
         const paths: string[] = [];
         for (const file of Array.from(event.dataTransfer.files)) {
             try {
@@ -126,14 +134,16 @@ export function Layout() {
     };
 
     const activeJobs = jobs.filter(job => job.type === activeModule);
-    const moduleTitle = ({ image: t('Image preparation'), gif: t('GIF tools'), video: videoTool === 'review' ? t('Frames & transcript') : t('Video conversion'), audio: t('Audio conversion'), secure: t('Encrypted archive workspace') } as const)[activeModule];
-    const isWorking = activeModule === 'video' && videoTool === 'review'
-        ? videoBusy !== 'idle'
-        : batchStatus === 'processing';
+    const moduleTitle = ({ image: t('Image preparation'), gif: t('GIF tools'), video: videoTool === 'review' ? t('Frames & transcript') : t('Video conversion'), audio: t('Audio conversion'), secure: t('Encrypted archive workspace'), base64: t('Base64 media') } as const)[activeModule];
+    const isWorking = activeModule === 'base64'
+        ? base64Busy !== 'idle'
+        : activeModule === 'video' && videoTool === 'review'
+            ? videoBusy !== 'idle'
+            : batchStatus === 'processing';
 
     return (
         <div className="flex h-screen w-screen flex-col overflow-hidden text-zinc-100 relative" onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
-            {isDragging && <div className="drop-overlay" aria-hidden="true"><div className="drop-overlay-card"><span className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-sky-400/10 text-sky-200">{activeModule === 'video' && videoTool === 'review' ? <Video size={23} /> : <FileUp size={23} />}</span><h2>{activeModule === 'video' && videoTool === 'review' ? t('Drop video to review it') : t('Drop files here')}</h2><p>{activeModule === 'video' && videoTool === 'review' ? t('Choose frames and transcribe audio from the Frames & transcript tab.') : t('Aldha\'s Media Toolkit will add them to the current workspace.')}</p></div></div>}
+            {isDragging && <div className="drop-overlay" aria-hidden="true"><div className="drop-overlay-card"><span className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-sky-400/10 text-sky-200">{activeModule === 'video' && videoTool === 'review' ? <Video size={23} /> : <FileUp size={23} />}</span><h2>{activeModule === 'video' && videoTool === 'review' ? t('Drop video to review it') : activeModule === 'base64' ? t('Drop .txt files with Base64 content here.') : t('Drop files here')}</h2><p>{activeModule === 'video' && videoTool === 'review' ? t('Choose frames and transcribe audio from the Frames & transcript tab.') : activeModule === 'base64' ? t('One Base64 value per line. Data URLs are supported.') : t('Aldha\'s Media Toolkit will add them to the current workspace.')}</p></div></div>}
 
             <header className="app-titlebar">
                 <div className="titlebar-brand" style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}>
@@ -188,16 +198,18 @@ export function Layout() {
                     <div className="workspace-heading">
                         <div className="min-w-0">
                             <h2 className="truncate">{moduleTitle}</h2>
-                            <p>{activeModule === 'video' && videoTool === 'review' ? t('Frames and transcript are processed locally.') : t(activeJobs.length === 1 ? '{{count}} item in this workspace' : '{{count}} items in this workspace', { count: activeJobs.length })}</p>
+                            <p>{activeModule === 'video' && videoTool === 'review' ? t('Frames and transcript are processed locally.') : activeModule === 'base64' ? t(base64ItemsCount === 1 ? '{{count}} item in this workspace' : '{{count}} items in this workspace', { count: base64ItemsCount }) : t(activeJobs.length === 1 ? '{{count}} item in this workspace' : '{{count}} items in this workspace', { count: activeJobs.length })}</p>
                         </div>
                         {activeModule === 'video' && videoTool === 'review' && <span className="privacy-label">{t('Processing locally').toLocaleUpperCase(locale)}</span>}
+                        {activeModule === 'base64' && <span className="privacy-label">{t('Decoded content stays on this device.').toLocaleUpperCase(locale)}</span>}
                     </div>
 
                     {activeModule === 'secure' ? <SecurePackMain />
                         : activeModule === 'video' && videoTool === 'review' ? <VideoReviewMain />
-                            : <ImageGrid />}
+                            : activeModule === 'base64' ? <Base64Main />
+                                : <ImageGrid />}
 
-                    {!(activeModule === 'video' && videoTool === 'review') && <div className="h-1 w-full overflow-hidden bg-zinc-900">
+                    {!(activeModule === 'video' && videoTool === 'review') && activeModule !== 'base64' && <div className="h-1 w-full overflow-hidden bg-zinc-900">
                         <div className="h-full bg-gradient-to-r from-sky-500 to-indigo-500 transition-all duration-300" style={{ width: `${progress}%` }} />
                     </div>}
                 </main>

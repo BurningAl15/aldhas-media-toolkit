@@ -50,10 +50,18 @@ The video is processed on this computer and is not uploaded for transcription. T
 - Preserve folder structure and choose image/video compression settings.
 - Uses AES-256-GCM encryption. Keep the password: files cannot be recovered without it.
 
+### Base64 import
+
+- Paste multiple Base64 values, one per line, or load text files with one value each. Raw Base64 and data URLs are supported.
+- Detects PNG, JPG/JPEG, WebP, AVIF, and GIF images, plus MP4, MOV, M4V, WebM, MKV, and AVI videos.
+- Preview an item, save it individually, or export the batch to a folder while preserving the detected format.
+- Data is decoded locally. Limits are 50 MiB per item, 90 MiB per batch, and 50 items.
+
 ### Interface
 
 - English and Spanish interface; the initial language follows the operating system and can be changed in the title bar.
 - Drag and drop supported files into the current tool, or use the file picker.
+- In image and video crop editors, drag the preview to reposition the crop; horizontal and vertical sliders offer keyboard-accessible fine control.
 - The controls panel can be resized with the pointer or keyboard.
 
 ## Supported input files
@@ -65,6 +73,7 @@ The video is processed on this computer and is not uploaded for transcription. T
 | Video conversion | MP4, WebM, MOV, MKV |
 | Frame extraction and transcription | MP4, WebM, MOV, MKV, M4V |
 | Audio | MP3, AAC, WAV, OGG, M4A |
+| Base64 import | Text-encoded PNG/JPG/WebP/AVIF/GIF images and MP4/MOV/M4V/WebM/MKV/AVI videos |
 | SecurePack | A folder to archive, or an `.ipz` archive to extract |
 
 ## Typical workflow
@@ -73,6 +82,7 @@ The video is processed on this computer and is not uploaded for transcription. T
 2. Add files by dropping them into the workspace or using **Choose files**. SecurePack takes a folder or an `.ipz` archive.
 3. Choose the output folder and set the options. Video conversion's platform preset controls the output proportions and dimensions; its crop/fit choice controls how the source fills that shape.
 4. Review the settings and select **Export**. For video frames and transcription, use the dedicated buttons in the controls panel.
+5. For Base64, paste one value per line or load text files, review the preview, and save the original in its detected format.
 
 ## Development
 
