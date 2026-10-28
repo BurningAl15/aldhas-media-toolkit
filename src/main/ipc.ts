@@ -251,7 +251,7 @@ export function registerIpcHandlers(mainWindow?: BrowserWindow) {
         const window = mainWindow || BrowserWindow.fromWebContents(event.sender);
 
         worker.on('message', (msg) => {
-            if (msg.type === 'job-start' || msg.type === 'job-complete' || msg.type === 'job-error') {
+            if (['job-start', 'job-status', 'job-progress', 'job-warning', 'job-complete', 'job-error'].includes(msg.type)) {
                 window?.webContents.send('batch-progress', msg);
             }
         });

@@ -7,19 +7,22 @@ export function ProcessingOverlay() {
     const { t } = useLocale();
     const status = useBatchStore(state => state.status);
     const jobs = useBatchStore(state => state.jobs);
+    const activeBatchJobIds = useBatchStore(state => state.activeBatchJobIds);
+    const progress = useBatchStore(state => state.progress);
+    const progressIndeterminate = useBatchStore(state => state.progressIndeterminate);
 
     const [isVisible, setIsVisible] = useState(false);
-    const [progress, setProgress] = useState(0);
 
-    // Track completed jobs count
-    const completedCount = jobs.filter(j => j.status === 'done' || j.status === 'error').length;
-    const failedCount = jobs.filter(j => j.status === 'error').length;
-    const totalCount = jobs.length;
+    const jobsById = new Map(jobs.map(job => [job.id, job]));
+    const batchJobs = activeBatchJobIds.map(id => jobsById.get(id)).filter((job): job is NonNullable<typeof job> => Boolean(job));
+    const currentJob = batchJobs.find(job => job.status === 'processing');
+    const completedCount = batchJobs.filter(job => job.status === 'done' || job.status === 'error').length;
+    const failedCount = batchJobs.filter(job => job.status === 'error').length;
+    const totalCount = activeBatchJobIds.length;
 
     useEffect(() => {
         if (status === 'processing') {
             setIsVisible(true);
-            setProgress((completedCount / totalCount) * 100);
         } else {
             // Delay hiding for a moment to show completion
             const timer = setTimeout(() => {
@@ -29,17 +32,10 @@ export function ProcessingOverlay() {
             }, 500);
             return () => clearTimeout(timer);
         }
-    }, [status, completedCount, totalCount]);
-
-    // Update progress smoothly
-    useEffect(() => {
-        if (status === 'processing') {
-            setProgress((completedCount / totalCount) * 100);
-        }
-    }, [completedCount, totalCount, status]);
+    }, [status]);
 
 
-    if (!isVisible) return null;
+    if (!isVisible || totalCount === 0) return null;
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xl animate-in fade-in duration-300" role="status" aria-live="polite" aria-atomic="true">
@@ -68,22 +64,27 @@ export function ProcessingOverlay() {
                             ? failedCount > 0
                                 ? t('{{success}} succeeded, {{failed}} failed', { success: totalCount - failedCount, failed: failedCount })
                                 : t('Successfully processed {{count}} files', { count: totalCount })
-                            : t('Processing file {{current}} of {{total}}', { current: Math.min(completedCount + 1, totalCount), total: totalCount })
+                            : currentJob?.progressLabel
+                                ? t(currentJob.progressLabel)
+                                : t('Processing file {{current}} of {{total}}', { current: Math.min(completedCount + 1, totalCount), total: totalCount })
                         }
                     </p>
                 </div>
 
                 {/* Progress Bar */}
-                <div className="h-2 bg-zinc-800 rounded-full overflow-hidden relative" role="progressbar" aria-label={t('Export progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
-                    <div
-                        className="absolute inset-y-0 left-0 bg-gradient-to-r from-blue-500 to-indigo-500 transition-all duration-500 ease-out"
-                        style={{ width: `${progress}%` }}
-                    />
+                <div className="h-2 bg-zinc-800 rounded-full overflow-hidden relative" role="progressbar" aria-label={t('Export progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressIndeterminate ? undefined : Math.round(progress)} aria-valuetext={progressIndeterminate ? t('Working…') : t('{{percent}}% complete', { percent: Math.round(progress) })}>
+                    {!progressIndeterminate && <div className="absolute inset-y-0 left-0 bg-gradient-to-r from-blue-500 to-indigo-500 transition-all duration-300 ease-out" style={{ width: `${progress}%` }} />}
+                    {progressIndeterminate && <>
+                        {progress > 0 && <div className="absolute inset-y-0 left-0 bg-gradient-to-r from-blue-500/60 to-indigo-500/60" style={{ width: `${progress}%` }} />}
+                        <div className="progress-indeterminate absolute inset-y-0 bg-gradient-to-r from-blue-400 to-indigo-400" />
+                    </>}
                 </div>
 
                 {/* Mini Preview or Detail (Optional) */}
                 <div className="text-xs text-zinc-600 font-mono">
-                    {t('{{percent}}% complete', { percent: Math.round(progress) })}
+                    {progressIndeterminate
+                        ? t('{{completed}} of {{total}} files completed · Working…', { completed: completedCount, total: totalCount })
+                        : t('{{percent}}% complete', { percent: Math.round(progress) })}
                 </div>
             </div>
         </div>

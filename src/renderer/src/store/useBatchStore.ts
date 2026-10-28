@@ -10,6 +10,8 @@ interface BatchState {
     jobs: ImageJob[];
     status: 'idle' | 'processing' | 'done';
     progress: number; // 0-100
+    progressIndeterminate: boolean;
+    activeBatchJobIds: string[];
     videoLayout: { platformPreset: VideoPlatformPreset; fitMode: 'crop' | 'contain' };
     setVideoLayout: (layout: Partial<BatchState['videoLayout']>) => void;
     addFiles: (paths: string[]) => Promise<void>;
@@ -30,6 +32,38 @@ interface BatchState {
     setGifExtractPath: (path: string | null) => void;
 }
 
+function summarizeBatchProgress(jobs: ImageJob[], jobIds: string[]) {
+    const byId = new Map(jobs.map(job => [job.id, job]));
+    let progressTotal = 0;
+    let completed = 0;
+    let failed = 0;
+    let indeterminate = false;
+
+    for (const id of jobIds) {
+        const job = byId.get(id);
+        if (!job) continue;
+        if (job.status === 'done' || job.status === 'error') {
+            progressTotal += 100;
+            completed++;
+            if (job.status === 'error') failed++;
+        } else if (typeof job.progress === 'number' && Number.isFinite(job.progress)) {
+            progressTotal += Math.max(0, Math.min(99, job.progress));
+        } else {
+            indeterminate = true;
+        }
+    }
+
+    const total = jobIds.length;
+    return {
+        completed,
+        failed,
+        total,
+        progress: total ? Math.round(progressTotal / total) : 0,
+        indeterminate: indeterminate && completed < total,
+        finished: total > 0 && completed === total,
+    };
+}
+
 export const useBatchStore = create<BatchState>((set, get) => {
     // Setup listener
     // Note: This listener might be registered multiple times in HMR but create is singleton-ish in module scope.
@@ -41,65 +75,69 @@ export const useBatchStore = create<BatchState>((set, get) => {
     // Actually, window.electron.onBatchProgress in preload should probably remove old listeners if we could.
     // Let's just proceed.
 
+    let batchCleanupTimer: ReturnType<typeof setTimeout> | undefined;
+    const refreshBatchProgress = () => {
+        const state = get();
+        const summary = summarizeBatchProgress(state.jobs, state.activeBatchJobIds);
+        set({
+            progress: summary.finished ? 100 : summary.progress,
+            progressIndeterminate: state.status === 'processing' && summary.indeterminate,
+            ...(summary.finished ? { status: 'done' as const, progress: 100, progressIndeterminate: false } : {}),
+        });
+        return summary;
+    };
+
     window.electron.onBatchProgress((data: any) => {
         const { type, jobId, result, error } = data;
+        const previousStatus = get().status;
 
         if (type === 'job-start') {
-            get().updateJob(jobId, { status: 'processing' });
+            get().updateJob(jobId, { status: 'processing', progress: undefined, progressLabel: 'Preparing export…' });
+        } else if (type === 'job-status') {
+            get().updateJob(jobId, { progressLabel: data.status });
+        } else if (type === 'job-progress') {
+            const current = get().jobs.find(job => job.id === jobId)?.progress ?? 0;
+            const next = Number(data.percent);
+            if (Number.isFinite(next)) {
+                get().updateJob(jobId, {
+                    progress: Math.max(current, Math.max(0, Math.min(99, next))),
+                    progressLabel: data.status || get().jobs.find(job => job.id === jobId)?.progressLabel,
+                });
+            }
+        } else if (type === 'job-warning') {
+            toast.warning(translate('Export adjustment'), { description: data.message || translate('The output settings were adjusted.') });
         } else if (type === 'job-complete') {
-            get().updateJob(jobId, { status: 'done', result });
-
-            // UX: Toast for individual error? No, too spammy.
-
-            // Auto-remove after delay
-            setTimeout(() => {
-                get().removeJob(jobId);
-
-                // If batch is empty, reset status
-                if (get().jobs.length === 0) {
-                    set({ status: 'idle', progress: 0 });
-                }
-            }, 2000);
-
+            get().updateJob(jobId, { status: 'done', progress: 100, progressLabel: 'Complete', result });
         } else if (type === 'job-error') {
-            get().updateJob(jobId, { status: 'error', error });
+            get().updateJob(jobId, { status: 'error', progress: 100, progressLabel: 'Failed', error });
             toast.error(translate('File processing failed'), { description: error || translate('Unknown error') });
         }
 
-        // Calculate Progress
-        // We only track progress for the *active batch* conceptually.
-        // But since we process sequentially or concurrently, we can just look at all jobs for simplified progress
-        // OR better: StartProcessing should snapshot the batch ID? No.
-        // Simple approach: Progress = (Done + Error) / Total * 100
-        const jobs = get().jobs;
-        if (jobs.length === 0) {
-            set({ progress: 0 });
-            return;
-        }
-
-        const completed = jobs.filter(j => j.status === 'done' || j.status === 'error').length;
-        const processing = jobs.filter(j => j.status === 'processing').length;
-        // If we are idle, progress 0. If Processing/Done, calc.
-        const status = get().status;
-
-        if (status !== 'idle') {
-            const percent = Math.round((completed / jobs.length) * 100);
-            set({ progress: percent });
-
-            if (completed === jobs.length) {
-                set({ status: 'done', progress: 100 });
-                const failed = jobs.filter(j => j.status === 'error').length;
-                const succeeded = completed - failed;
-                if (failed > 0) {
-                    toast.error(translate('Batch finished with errors'), {
-                        description: translate('{{success}} succeeded, {{failed}} failed.', { success: succeeded, failed })
-                    });
-                } else {
-                    toast.success(translate('Batch complete'), {
-                        description: translate('Processed {{count}} files successfully.', { count: succeeded })
-                    });
-                }
+        const summary = refreshBatchProgress();
+        if (summary.finished && previousStatus === 'processing') {
+            const succeeded = summary.completed - summary.failed;
+            if (summary.failed > 0) {
+                toast.error(translate('Batch finished with errors'), {
+                    description: translate('{{success}} succeeded, {{failed}} failed.', { success: succeeded, failed: summary.failed })
+                });
+            } else {
+                toast.success(translate('Batch complete'), {
+                    description: translate('Processed {{count}} files successfully.', { count: succeeded })
+                });
             }
+
+            if (batchCleanupTimer) clearTimeout(batchCleanupTimer);
+            const finishedIds = [...get().activeBatchJobIds];
+            batchCleanupTimer = setTimeout(() => {
+                set(state => ({
+                    jobs: state.jobs.filter(job => !finishedIds.includes(job.id)),
+                    activeBatchJobIds: [],
+                    status: 'idle',
+                    progress: 0,
+                    progressIndeterminate: false,
+                }));
+                batchCleanupTimer = undefined;
+            }, 2000);
         }
     });
 
@@ -109,6 +147,8 @@ export const useBatchStore = create<BatchState>((set, get) => {
         jobs: [],
         status: 'idle',
         progress: 0,
+        progressIndeterminate: false,
+        activeBatchJobIds: [],
         videoLayout: { platformPreset: 'original', fitMode: 'crop' },
         setVideoLayout: (layout) => set(state => ({ videoLayout: { ...state.videoLayout, ...layout } })),
 
@@ -179,23 +219,29 @@ export const useBatchStore = create<BatchState>((set, get) => {
             }));
         },
 
-        clearBatch: () => set({ jobs: [], status: 'idle', progress: 0 }),
+        clearBatch: () => {
+            if (batchCleanupTimer) clearTimeout(batchCleanupTimer);
+            batchCleanupTimer = undefined;
+            set({ jobs: [], status: 'idle', progress: 0, progressIndeterminate: false, activeBatchJobIds: [] });
+        },
 
         startProcessing: async (config: BatchConfig) => {
             const activeModule = get().activeModule;
 
             // Scope processing to ONLY the active module's jobs that are pending
-            const pendingJobs = get().jobs.filter(j => j.status !== 'done' && j.type === activeModule);
+            const pendingJobs = get().jobs.filter(j => (j.status === 'pending' || j.status === 'error') && j.type === activeModule);
 
             if (pendingJobs.length === 0) {
                 toast.info(translate('Nothing to export'), { description: translate('Add files to the workspace first.') });
                 return;
             }
 
-            set({ status: 'processing', progress: 0 });
+            if (batchCleanupTimer) clearTimeout(batchCleanupTimer);
+            batchCleanupTimer = undefined;
+            set({ status: 'processing', progress: 0, progressIndeterminate: true, activeBatchJobIds: pendingJobs.map(job => job.id) });
 
             // Reset status of valid pending jobs
-            pendingJobs.forEach(j => get().updateJob(j.id, { status: 'pending', error: undefined, result: undefined }));
+            pendingJobs.forEach(j => get().updateJob(j.id, { status: 'pending', progress: undefined, progressLabel: undefined, error: undefined, result: undefined }));
 
             toast.info(translate('Export started'), { description: translate('Processing {{count}} files…', { count: pendingJobs.length }) });
 
@@ -203,7 +249,7 @@ export const useBatchStore = create<BatchState>((set, get) => {
                 await window.electron.startBatch(pendingJobs, config);
             } catch (err: any) {
                 console.error(err);
-                set({ status: 'idle', progress: 0 });
+                set({ status: 'idle', progress: 0, progressIndeterminate: false, activeBatchJobIds: [] });
                 toast.error(translate('Could not start export'), { description: err.message });
             }
         },

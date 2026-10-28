@@ -74,6 +74,8 @@ export async function runSecurePack(
     console.log(`[SecurePack] Starting job ${job.id}`);
 
     // Notify Start
+    job.progress.indeterminate = true;
+    job.progress.currentStage = 'Analyzing...';
     window.webContents.send('secure-pack-progress', { ...job, status: 'scanning' });
 
     let worker: Worker | null = null;
@@ -114,6 +116,15 @@ export async function runSecurePack(
         const archive = archiver('zip', {
             zlib: { level: settings.optimization.videos === 'copy' ? 1 : 9 }
         });
+        archive.on('progress', (progress: any) => {
+            const total = Number(progress.entries?.total);
+            const completed = Number(progress.entries?.processed);
+            if (!Number.isFinite(total) || total <= 0 || !Number.isFinite(completed)) return;
+            job.progress.percent = 85 + Math.min(14, Math.floor((completed / total) * 14));
+            job.progress.indeterminate = false;
+            job.progress.currentStage = 'Encrypting archive...';
+            window.webContents.send('secure-pack-progress', { ...job, status: 'encrypting' });
+        });
 
         // Pipeline: Archive -> Cipher -> File
         archive.pipe(cipher).pipe(output, { end: false });
@@ -128,6 +139,12 @@ export async function runSecurePack(
                     await scan(res);
                 } else {
                     files.push(res);
+                    if (files.length % 25 === 0) {
+                        job.progress.currentFile = path.relative(job.sourceRoot, res);
+                        job.progress.currentStage = 'Analyzing...';
+                        job.progress.indeterminate = true;
+                        window.webContents.send('secure-pack-progress', { ...job, status: 'scanning' });
+                    }
                 }
             }
         }
@@ -135,13 +152,20 @@ export async function runSecurePack(
 
         job.progress.totalFiles = files.length;
         job.stats.originalSize = 0;
+        job.progress.currentStage = 'Analyzing...';
+        job.progress.indeterminate = true;
 
         // Calculate initial size
-        for (const f of files) {
+        for (const [index, f] of files.entries()) {
             const s = await fs.promises.stat(f);
             job.stats.originalSize += s.size;
+            if ((index + 1) % 25 === 0) {
+                job.progress.currentFile = path.relative(job.sourceRoot, f);
+                window.webContents.send('secure-pack-progress', { ...job, status: 'scanning' });
+            }
         }
 
+        job.progress.indeterminate = false;
         window.webContents.send('secure-pack-progress', { ...job, status: 'optimizing' });
 
         // 5. Process Files
@@ -155,6 +179,8 @@ export async function runSecurePack(
             const originalStats = await fs.promises.stat(file);
 
             job.progress.currentFile = relPath;
+            job.progress.percent = files.length ? Math.floor((processed / files.length) * 85) : 0;
+            job.progress.indeterminate = false;
             window.webContents.send('secure-pack-progress', { ...job });
 
             // Determine if optimizable
@@ -162,6 +188,12 @@ export async function runSecurePack(
             const isImage = ['.jpg', '.jpeg', '.png', '.webp', '.avif'].includes(ext);
             const shouldOptimizeVideo = isVideo && settings.optimization.videos !== 'copy';
             const shouldOptimizeImage = isImage; // Always try unless strict raw mode (not imp yet)
+
+            if (shouldOptimizeVideo || shouldOptimizeImage) {
+                job.progress.currentStage = `Optimizing ${path.basename(file)}...`;
+                job.progress.indeterminate = true;
+                window.webContents.send('secure-pack-progress', { ...job, status: 'optimizing' });
+            }
 
             let streamToAdd: fs.ReadStream;
             let finalFilePath = file;
@@ -197,6 +229,18 @@ export async function runSecurePack(
                         }, timeoutDuration);
 
                         const handler = (msg: any) => {
+                            if (msg.jobId === tempId && msg.type === 'job-status') {
+                                job.progress.currentStage = msg.status || `Optimizing ${path.basename(file)}...`;
+                                job.progress.percent = Math.max(job.progress.percent, Math.floor((processed / files.length) * 85));
+                                job.progress.indeterminate = true;
+                                window.webContents.send('secure-pack-progress', { ...job, status: 'optimizing' });
+                            } else if (msg.jobId === tempId && msg.type === 'job-progress' && Number.isFinite(msg.percent)) {
+                                const withinFile = Math.max(0, Math.min(99, msg.percent)) / 100;
+                                job.progress.currentStage = msg.status || `Optimizing ${path.basename(file)}...`;
+                                job.progress.percent = Math.floor(((processed + withinFile) / Math.max(1, files.length)) * 85);
+                                job.progress.indeterminate = false;
+                                window.webContents.send('secure-pack-progress', { ...job, status: 'optimizing' });
+                            }
                             if (msg.type === 'job-complete' && msg.jobId === tempId) {
                                 clearTimeout(timeout);
                                 worker?.off('message', handler);
@@ -235,6 +279,7 @@ export async function runSecurePack(
 
             // Notify "Archiving [filename]"
             job.progress.currentStage = `Archiving ${path.basename(file)}...`;
+            job.progress.indeterminate = false;
             window.webContents.send('secure-pack-progress', { ...job });
 
             // Add to Archive
@@ -255,7 +300,7 @@ export async function runSecurePack(
 
             processed++;
             job.progress.processedFiles = processed;
-            job.progress.percent = Math.round((processed / files.length) * 100);
+            job.progress.percent = files.length ? Math.floor((processed / files.length) * 85) : 85;
             job.stats.savedBytes = savedBytes;
             job.progress.currentFile = relPath; // Update current file for UI
 
@@ -264,6 +309,9 @@ export async function runSecurePack(
         }
 
         // 6. Finalize
+        job.progress.percent = 85;
+        job.progress.currentStage = 'Encrypting archive...';
+        job.progress.indeterminate = true;
         window.webContents.send('secure-pack-progress', { ...job, status: 'encrypting' });
 
         // Attach completion listeners before finalizing. Small archives can
@@ -308,12 +356,12 @@ export async function runSecurePack(
         const finalStats = await fs.promises.stat(outputIpzPath);
         job.stats.finalSize = finalStats.size;
 
-        window.webContents.send('secure-pack-progress', { ...job, status: 'done', progress: { ...job.progress, percent: 100 } });
+        window.webContents.send('secure-pack-progress', { ...job, status: 'done', progress: { ...job.progress, percent: 100, indeterminate: false } });
         console.log(`[SecurePack] Job ${job.id} Completed. Saved ${savedBytes} bytes.`);
 
     } catch (error) {
         console.error('[SecurePack] Error:', error);
-        window.webContents.send('secure-pack-progress', { ...job, status: 'error', error: String(error) });
+        window.webContents.send('secure-pack-progress', { ...job, status: 'error', error: String(error), progress: { ...job.progress, indeterminate: false } });
         if (worker) worker.terminate();
     }
 }

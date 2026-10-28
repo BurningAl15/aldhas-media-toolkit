@@ -5,6 +5,34 @@ import path from 'path';
 import { pipeline } from 'stream/promises';
 import unzipper from 'unzipper';
 import { BrowserWindow } from 'electron';
+import { Transform } from 'stream';
+
+function progressTransform(
+    totalBytes: number,
+    startPercent: number,
+    endPercent: number,
+    label: string,
+    window: BrowserWindow
+) {
+    let processedBytes = 0;
+    let lastPercent = startPercent;
+    return new Transform({
+        transform(chunk, _encoding, callback) {
+            processedBytes += chunk.length;
+            const ratio = totalBytes > 0 ? Math.min(1, processedBytes / totalBytes) : 1;
+            const percent = Math.min(endPercent, startPercent + Math.floor(ratio * (endPercent - startPercent)));
+            if (percent > lastPercent) {
+                lastPercent = percent;
+                window.webContents.send('secure-pack-progress', {
+                    id: 'decrypt',
+                    status: 'optimizing',
+                    progress: { percent, currentStage: label, indeterminate: false }
+                });
+            }
+            callback(null, chunk);
+        }
+    });
+}
 
 export async function unlockSecurePack(
     inputIpzPath: string,
@@ -17,7 +45,7 @@ export async function unlockSecurePack(
     // Notify Start
     window.webContents.send('secure-pack-progress', {
         id: 'decrypt', status: 'scanning',
-        progress: { percent: 0, currentStage: 'Reading Header' }
+        progress: { percent: 0, currentStage: 'Reading Header', indeterminate: true }
     });
 
     let temporaryDirectory: string | undefined;
@@ -76,7 +104,7 @@ export async function unlockSecurePack(
 
         window.webContents.send('secure-pack-progress', {
             id: 'decrypt', status: 'optimizing', // Reusing status keys
-            progress: { percent: 10, currentStage: 'Decrypting & verifying...' }
+            progress: { percent: 10, currentStage: 'Decrypting & verifying...', indeterminate: true }
         });
 
         temporaryDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'image-prep-securepack-'));
@@ -84,28 +112,37 @@ export async function unlockSecurePack(
 
         // pipeline waits for decipher.final(), which verifies the GCM tag.
         // The destination folder stays untouched on a bad password or corrupt file.
-        await pipeline(readStream, decipher, fs.createWriteStream(decryptedArchivePath));
+        const encryptedPayloadSize = FILE_SIZE - 33 - 16;
+        await pipeline(
+            readStream,
+            progressTransform(encryptedPayloadSize, 10, 69, 'Decrypting & verifying...', window),
+            decipher,
+            fs.createWriteStream(decryptedArchivePath)
+        );
 
         window.webContents.send('secure-pack-progress', {
             id: 'decrypt', status: 'optimizing',
-            progress: { percent: 70, currentStage: 'Extracting verified archive...' }
+            progress: { percent: 70, currentStage: 'Extracting verified archive...', indeterminate: true }
         });
 
+        const decryptedStats = await fs.promises.stat(decryptedArchivePath);
         await pipeline(
             fs.createReadStream(decryptedArchivePath),
+            progressTransform(decryptedStats.size, 70, 99, 'Extracting verified archive...', window),
             unzipper.Extract({ path: outputDir })
         );
 
         window.webContents.send('secure-pack-progress', {
             id: 'decrypt', status: 'done',
-            progress: { percent: 100, currentStage: 'Extraction Complete' }
+            progress: { percent: 100, currentStage: 'Extraction Complete', indeterminate: false }
         });
         console.log('[SecurePack] Decryption Successful');
 
     } catch (error) {
         console.error('[SecurePack] Decryption Error:', error);
         window.webContents.send('secure-pack-progress', {
-            id: 'decrypt', status: 'error', error: String(error)
+            id: 'decrypt', status: 'error', error: String(error),
+            progress: { percent: 0, currentStage: 'Error', indeterminate: false }
         });
         throw error;
     } finally {

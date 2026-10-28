@@ -158,19 +158,18 @@ export function SecurePackMain() {
                 </div>
 
                 {/* Progress Visualization (If processing) */}
-                {job.progress.percent > 0 && (
+                {(job.progress.percent > 0 || job.progress.indeterminate || job.status === 'done' || job.status === 'error') && (
                     <div className="space-y-3 pt-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
                         <div className="flex justify-between items-end">
                             <span className="text-sm font-medium text-zinc-300">{translateSecurePackStage(job.progress.currentStage)}</span>
-                            <span className="text-xl font-bold text-indigo-400">{job.progress.percent}%</span>
+                            <span className="text-xl font-bold text-indigo-400">{job.progress.indeterminate ? '…' : `${job.progress.percent}%`}</span>
                         </div>
-                        <div className="h-4 bg-zinc-800 rounded-full overflow-hidden border border-white/5">
-                            <div
-                                className="h-full bg-gradient-to-r from-indigo-600 to-purple-500 transition-all duration-300 ease-out relative"
-                                style={{ width: `${job.progress.percent}%` }}
-                            >
-                                <div className="absolute inset-0 bg-white/20 animate-pulse"></div>
-                            </div>
+                        <div className="relative h-4 bg-zinc-800 rounded-full overflow-hidden border border-white/5" role="progressbar" aria-label={t('Export progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={job.progress.indeterminate ? undefined : job.progress.percent} aria-valuetext={job.progress.indeterminate ? t('Working…') : t('{{percent}}% complete', { percent: job.progress.percent })}>
+                            {!job.progress.indeterminate && <div className="h-full bg-gradient-to-r from-indigo-600 to-purple-500 transition-all duration-300 ease-out" style={{ width: `${job.progress.percent}%` }} />}
+                            {job.progress.indeterminate && <>
+                                {job.progress.percent > 0 && <div className="absolute inset-y-0 left-0 bg-gradient-to-r from-indigo-600/60 to-purple-500/60" style={{ width: `${job.progress.percent}%` }} />}
+                                <div className="progress-indeterminate absolute inset-y-0 bg-gradient-to-r from-indigo-500 to-purple-400" />
+                            </>}
                         </div>
                         <div className="flex justify-between text-xs text-zinc-500 font-mono">
                             <span className="truncate max-w-[50%]">{job.progress.currentFile || '...'}</span>

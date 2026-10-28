@@ -33,6 +33,10 @@ export interface ImageJob {
     type: AppModule;
     jobType?: 'optimize' | 'create' | 'extract'; // Specific action
     status: 'pending' | 'processing' | 'done' | 'error';
+    /** Current per-file progress when the processing library exposes a reliable percentage. */
+    progress?: number;
+    /** Localizable processing stage; missing progress means the active work is indeterminate. */
+    progressLabel?: string;
     originalMetadata: ImageMetadata;
     localConfig?: {
         fit?: 'cover' | 'contain' | 'contain-blur';
@@ -170,6 +174,7 @@ export interface SecurePackJob {
         currentFile?: string;
         currentStage: string;
         percent: number;
+        indeterminate?: boolean;
     };
     stats: {
         originalSize: number;

@@ -31,6 +31,7 @@ export async function processImageJob(job: ImageJob, config: BatchConfig, onStat
     try {
         // Notify started
         onStatus({ type: 'job-start', jobId: job.id });
+        onStatus({ type: 'job-status', jobId: job.id, status: 'Preparing image' });
 
         let sourceImage: Sharp;
 
@@ -202,6 +203,7 @@ export async function processImageJob(job: ImageJob, config: BatchConfig, onStat
             const outputPath = path.join(outputDir, `${fileName}.${targetFormat}`);
 
             // 5. Output Generation
+            onStatus({ type: 'job-status', jobId: job.id, status: 'Resizing and saving image' });
             if (targetFormat === 'webp') {
                 pipeline.webp({ quality: targetQuality, smartSubsample: true });
             } else if (targetFormat === 'jpg') {
@@ -227,6 +229,7 @@ export async function processImageJob(job: ImageJob, config: BatchConfig, onStat
             await pipeline.toFile(outputPath);
 
             // Read output stats and dimensions from the actual generated file.
+            onStatus({ type: 'job-status', jobId: job.id, status: 'Finalizing output' });
             const [finalStats, outputMetadata] = await Promise.all([
                 fs.stat(outputPath),
                 sharp(outputPath).metadata()

@@ -15,6 +15,19 @@ ffmpeg.setFfprobePath(mediaBinaries.ffprobe);
 
 type StatusCallback = (message: any) => void;
 
+function reportFfmpegProgress(command: any, jobId: string, onStatus: StatusCallback, label: string, range = { start: 0, end: 99 }) {
+    let lastReported = -1;
+    onStatus({ type: 'job-status', jobId, status: label });
+    command.on('progress', (data: { percent?: number }) => {
+        if (!Number.isFinite(data.percent)) return;
+        const mapped = range.start + (Math.max(0, Math.min(100, data.percent!)) / 100) * (range.end - range.start);
+        const percent = Math.min(range.end, Math.max(range.start, Math.floor(mapped)));
+        if (percent <= lastReported) return;
+        lastReported = percent;
+        onStatus({ type: 'job-progress', jobId, percent, status: label });
+    });
+}
+
 export async function processVideoJob(job: ImageJob, config: BatchConfig, onStatus: StatusCallback) {
     onStatus({ type: 'job-start', jobId: job.id });
 
@@ -105,12 +118,14 @@ export async function processVideoJob(job: ImageJob, config: BatchConfig, onStat
                 if (opts.fps) command.fps(opts.fps);
             }
 
+            reportFfmpegProgress(command, job.id, onStatus, 'Encoding video');
             command.on('end', () => resolve());
             command.on('error', (err: any) => reject(err));
 
             command.save(outputPath);
         });
 
+        onStatus({ type: 'job-status', jobId: job.id, status: 'Finalizing output' });
         const [stats, metadata] = await Promise.all([fs.stat(outputPath), scanMedia(outputPath)]);
 
         onStatus({
@@ -133,7 +148,7 @@ export async function processVideoJob(job: ImageJob, config: BatchConfig, onStat
     }
 }
 
-export async function createGif(imagePaths: string[], outputDir: string, config: GifCreationConfig): Promise<string> {
+export async function createGif(imagePaths: string[], outputDir: string, config: GifCreationConfig, onProgress?: (percent: number, label: string) => void): Promise<string> {
     await fs.mkdir(outputDir, { recursive: true });
     const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'imageprep-gif-'));
     const listPath = path.join(tempDir, 'frames.txt');
@@ -161,6 +176,7 @@ export async function createGif(imagePaths: string[], outputDir: string, config:
         // all frames to PNG with matching dimensions before passing them on.
         const normalizedFrames: string[] = [];
         for (const [index, imagePath] of imagePaths.entries()) {
+            onProgress?.(Math.floor((index / imagePaths.length) * 35), 'Preparing GIF frames');
             const framePath = path.join(tempDir, `frame_${String(index + 1).padStart(5, '0')}.png`);
             await sharp(imagePath)
                 .rotate()
@@ -175,6 +191,7 @@ export async function createGif(imagePaths: string[], outputDir: string, config:
                 .png()
                 .toFile(framePath);
             normalizedFrames.push(framePath);
+            onProgress?.(Math.floor(((index + 1) / imagePaths.length) * 35), 'Preparing GIF frames');
         }
 
         // Format: 
@@ -187,15 +204,19 @@ export async function createGif(imagePaths: string[], outputDir: string, config:
         await fs.writeFile(listPath, finalContent);
 
         await new Promise<void>((resolve, reject) => {
-            ffmpeg(listPath)
+            const command = ffmpeg(listPath)
                 .inputOptions(['-f concat', '-safe 0'])
                 .complexFilter([
                     `fps=${config.fps || 10},scale=${targetWidth}:${targetHeight}:flags=lanczos,split [a][b];[a] palettegen [p];[b][p] paletteuse`
                 ])
-                .outputOption('-loop', String(config.repeat ?? 0))
-                .save(outputPath)
+                .outputOption('-loop', String(config.repeat ?? 0));
+            reportFfmpegProgress(command, 'gif-create', (event) => {
+                onProgress?.(event.type === 'job-progress' ? event.percent : 35, 'Encoding GIF');
+            }, 'Encoding GIF', { start: 35, end: 99 });
+            command
                 .on('end', () => resolve())
-                .on('error', (err: any) => reject(err));
+                .on('error', (err: any) => reject(err))
+                .save(outputPath);
         });
 
         completed = true;
@@ -207,14 +228,17 @@ export async function createGif(imagePaths: string[], outputDir: string, config:
     }
 }
 
-export async function extractGifFrames(gifPath: string, outputDir: string, format: 'png' | 'jpg'): Promise<number> {
+export async function extractGifFrames(gifPath: string, outputDir: string, format: 'png' | 'jpg', onProgress?: (percent: number, label: string) => void): Promise<number> {
     await fs.mkdir(outputDir, { recursive: true });
 
     const outputPattern = path.join(outputDir, `frame_%04d.${format}`);
 
     await new Promise<void>((resolve, reject) => {
-        ffmpeg(gifPath)
-            .output(outputPattern)
+        const command = ffmpeg(gifPath).output(outputPattern);
+        reportFfmpegProgress(command, 'gif-extract', (event) => {
+            if (event.type === 'job-progress') onProgress?.(event.percent, 'Extracting GIF frames');
+        }, 'Extracting GIF frames');
+        command
             .on('end', () => resolve())
             .on('error', (err: any) => reject(err))
             .run();
@@ -273,12 +297,14 @@ export async function processAudioJob(job: ImageJob, config: BatchConfig, onStat
                 command.audioFilters('loudnorm=I=-16:TP=-1.5:LRA=11');
             }
 
+            reportFfmpegProgress(command, job.id, onStatus, 'Encoding audio');
             command.on('end', () => resolve());
             command.on('error', (err: any) => reject(err));
 
             command.save(outputPath);
         });
 
+        onStatus({ type: 'job-status', jobId: job.id, status: 'Finalizing output' });
         const stats = await fs.stat(outputPath);
 
         onStatus({

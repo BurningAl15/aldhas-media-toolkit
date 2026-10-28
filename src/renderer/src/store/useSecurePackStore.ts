@@ -69,7 +69,8 @@ export const useSecurePackStore = create<SecurePackState>((set, get) => ({
                     totalFiles: 0,
                     processedFiles: 0,
                     currentStage: 'Analyzing...',
-                    percent: 0
+                    percent: 0,
+                    indeterminate: true
                 },
                 stats: {
                     originalSize: 0,
@@ -90,6 +91,7 @@ export const useSecurePackStore = create<SecurePackState>((set, get) => ({
                     progress: {
                         ...state.job!.progress,
                         totalFiles: stats.totalFiles,
+                        indeterminate: false,
                         currentStage: `Ready: ${stats.totalFiles} files (${stats.imageCount} imgs, ${stats.videoCount} vids)`
                     },
                     stats: {
@@ -102,7 +104,7 @@ export const useSecurePackStore = create<SecurePackState>((set, get) => ({
         } catch (error) {
             console.error("Scan failed", error);
             // Revert or show error state?
-            set(state => state.job ? ({ job: { ...state.job, status: 'idle' } }) : {});
+            set(state => state.job ? ({ job: { ...state.job, status: 'idle', progress: { ...state.job.progress, indeterminate: false } } }) : {});
         }
     },
 
@@ -125,7 +127,8 @@ export const useSecurePackStore = create<SecurePackState>((set, get) => ({
                 processedFiles: job.progress?.processedFiles ?? previousJob?.progress.processedFiles ?? 0,
                 percent: job.progress?.percent ?? previousJob?.progress.percent ?? 0,
                 currentStage: job.progress?.currentStage ?? previousJob?.progress.currentStage ?? '',
-                currentFile: job.progress?.currentFile ?? previousJob?.progress.currentFile
+                currentFile: job.progress?.currentFile ?? previousJob?.progress.currentFile,
+                indeterminate: job.progress?.indeterminate ?? previousJob?.progress.indeterminate ?? false
             },
             stats: {
                 originalSize: job.stats?.originalSize ?? previousJob?.stats.originalSize ?? 0,

@@ -20,6 +20,7 @@ export function Layout() {
     const addFiles = useBatchStore(state => state.addFiles);
     const jobs = useBatchStore(state => state.jobs);
     const progress = useBatchStore(state => state.progress);
+    const progressIndeterminate = useBatchStore(state => state.progressIndeterminate);
     const batchStatus = useBatchStore(state => state.status);
     const activeModule = useBatchStore(state => state.activeModule);
     const { setSourceFolder, setInputIpz, setMode } = useSecurePackStore();
@@ -209,8 +210,12 @@ export function Layout() {
                             : activeModule === 'base64' ? <Base64Main />
                                 : <ImageGrid />}
 
-                    {!(activeModule === 'video' && videoTool === 'review') && activeModule !== 'base64' && <div className="h-1 w-full overflow-hidden bg-zinc-900">
-                        <div className="h-full bg-gradient-to-r from-sky-500 to-indigo-500 transition-all duration-300" style={{ width: `${progress}%` }} />
+                    {!(activeModule === 'video' && videoTool === 'review') && activeModule !== 'base64' && <div className="relative h-1 w-full overflow-hidden bg-zinc-900" role="progressbar" aria-label={t('Export progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={batchStatus === 'processing' && progressIndeterminate ? undefined : progress} aria-valuetext={progressIndeterminate ? t('Working…') : t('{{percent}}% complete', { percent: progress })}>
+                        {!progressIndeterminate && <div className="h-full bg-gradient-to-r from-sky-500 to-indigo-500 transition-all duration-300" style={{ width: `${progress}%` }} />}
+                        {progressIndeterminate && <>
+                            {progress > 0 && <div className="absolute inset-y-0 left-0 bg-gradient-to-r from-sky-500/60 to-indigo-500/60" style={{ width: `${progress}%` }} />}
+                            <div className="progress-indeterminate absolute inset-y-0 bg-gradient-to-r from-sky-400 to-indigo-400" />
+                        </>}
                     </div>}
                 </main>
             </div>

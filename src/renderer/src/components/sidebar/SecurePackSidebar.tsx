@@ -309,13 +309,14 @@ export function SecurePackSidebar() {
                                 <div className="text-xs text-indigo-400 font-bold uppercase tracking-wider mb-1">{t(job.status === 'done' ? 'Completed' : job.status === 'error' ? 'Error' : 'Processing')}</div>
                                 <div className="text-sm text-white font-mono">{job.progress.currentStage || job.progress.currentFile ? `...${translateSecurePackStage(job.progress.currentStage || job.progress.currentFile || '').slice(-30)}` : t('Ready')}</div>
                             </div>
-                            <div className="text-2xl font-bold text-white/20">{job.progress.percent}%</div>
+                            <div className="text-2xl font-bold text-white/20">{job.progress.indeterminate ? '…' : `${job.progress.percent}%`}</div>
                         </div>
-                        <div className="h-1.5 bg-zinc-700/50 rounded-full overflow-hidden">
-                            <div
-                                className={`h-full bg-indigo-500 transition-all duration-300 ${job.status === 'error' ? 'bg-red-500' : ''}`}
-                                style={{ width: `${job.progress.percent}%` }}
-                            />
+                        <div className="relative h-1.5 bg-zinc-700/50 rounded-full overflow-hidden" role="progressbar" aria-label={t('Export progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={job.progress.indeterminate ? undefined : job.progress.percent} aria-valuetext={job.progress.indeterminate ? t('Working…') : t('{{percent}}% complete', { percent: job.progress.percent })}>
+                            {!job.progress.indeterminate && <div className={`h-full bg-indigo-500 transition-all duration-300 ${job.status === 'error' ? 'bg-red-500' : ''}`} style={{ width: `${job.progress.percent}%` }} />}
+                            {job.progress.indeterminate && <>
+                                {job.progress.percent > 0 && <div className="absolute inset-y-0 left-0 bg-indigo-500/50" style={{ width: `${job.progress.percent}%` }} />}
+                                <div className={`progress-indeterminate absolute inset-y-0 ${job.status === 'error' ? 'bg-red-500' : 'bg-indigo-400'}`} />
+                            </>}
                         </div>
                         <div className="flex justify-between text-[10px] text-zinc-500 font-mono">
                             {mode === 'pack' && <span>{t('{{processed}} of {{total}} files', { processed: job.progress.processedFiles, total: job.progress.totalFiles })}</span>}
@@ -351,7 +352,7 @@ export function SecurePackSidebar() {
                         <>
                             <RefreshCw size={20} className="animate-spin" />
                             <span className="truncate max-w-[200px]">
-                                {job?.progress.currentStage || 'Processing...'}
+                                {job?.progress.currentStage ? translateSecurePackStage(job.progress.currentStage) : t('Processing files…')}
                             </span>
                         </>
                     ) : mode === 'pack' ? (
