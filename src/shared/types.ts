@@ -17,6 +17,12 @@ export interface Base64ExportItem {
     name: string;
 }
 
+export interface Base64SourceFile {
+    path: string;
+    name: string;
+    sizeBytes: number;
+}
+
 export interface CropPosition {
     /** Normalized crop-window position from the left edge (0–1). */
     x: number;
@@ -161,6 +167,7 @@ export interface IpcEvents {
     'base64:inspect': (input: string) => Promise<Base64MediaInfo>;
     'base64:save': (input: string, suggestedName: string) => Promise<string | null>;
     'base64:export-batch': (items: Base64ExportItem[], destination: string) => Promise<string[]>;
+    'base64:encode-files': (paths: string[], destination: string, useDataUrl: boolean) => Promise<string[]>;
 }
 
 // SecurePack Module Types

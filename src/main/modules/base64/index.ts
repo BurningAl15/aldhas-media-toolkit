@@ -1,4 +1,4 @@
-import { mkdir, writeFile, access } from 'node:fs/promises';
+import { mkdir, writeFile, access, open, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 import type { Base64ExportItem, Base64MediaInfo } from '../../../shared/types';
@@ -6,6 +6,7 @@ import type { Base64ExportItem, Base64MediaInfo } from '../../../shared/types';
 const MAX_MEDIA_BYTES = 50 * 1024 * 1024;
 const MAX_BATCH_BYTES = 90 * 1024 * 1024;
 const MAX_BATCH_ITEMS = 50;
+const MAX_BATCH_BASE64_BYTES = 125 * 1024 * 1024;
 
 type DecodedPayload = { buffer: Buffer };
 
@@ -110,6 +111,81 @@ async function unusedPath(folder: string, fileName: string): Promise<string> {
             return candidate;
         }
     }
+}
+
+async function inspectMediaFile(filePath: string): Promise<Base64MediaInfo> {
+    if (typeof filePath !== 'string' || !filePath.trim()) throw new Error('Choose image or video files to encode.');
+    const fileStats = await stat(filePath);
+    if (!fileStats.isFile()) throw new Error('Only image or video files are supported.');
+    if (fileStats.size <= 0) throw new Error('The selected file is empty.');
+    if (fileStats.size > MAX_MEDIA_BYTES) throw new Error('Media file exceeds {{max}} MB.');
+
+    const handle = await open(filePath, 'r');
+    let header: Buffer;
+    try {
+        const chunk = Buffer.alloc(4096);
+        const { bytesRead } = await handle.read(chunk, 0, chunk.length, 0);
+        header = chunk.subarray(0, bytesRead);
+    } finally {
+        await handle.close();
+    }
+
+    const video = detectVideo(header);
+    if (video) return { ...video, sizeBytes: fileStats.size };
+
+    try {
+        const metadata = await sharp(filePath, { limitInputPixels: 100_000_000 }).metadata();
+        const format = metadata.format ? imageFormats[metadata.format] : undefined;
+        if (!format) throw new Error('This image format is not supported here.');
+        return {
+            kind: 'image',
+            mime: format.mime,
+            extension: format.extension,
+            sizeBytes: fileStats.size,
+            width: metadata.width,
+            height: metadata.height,
+            format: format.label,
+        };
+    } catch (error) {
+        if (error instanceof Error && error.message === 'This image format is not supported here.') throw error;
+        throw new Error('Only image or video files are supported.');
+    }
+}
+
+export async function encodeMediaFilesAsBase64(paths: string[], destination: string, useDataUrl = false): Promise<string[]> {
+    if (!Array.isArray(paths) || paths.length === 0) throw new Error('Choose image or video files to encode.');
+    if (paths.length > MAX_BATCH_ITEMS) throw new Error('The batch can contain up to {{count}} items.');
+
+    const infos: Base64MediaInfo[] = [];
+    let totalBytes = 0;
+    for (const filePath of paths) {
+        const info = await inspectMediaFile(filePath);
+        totalBytes += info.sizeBytes;
+        if (totalBytes > MAX_BATCH_BYTES) throw new Error('The batch exceeds {{max}} MB.');
+        infos.push(info);
+    }
+
+    await mkdir(destination, { recursive: true });
+    const outputs: string[] = [];
+    let totalTextBytes = 0;
+    for (let index = 0; index < paths.length; index += 1) {
+        const sourcePath = paths[index];
+        const info = infos[index];
+        const buffer = await readFile(sourcePath);
+        if (buffer.length !== info.sizeBytes || buffer.length > MAX_MEDIA_BYTES) {
+            throw new Error('The selected file changed while it was being encoded.');
+        }
+        const encoded = buffer.toString('base64');
+        const outputText = (useDataUrl ? `data:${info.mime};base64,` : '') + encoded;
+        totalTextBytes += Buffer.byteLength(outputText, 'utf8');
+        if (totalTextBytes > MAX_BATCH_BASE64_BYTES) throw new Error('The combined Base64 text is over {{max}} MB.');
+
+        const fileName = `${safeStem(path.basename(sourcePath))}.${info.extension}.txt`;
+        const outputPath = await unusedPath(destination, fileName);
+        await writeFile(outputPath, outputText, 'utf8');
+        outputs.push(outputPath);
+    }
+    return outputs;
 }
 
 export async function exportBase64Batch(items: Base64ExportItem[], destination: string): Promise<string[]> {

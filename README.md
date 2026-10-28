@@ -50,12 +50,13 @@ The video is processed on this computer and is not uploaded for transcription. T
 - Preserve folder structure and choose image/video compression settings.
 - Uses AES-256-GCM encryption. Keep the password: files cannot be recovered without it.
 
-### Base64 import
+### Base64 text and media
 
 - Paste multiple Base64 values, one per line, or load text files with one value each. Raw Base64 and data URLs are supported.
 - Detects PNG, JPG/JPEG, WebP, AVIF, and GIF images, plus MP4, MOV, M4V, WebM, MKV, and AVI videos.
-- Preview an item, save it individually, or export the batch to a folder while preserving the detected format.
-- Data is decoded locally. Limits are 50 MiB per item, 90 MiB per batch, and 50 items.
+- Preview an item, save it individually, or export the decoded batch while preserving the detected format.
+- In the reverse direction, select image or video files and export one `.txt` file per source, with raw Base64 or a `data:` URL header. This matches the plain-text Base64 workflow used by APIs and other tools.
+- Encoding and decoding run locally. Each source is limited to 50 MiB; a batch can contain up to 50 items and 90 MiB total.
 
 ### Interface
 
@@ -73,7 +74,7 @@ The video is processed on this computer and is not uploaded for transcription. T
 | Video conversion | MP4, WebM, MOV, MKV |
 | Frame extraction and transcription | MP4, WebM, MOV, MKV, M4V |
 | Audio | MP3, AAC, WAV, OGG, M4A |
-| Base64 import | Text-encoded PNG/JPG/WebP/AVIF/GIF images and MP4/MOV/M4V/WebM/MKV/AVI videos |
+| Base64 text and media | Images: PNG/JPG/WebP/AVIF/GIF; videos: MP4/MOV/M4V/WebM/MKV/AVI; raw Base64 or data URLs |
 | SecurePack | A folder to archive, or an `.ipz` archive to extract |
 
 ## Typical workflow
@@ -82,7 +83,7 @@ The video is processed on this computer and is not uploaded for transcription. T
 2. Add files by dropping them into the workspace or using **Choose files**. SecurePack takes a folder or an `.ipz` archive.
 3. Choose the output folder and set the options. Video conversion's platform preset controls the output proportions and dimensions; its crop/fit choice controls how the source fills that shape.
 4. Review the settings and select **Export**. For video frames and transcription, use the dedicated buttons in the controls panel.
-5. For Base64, paste one value per line or load text files, review the preview, and save the original in its detected format.
+5. For Base64, either decode pasted/loaded text into its detected media format, or select images/videos to export Base64 `.txt` files.
 
 ## Development
 

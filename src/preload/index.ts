@@ -28,6 +28,8 @@ const api = {
     saveBase64Media: (input: string, suggestedName: string) => ipcRenderer.invoke('base64:save', input, suggestedName),
     exportBase64MediaBatch: (items: Array<{ input: string; name: string }>, destination: string) =>
         ipcRenderer.invoke('base64:export-batch', items, destination),
+    encodeMediaFilesAsBase64: (paths: string[], destination: string, useDataUrl: boolean) =>
+        ipcRenderer.invoke('base64:encode-files', paths, destination, useDataUrl),
     onVideoReviewProgress: (callback: (data: { phase: string; message?: string; percent: number }) => void) => {
         const setupHandler = (_: any, data: any) => callback(data);
         const transcriptionHandler = (_: any, data: any) => callback({ phase: 'transcription', ...data });

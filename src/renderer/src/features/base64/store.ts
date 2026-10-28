@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { toast } from 'sonner';
-import type { Base64MediaInfo } from '../../../../shared/types';
+import type { Base64MediaInfo, Base64SourceFile } from '../../../../shared/types';
 import { translate } from '../../i18n';
 
 export interface Base64MediaItem {
@@ -15,25 +15,44 @@ export interface Base64MediaItem {
 type Base64Entry = { input: string; name: string };
 
 interface Base64State {
+    mode: 'decode' | 'encode';
     items: Base64MediaItem[];
     selectedId: string | null;
+    sourceFiles: Base64SourceFile[];
+    selectedSourcePath: string | null;
+    useDataUrl: boolean;
     busy: 'idle' | 'inspecting' | 'exporting';
+    setMode: (mode: Base64State['mode']) => void;
     addEntries: (entries: Base64Entry[]) => Promise<void>;
     addTextFiles: (files: File[]) => Promise<void>;
+    addMediaFiles: (files: File[]) => Promise<void>;
     selectItem: (id: string) => void;
+    selectSourceFile: (path: string) => void;
     removeItem: (id: string) => void;
+    removeSourceFile: (path: string) => void;
     clear: () => void;
+    clearSourceFiles: () => void;
+    setUseDataUrl: (enabled: boolean) => void;
     setBusy: (busy: Base64State['busy']) => void;
 }
 
 const MAX_ITEMS = 50;
 const MAX_TEXT_CHARS = 70 * 1024 * 1024;
 const MAX_TOTAL_TEXT_CHARS = 120 * 1024 * 1024;
+const MAX_MEDIA_BYTES = 50 * 1024 * 1024;
+const MAX_TOTAL_MEDIA_BYTES = 90 * 1024 * 1024;
+const MEDIA_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'webp', 'avif', 'gif', 'mp4', 'mov', 'm4v', 'webm', 'mkv', 'avi']);
 
 export const useBase64Store = create<Base64State>((set, get) => ({
+    mode: 'decode',
     items: [],
     selectedId: null,
+    sourceFiles: [],
+    selectedSourcePath: null,
+    useDataUrl: false,
     busy: 'idle',
+
+    setMode: (mode) => set({ mode }),
 
     addEntries: async (entries) => {
         const normalized = entries
@@ -137,11 +156,61 @@ export const useBase64Store = create<Base64State>((set, get) => ({
         await get().addEntries(entries);
     },
 
+    addMediaFiles: async (files) => {
+        const availableItems = Math.max(0, MAX_ITEMS - get().sourceFiles.length);
+        if (!availableItems) {
+            toast.error(translate('The batch can contain up to {{count}} items.', { count: MAX_ITEMS }));
+            return;
+        }
+        if (files.length > availableItems) toast.error(translate('The batch can contain up to {{count}} items.', { count: MAX_ITEMS }));
+
+        let remainingBytes = Math.max(0, MAX_TOTAL_MEDIA_BYTES - get().sourceFiles.reduce((total, file) => total + file.sizeBytes, 0));
+        const accepted: Base64SourceFile[] = [];
+        for (const file of files.slice(0, availableItems)) {
+            const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+            if (!MEDIA_EXTENSIONS.has(extension)) {
+                toast.error(translate('Choose supported image or video files.'), { description: file.name });
+                continue;
+            }
+            if (file.size <= 0 || file.size > MAX_MEDIA_BYTES) {
+                toast.error(translate('Media file exceeds {{max}} MB.', { max: 50 }), { description: file.name });
+                continue;
+            }
+            if (file.size > remainingBytes) {
+                toast.error(translate('The combined media size is over {{max}} MB.', { max: 90 }));
+                continue;
+            }
+            try {
+                const filePath = await window.electron.getPathForFile(file);
+                if (!filePath || get().sourceFiles.some(source => source.path === filePath) || accepted.some(source => source.path === filePath)) continue;
+                accepted.push({ path: filePath, name: file.name, sizeBytes: file.size });
+                remainingBytes -= file.size;
+            } catch {
+                toast.error(translate('Could not read selected file.'), { description: file.name });
+            }
+        }
+
+        if (accepted.length) {
+            set(state => ({
+                sourceFiles: [...state.sourceFiles, ...accepted],
+                selectedSourcePath: state.selectedSourcePath ?? accepted[0].path,
+            }));
+            set({ mode: 'encode' });
+        }
+    },
+
     selectItem: (id) => set({ selectedId: id }),
+    selectSourceFile: (path) => set({ selectedSourcePath: path }),
     removeItem: (id) => set(state => {
         const items = state.items.filter(item => item.id !== id);
         return { items, selectedId: state.selectedId === id ? items[0]?.id ?? null : state.selectedId };
     }),
+    removeSourceFile: (path) => set(state => {
+        const sourceFiles = state.sourceFiles.filter(file => file.path !== path);
+        return { sourceFiles, selectedSourcePath: state.selectedSourcePath === path ? sourceFiles[0]?.path ?? null : state.selectedSourcePath };
+    }),
     clear: () => set({ items: [], selectedId: null, busy: 'idle' }),
+    clearSourceFiles: () => set({ sourceFiles: [], selectedSourcePath: null, busy: 'idle' }),
+    setUseDataUrl: (enabled) => set({ useDataUrl: enabled }),
     setBusy: (busy) => set({ busy }),
 }));

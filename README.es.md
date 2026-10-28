@@ -50,12 +50,13 @@ El video se procesa en este equipo y no se sube para transcribirlo. La descarga 
 - Conserva la estructura de carpetas y permite elegir los ajustes de compresión de imágenes y video.
 - Usa cifrado AES-256-GCM. Guarda la contraseña: sin ella no se pueden recuperar los archivos.
 
-### Importación Base64
+### Texto Base64 y archivos multimedia
 
 - Pega varios valores Base64, uno por línea, o carga archivos de texto con un valor cada uno. Se aceptan Base64 sin formato y URL de datos.
 - Detecta imágenes PNG, JPG/JPEG, WebP, AVIF y GIF, además de videos MP4, MOV, M4V, WebM, MKV y AVI.
-- Revisa la vista previa y guarda un elemento o exporta el lote a una carpeta, conservando el formato detectado.
-- Los datos se decodifican localmente. El límite es de 50 MiB por elemento, 90 MiB por lote y 50 elementos.
+- Revisa la vista previa, guarda un elemento o exporta el lote decodificado conservando el formato detectado.
+- En sentido inverso, selecciona imágenes o videos y exporta un `.txt` por archivo con Base64 sin encabezado o con una URL `data:`. Sirve para el flujo de texto Base64 de APIs y otras herramientas.
+- La codificación y decodificación se hacen localmente. Cada archivo puede pesar hasta 50 MiB; el lote admite hasta 50 archivos y 90 MiB en total.
 
 ### Interfaz
 
@@ -73,7 +74,7 @@ El video se procesa en este equipo y no se sube para transcribirlo. La descarga 
 | Conversión de video | MP4, WebM, MOV, MKV |
 | Fotogramas y transcripción | MP4, WebM, MOV, MKV, M4V |
 | Audio | MP3, AAC, WAV, OGG, M4A |
-| Importación Base64 | Imágenes PNG/JPG/WebP/AVIF/GIF y videos MP4/MOV/M4V/WebM/MKV/AVI codificados como texto |
+| Texto Base64 y archivos multimedia | Imágenes PNG/JPG/WebP/AVIF/GIF y videos MP4/MOV/M4V/WebM/MKV/AVI; Base64 sin formato o URL de datos |
 | SecurePack | Una carpeta para archivar o un `.ipz` para extraer |
 
 ## Flujo de uso habitual
@@ -82,7 +83,7 @@ El video se procesa en este equipo y no se sube para transcribirlo. La descarga 
 2. Añade archivos arrastrándolos al espacio de trabajo o con **Elegir archivos**. SecurePack recibe una carpeta o un archivo `.ipz`.
 3. Elige la carpeta de salida y configura las opciones. El tamaño de plataforma en conversión de video define las proporciones y dimensiones; el ajuste de recorte/contenido define cómo se adapta el video a ese encuadre.
 4. Revisa las opciones y pulsa **Exportar**. Para extraer fotogramas o transcribir, usa los botones específicos del panel de controles.
-5. Para Base64, pega un valor por línea o carga archivos de texto, revisa la vista previa y guarda el original en su formato detectado.
+5. En Base64, puedes decodificar el texto pegado/cargado para recuperar el medio, o seleccionar imágenes/videos para exportar archivos `.txt` con Base64.
 
 ## Desarrollo
 

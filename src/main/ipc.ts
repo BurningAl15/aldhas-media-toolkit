@@ -6,7 +6,7 @@ import { fileURLToPath } from 'url';
 import { Worker } from 'worker_threads';
 import { ImageMetadata, ImageJob, BatchConfig, SecurePackJob, PackSettings, GifCreationConfig } from '../shared/types';
 import { getMediaBinaries } from './mediaBinaries';
-import { exportBase64Batch, inspectBase64Media, saveBase64Payload } from './modules/base64';
+import { encodeMediaFilesAsBase64, exportBase64Batch, inspectBase64Media, saveBase64Payload } from './modules/base64';
 import {
     downloadWhisperModel,
     extractVideoFrames,
@@ -77,6 +77,9 @@ export function registerIpcHandlers(mainWindow?: BrowserWindow) {
 
     ipcMain.handle('base64:export-batch', async (_, items: Array<{ input: string; name: string }>, destination: string) =>
         exportBase64Batch(items, destination));
+
+    ipcMain.handle('base64:encode-files', async (_, paths: string[], destination: string, useDataUrl: boolean) =>
+        encodeMediaFilesAsBase64(paths, destination, useDataUrl));
 
     ipcMain.handle('video-review:setup', () => getTranscriptionSetup());
 
