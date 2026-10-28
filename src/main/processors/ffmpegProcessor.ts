@@ -4,6 +4,7 @@ import os from 'os';
 import sharp from 'sharp';
 import { createRequire } from 'module';
 import { ImageJob, BatchConfig, GifCreationConfig } from '../../shared/types';
+import { getVideoPlatformPreset } from '../../shared/videoPresets';
 import { getMediaBinaries } from '../mediaBinaries';
 
 const require = createRequire(import.meta.url);
@@ -25,7 +26,8 @@ export async function processVideoJob(job: ImageJob, config: BatchConfig, onStat
 
         const baseName = path.basename(job.sourcePath, path.extname(job.sourcePath));
         const ext = opts.format === 'gif' ? 'gif' : opts.format;
-        const outputPath = path.join(outputDir, `${baseName}_v.${ext}`);
+        const profileSuffix = opts.platformPreset && opts.platformPreset !== 'original' ? `_${opts.platformPreset}` : '';
+        const outputPath = path.join(outputDir, `${baseName}${profileSuffix}_v.${ext}`);
 
         await new Promise<void>((resolve, reject) => {
             let command = ffmpeg(job.sourcePath);
@@ -74,9 +76,18 @@ export async function processVideoJob(job: ImageJob, config: BatchConfig, onStat
                 command.noAudio();
             }
 
-            // 4. Scale
-            if (opts.scale && opts.scale !== 1.0) {
-                // iw*scale : ih*scale
+            // 4. Output framing and dimensions for common social destinations.
+            const platformPreset = getVideoPlatformPreset(opts.platformPreset);
+            if (platformPreset.width && platformPreset.height) {
+                const scale = opts.scale ?? 1;
+                const width = Math.max(2, Math.round(platformPreset.width * scale / 2) * 2);
+                const height = Math.max(2, Math.round(platformPreset.height * scale / 2) * 2);
+                const filter = opts.fitMode === 'contain'
+                    ? `scale=${width}:${height}:force_original_aspect_ratio=decrease:flags=lanczos,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1`
+                    : `scale=${width}:${height}:force_original_aspect_ratio=increase:flags=lanczos,crop=${width}:${height},setsar=1`;
+                command.videoFilters(filter);
+            } else if (opts.scale && opts.scale !== 1.0) {
+                // For Original, resize proportionally without changing the aspect ratio.
                 command.size(`${opts.scale * 100}%`);
             }
 

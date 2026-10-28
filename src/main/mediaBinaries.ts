@@ -24,7 +24,7 @@ export function getMediaBinaries(): { ffmpeg: string; ffprobe: string } {
     const missing = [ffmpeg, ffprobe].filter(binary => !fs.existsSync(binary));
     if (missing.length > 0) {
         throw new Error(
-            `Image Prep media runtime is incomplete for ${platformArch}: ${missing.join(', ')}. ` +
+            `Aldha's Media Toolkit media runtime is incomplete for ${platformArch}: ${missing.join(', ')}. ` +
             'Rebuild the app with build_release.sh.'
         );
     }

@@ -1,129 +1,207 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { FileUp, Loader2, Video } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { ImageGrid } from './ImageGrid';
 import { useBatchStore } from '../store/useBatchStore';
-import { useState } from 'react';
-
 import { SecurePackMain } from './securePack/SecurePackMain';
-
 import { useSecurePackStore } from '../store/useSecurePackStore';
+import { ModuleSelector } from './sidebar/ModuleSelector';
+import { VideoReviewMain } from './VideoReviewMain';
+import { useVideoReviewStore } from '../features/videoReview/store';
+import { useLocale } from '../i18n';
+
+const MIN_SIDEBAR_WIDTH = 260;
+const MAX_SIDEBAR_WIDTH = 520;
 
 export function Layout() {
+    const { locale, setLocale, t } = useLocale();
     const addFiles = useBatchStore(state => state.addFiles);
+    const jobs = useBatchStore(state => state.jobs);
     const progress = useBatchStore(state => state.progress);
+    const batchStatus = useBatchStore(state => state.status);
     const activeModule = useBatchStore(state => state.activeModule);
     const { setSourceFolder, setInputIpz, setMode } = useSecurePackStore();
+    const videoTool = useVideoReviewStore(state => state.tool);
+    const setVideoSource = useVideoReviewStore(state => state.setSource);
+    const videoBusy = useVideoReviewStore(state => state.busy);
     const [isDragging, setIsDragging] = useState(false);
+    const [sidebarWidth, setSidebarWidth] = useState(() => {
+        const stored = Number(localStorage.getItem('imageprep-sidebar-width'));
+        return Number.isFinite(stored) && stored >= MIN_SIDEBAR_WIDTH && stored <= MAX_SIDEBAR_WIDTH ? stored : 336;
+    });
+    const sidebarWidthRef = useRef(sidebarWidth);
+    const resizeStart = useRef<{ x: number; width: number } | null>(null);
 
-    const handleDragOver = (e: React.DragEvent) => {
-        e.preventDefault();
+    useEffect(() => {
+        document.documentElement.lang = locale;
+    }, [locale]);
+
+    useEffect(() => {
+        const handleResizeMove = (event: PointerEvent) => {
+            const start = resizeStart.current;
+            if (!start) return;
+            const next = Math.max(MIN_SIDEBAR_WIDTH, Math.min(MAX_SIDEBAR_WIDTH, start.width + event.clientX - start.x));
+            sidebarWidthRef.current = next;
+            setSidebarWidth(next);
+        };
+        const handleResizeEnd = () => {
+            if (!resizeStart.current) return;
+            resizeStart.current = null;
+            localStorage.setItem('imageprep-sidebar-width', String(sidebarWidthRef.current));
+        };
+        const handleMouseMove = (event: MouseEvent) => handleResizeMove(event as unknown as PointerEvent);
+        window.addEventListener('pointermove', handleResizeMove);
+        window.addEventListener('pointerup', handleResizeEnd);
+        window.addEventListener('pointercancel', handleResizeEnd);
+        window.addEventListener('mousemove', handleMouseMove);
+        window.addEventListener('mouseup', handleResizeEnd);
+        return () => {
+            window.removeEventListener('pointermove', handleResizeMove);
+            window.removeEventListener('pointerup', handleResizeEnd);
+            window.removeEventListener('pointercancel', handleResizeEnd);
+            window.removeEventListener('mousemove', handleMouseMove);
+            window.removeEventListener('mouseup', handleResizeEnd);
+        };
+    }, []);
+
+    const saveSidebarWidth = (width: number) => {
+        const next = Math.max(MIN_SIDEBAR_WIDTH, Math.min(MAX_SIDEBAR_WIDTH, width));
+        sidebarWidthRef.current = next;
+        setSidebarWidth(next);
+        localStorage.setItem('imageprep-sidebar-width', String(next));
+    };
+
+    const handleDragOver = (event: React.DragEvent) => {
+        if (!Array.from(event.dataTransfer.types).includes('Files')) return;
+        event.preventDefault();
         setIsDragging(true);
     };
 
-    const handleDragLeave = (e: React.DragEvent) => {
-        e.preventDefault();
+    const handleDragLeave = (event: React.DragEvent) => {
+        if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
         setIsDragging(false);
     };
 
-    const handleDrop = async (e: React.DragEvent) => {
-        e.preventDefault();
+    const handleDrop = async (event: React.DragEvent) => {
+        event.preventDefault();
         setIsDragging(false);
-
-        // Electron specific file handling
-        const files = Array.from(e.dataTransfer.files);
-        console.log('Layout: Dropped files', files);
-
         const paths: string[] = [];
-        for (const f of files) {
+        for (const file of Array.from(event.dataTransfer.files)) {
             try {
-                // @ts-ignore
-                const p = await window.electron.getPathForFile(f);
-                if (p) paths.push(p);
-            } catch (err) {
-                console.error('Failed to get path for file', f.name, err);
-                // Fallback for non-isolated contexts if webUtils fails?
-                // @ts-ignore
-                if (f.path) paths.push(f.path);
+                const filePath = await window.electron.getPathForFile(file);
+                if (filePath) paths.push(filePath);
+            } catch (error) {
+                console.error('Failed to get path for dropped file', file.name, error);
             }
         }
-        console.log('Layout: Parsed paths', paths);
+        if (!paths.length) return;
 
-        if (paths.length === 0) return;
+        if (activeModule === 'video' && videoTool === 'review') {
+            const video = paths.find(filePath => /\.(mp4|webm|mov|mkv|m4v)$/i.test(filePath));
+            if (video) await setVideoSource(video);
+            else window.alert(t('Drop a supported video file (MP4, MOV, WebM, or MKV).'));
+            return;
+        }
 
         if (activeModule === 'secure') {
-            const path = paths[0];
-            const isIpz = path.toLowerCase().endsWith('.ipz');
-            if (isIpz) {
+            const sourcePath = paths[0];
+            if (sourcePath.toLowerCase().endsWith('.ipz')) {
                 setMode('unpack');
-                setInputIpz(path);
+                setInputIpz(sourcePath);
             } else {
                 setMode('pack');
-                setSourceFolder(path);
+                setSourceFolder(sourcePath);
             }
         } else if (activeModule === 'gif') {
             const gifMode = useBatchStore.getState().gifMode;
-            const setGifCreateImages = useBatchStore.getState().setGifCreateImages;
             const addGifCreateImages = useBatchStore.getState().addGifCreateImages;
             const setGifExtractPath = useBatchStore.getState().setGifExtractPath;
-
             if (gifMode === 'create') {
-                // If creating, add images
-                addGifCreateImages(paths.filter(p => ['.jpg', '.jpeg', '.png', '.webp'].includes(p.toLowerCase().substring(p.lastIndexOf('.')))));
+                addGifCreateImages(paths.filter(filePath => ['.jpg', '.jpeg', '.png', '.webp'].includes(filePath.toLowerCase().slice(filePath.lastIndexOf('.')))));
             } else if (gifMode === 'extract') {
-                // If extracting, set first GIF found
-                const gif = paths.find(p => p.toLowerCase().endsWith('.gif'));
-                if (gif) {
-                    setGifExtractPath(gif);
-                }
-            } else {
-                // Optimize mode - standard batch behavior
-                await addFiles(paths);
-            }
-        } else {
-            await addFiles(paths);
-        }
+                const gif = paths.find(filePath => filePath.toLowerCase().endsWith('.gif'));
+                if (gif) setGifExtractPath(gif);
+            } else await addFiles(paths);
+        } else await addFiles(paths);
     };
 
+    const activeJobs = jobs.filter(job => job.type === activeModule);
+    const moduleTitle = ({ image: t('Image preparation'), gif: t('GIF tools'), video: videoTool === 'review' ? t('Frames & transcript') : t('Video conversion'), audio: t('Audio conversion'), secure: t('Encrypted archive workspace') } as const)[activeModule];
+    const isWorking = activeModule === 'video' && videoTool === 'review'
+        ? videoBusy !== 'idle'
+        : batchStatus === 'processing';
+
     return (
-        <div
-            className="flex h-screen w-screen bg-transparent text-zinc-100 overflow-hidden relative"
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-        >
-            {isDragging && (
-                <div className="absolute inset-0 bg-blue-500/20 z-50 pointer-events-none border-4 border-blue-500 backdrop-blur-sm flex items-center justify-center">
-                    <div role="status" aria-live="polite" className="text-center">
-                        <h2 className="text-3xl font-bold text-blue-100">Drop files to import</h2>
-                        <p className="mt-2 text-base text-blue-100/80">Images, GIFs, video, or audio depending on the selected tool</p>
-                    </div>
-                </div>
-            )}
-            <Sidebar />
-            <main id="module-panel" role="tabpanel" aria-labelledby={`module-tab-${activeModule}`} className="flex-1 flex flex-col relative">
-                {/* Top Bar / Header could go here */}
-                <div className="h-14 border-b border-zinc-900/50 flex items-center px-6 justify-between bg-zinc-950/50 backdrop-blur z-10">
-                    <h2 className="text-sm font-medium text-zinc-400">Batch #001</h2>
-                    <div className="flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-green-500"></span>
-                        <span className="text-xs text-zinc-500 uppercase tracking-wider font-semibold">Ready</span>
-                    </div>
-                </div>
+        <div className="flex h-screen w-screen flex-col overflow-hidden text-zinc-100 relative" onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
+            {isDragging && <div className="drop-overlay" aria-hidden="true"><div className="drop-overlay-card"><span className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-sky-400/10 text-sky-200">{activeModule === 'video' && videoTool === 'review' ? <Video size={23} /> : <FileUp size={23} />}</span><h2>{activeModule === 'video' && videoTool === 'review' ? t('Drop video to review it') : t('Drop files here')}</h2><p>{activeModule === 'video' && videoTool === 'review' ? t('Choose frames and transcribe audio from the Frames & transcript tab.') : t('Aldha\'s Media Toolkit will add them to the current workspace.')}</p></div></div>}
 
-                {activeModule === 'secure' ? (
-                    <SecurePackMain />
-                ) : (
-                    <ImageGrid />
-                )}
-
-                {/* Progress Bar (Global) */}
-                <div className="h-1 bg-zinc-900 w-full overflow-hidden">
-                    <div
-                        className="h-full bg-blue-600 transition-all duration-300 ease-out shadow-[0_0_10px_rgba(37,99,235,0.5)]"
-                        style={{ width: `${progress}%` }}
-                    ></div>
+            <header className="app-titlebar">
+                <div className="titlebar-brand" style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}>
+                    <span className="brand-mark"><img src="./brand-mark.svg" alt="" /></span>
+                    <h1 aria-label="Aldha's Media Toolkit">Aldha's Toolkit</h1>
                 </div>
-            </main>
+                <ModuleSelector />
+                <label className="locale-picker">
+                    <span className="sr-only">{t('Language')}</span>
+                    <select aria-label={t('Language')} value={locale} onChange={event => setLocale(event.target.value as 'en' | 'es')}>
+                        <option value="es">Español</option>
+                        <option value="en">English</option>
+                    </select>
+                </label>
+                <div className="titlebar-status" aria-live="polite">
+                    {isWorking ? <Loader2 size={14} className="animate-spin text-sky-300" aria-hidden="true" /> : <span className="status-dot" />}
+                    <span>{isWorking ? t('Working').toLocaleUpperCase(locale) : t('Ready').toLocaleUpperCase(locale)}</span>
+                </div>
+            </header>
+
+            <div className="flex min-h-0 flex-1">
+                <Sidebar width={sidebarWidth} />
+                <div
+                    className="sidebar-resizer"
+                    role="separator"
+                    aria-label={t('Drag to change the control panel width')}
+                    title={t('Drag to change the control panel width')}
+                    aria-orientation="vertical"
+                    aria-valuemin={MIN_SIDEBAR_WIDTH}
+                    aria-valuemax={MAX_SIDEBAR_WIDTH}
+                    aria-valuenow={sidebarWidth}
+                    tabIndex={0}
+                    onDoubleClick={() => saveSidebarWidth(336)}
+                    onPointerDown={event => {
+                        event.preventDefault();
+                        resizeStart.current = { x: event.clientX, width: sidebarWidth };
+                        event.currentTarget.setPointerCapture(event.pointerId);
+                    }}
+                    onMouseDown={event => {
+                        event.preventDefault();
+                        resizeStart.current = { x: event.clientX, width: sidebarWidthRef.current };
+                    }}
+                    onKeyDown={event => {
+                        const step = event.shiftKey ? 48 : 16;
+                        if (event.key === 'ArrowLeft') { event.preventDefault(); saveSidebarWidth(sidebarWidth - step); }
+                        else if (event.key === 'ArrowRight') { event.preventDefault(); saveSidebarWidth(sidebarWidth + step); }
+                        else if (event.key === 'Home') { event.preventDefault(); saveSidebarWidth(MIN_SIDEBAR_WIDTH); }
+                        else if (event.key === 'End') { event.preventDefault(); saveSidebarWidth(MAX_SIDEBAR_WIDTH); }
+                    }}
+                />
+                <main id="module-panel" role="tabpanel" aria-labelledby={`module-tab-${activeModule}`} className="flex min-w-0 flex-1 flex-col relative">
+                    <div className="workspace-heading">
+                        <div className="min-w-0">
+                            <h2 className="truncate">{moduleTitle}</h2>
+                            <p>{activeModule === 'video' && videoTool === 'review' ? t('Frames and transcript are processed locally.') : t(activeJobs.length === 1 ? '{{count}} item in this workspace' : '{{count}} items in this workspace', { count: activeJobs.length })}</p>
+                        </div>
+                        {activeModule === 'video' && videoTool === 'review' && <span className="privacy-label">{t('Processing locally').toLocaleUpperCase(locale)}</span>}
+                    </div>
+
+                    {activeModule === 'secure' ? <SecurePackMain />
+                        : activeModule === 'video' && videoTool === 'review' ? <VideoReviewMain />
+                            : <ImageGrid />}
+
+                    {!(activeModule === 'video' && videoTool === 'review') && <div className="h-1 w-full overflow-hidden bg-zinc-900">
+                        <div className="h-full bg-gradient-to-r from-sky-500 to-indigo-500 transition-all duration-300" style={{ width: `${progress}%` }} />
+                    </div>}
+                </main>
+            </div>
         </div>
     );
 }

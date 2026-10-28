@@ -26,7 +26,7 @@ La aplicación importa esta biblioteca dentro de su proceso. Antes de distribuir
 
 ### Dirección según el objetivo Open Source
 
-El propietario indicó que Image Prep no busca lucro y quiere publicarlo como Open Source. Mantener IMG.LY es compatible con ese objetivo si se distribuye el programa con los términos AGPL-3.0 aplicables y se ofrece el código fuente correspondiente. AGPL no restringe que otras personas cobren por copias o por servicios; esa libertad forma parte de las licencias Open Source ([GNU GPL FAQ](https://www.gnu.org/licenses/gpl-faq.en.html)).
+El propietario indicó que Aldha's Media Toolkit no busca lucro y quiere publicarlo como Open Source. Mantener IMG.LY es compatible con ese objetivo si se distribuye el programa con los términos AGPL-3.0 aplicables y se ofrece el código fuente correspondiente. AGPL no restringe que otras personas cobren por copias o por servicios; esa libertad forma parte de las licencias Open Source ([GNU GPL FAQ](https://www.gnu.org/licenses/gpl-faq.en.html)).
 
 Por tanto, la recomendación técnica es mantener IMG.LY y publicar el código bajo AGPL-3.0, después de identificar el titular de copyright y completar los avisos. Si “sin lucro” significara prohibir que terceros lo vendan o utilicen comercialmente, esa restricción sería incompatible con la definición habitual de Open Source y requeriría revisar una estrategia de licencia distinta.
 

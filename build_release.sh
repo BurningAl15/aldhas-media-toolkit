@@ -7,20 +7,23 @@ cd "$PROJECT_DIR"
 
 usage() {
   cat <<'EOF'
-Build a macOS arm64 Image Prep release with a bundled, redistributable FFmpeg runtime.
+Build a macOS arm64 Aldha's Media Toolkit release with a bundled, redistributable FFmpeg runtime.
 
 Usage:
-  ./build_release.sh [--mac-arm64] [--format zip|dmg]
+  ./build_release.sh [--mac-arm64] [--format zip|dmg] [--signed --identity <certificate-name-without-type-prefix>]
   ./build_release.sh --help
 
 This script does not change the app version or delete existing release artifacts.
 It requires macOS arm64, Homebrew FFmpeg, Node.js, npm, Python 3, otool, install_name_tool, and ditto.
 ZIP is created from the unpacked .app with macOS ditto and does not need an electron-builder download.
 DMG format is also available but needs electron-builder's dmgbuild helper, which may require network access once.
+Unsigned output remains the default. --signed requires a valid Developer ID Application identity available in Keychain.
 EOF
 }
 
 FORMAT="zip"
+SIGNED=false
+SIGNING_IDENTITY=""
 while (($#)); do
   case "$1" in
     --help|-h)
@@ -29,6 +32,18 @@ while (($#)); do
       ;;
     --mac-arm64)
       shift
+      ;;
+    --signed)
+      SIGNED=true
+      shift
+      ;;
+    --identity)
+      if (($# < 2)); then
+        echo "--identity requires a certificate identity name." >&2
+        exit 2
+      fi
+      SIGNING_IDENTITY="$2"
+      shift 2
       ;;
     --format)
       if (($# < 2)); then
@@ -74,13 +89,25 @@ if [[ ! -d "$PROJECT_DIR/node_modules" ]]; then
   exit 1
 fi
 
+if [[ "$SIGNED" == true && -z "$SIGNING_IDENTITY" ]]; then
+  echo "--signed requires --identity with the Developer ID Application certificate name." >&2
+  exit 2
+fi
+
+if [[ "$SIGNED" == true ]]; then
+  BUILD_ENV=(env CSC_IDENTITY_AUTO_DISCOVERY=true "CSC_NAME=$SIGNING_IDENTITY")
+  echo "Signing with: Developer ID Application: $SIGNING_IDENTITY"
+else
+  BUILD_ENV=(env CSC_IDENTITY_AUTO_DISCOVERY=false)
+fi
+
 STAGED_RUNTIME="$PROJECT_DIR/build/ffmpeg/darwin-arm64"
 RELEASE_DIR="release/redistributable-mac-arm64-$FORMAT-$(date -u +%Y%m%dT%H%M%SZ)"
 
 python3 scripts/build_ffmpeg_runtime_macos.py --output "$STAGED_RUNTIME"
-echo "Building Image Prep without changing package version..."
+echo "Building Aldha's Media Toolkit without changing package version..."
 if [[ "$FORMAT" == "zip" ]]; then
-  CSC_IDENTITY_AUTO_DISCOVERY=false npm run build -- \
+  "${BUILD_ENV[@]}" npm run build -- \
     --mac \
     --arm64 \
     --dir \
@@ -88,18 +115,26 @@ if [[ "$FORMAT" == "zip" ]]; then
     --config.electronDist=node_modules/electron/dist \
     "--config.directories.output=$RELEASE_DIR"
 
-  APP_PATH="$PROJECT_DIR/$RELEASE_DIR/mac-arm64/Image Prep.app"
+  APP_PATH="$PROJECT_DIR/$RELEASE_DIR/mac-arm64/Aldha's Media Toolkit.app"
   APP_VERSION="$(node -p "require('./package.json').version")"
-  ZIP_PATH="$PROJECT_DIR/$RELEASE_DIR/Image Prep-$APP_VERSION-arm64-mac.zip"
+  ZIP_PATH="$PROJECT_DIR/$RELEASE_DIR/Aldha's Media Toolkit-$APP_VERSION-arm64-mac.zip"
   CHECKSUM_PATH="$ZIP_PATH.sha256"
   if [[ ! -d "$APP_PATH" ]]; then
     echo "Packaged app not found at: $APP_PATH" >&2
     exit 1
   fi
+  if [[ "$SIGNED" == true ]]; then
+    codesign --verify --deep --strict --verbose=2 "$APP_PATH"
+    SIGNATURE_DETAILS="$(codesign -dv --verbose=4 "$APP_PATH" 2>&1)"
+    if ! grep -Fq "Authority=Developer ID Application: $SIGNING_IDENTITY" <<<"$SIGNATURE_DETAILS"; then
+      echo "Packaged app signature does not match the requested identity." >&2
+      exit 1
+    fi
+  fi
   ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$ZIP_PATH"
   shasum -a 256 "$ZIP_PATH" > "$CHECKSUM_PATH"
 else
-  CSC_IDENTITY_AUTO_DISCOVERY=false npm run build -- \
+  "${BUILD_ENV[@]}" npm run build -- \
     --mac dmg \
     --arm64 \
     --publish never \

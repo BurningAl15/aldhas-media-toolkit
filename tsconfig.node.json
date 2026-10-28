@@ -5,8 +5,11 @@
         "moduleResolution": "bundler",
         "allowSyntheticDefaultImports": true,
         "target": "ESNext",
+        "skipLibCheck": true,
         "lib": [
-            "ESNext"
+            "ESNext",
+            "DOM",
+            "DOM.Iterable"
         ]
     },
     "include": [

@@ -4,6 +4,6 @@ declare module 'ffmpeg-static' {
 }
 
 declare module 'ffprobe-static' {
-    const path: string;
-    export = { path };
+    const ffprobe: { path: string };
+    export = ffprobe;
 }

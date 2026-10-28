@@ -4,7 +4,7 @@ export const PRESETS: Record<string, Preset> = {
     // --- Store Assets (Mobile) ---
     'ios_screenshot': {
         id: 'ios_screenshot',
-        label: 'iOS Screenshot (6.5")',
+        label: 'iOS screenshot (6.5-inch)',
         width: 1242,
         height: 2688,
         mode: 'cover',
@@ -13,7 +13,7 @@ export const PRESETS: Record<string, Preset> = {
     },
     'ios_6_1': {
         id: 'ios_6_1',
-        label: 'iOS (6.1") / iPhone 11',
+        label: 'iOS screenshot (6.1-inch) / iPhone 11',
         width: 828,
         height: 1792,
         mode: 'cover',
@@ -22,7 +22,7 @@ export const PRESETS: Record<string, Preset> = {
     },
     'android_feature': {
         id: 'android_feature',
-        label: 'Android Feature Graphic',
+        label: 'Android feature graphic',
         width: 1024,
         height: 500,
         mode: 'cover',
@@ -33,7 +33,7 @@ export const PRESETS: Record<string, Preset> = {
     // --- Social Media ---
     'ig_post': {
         id: 'ig_post',
-        label: 'Instagram Post',
+        label: 'Instagram post',
         width: 1080,
         height: 1080,
         mode: 'cover',
@@ -42,7 +42,7 @@ export const PRESETS: Record<string, Preset> = {
     },
     'ig_story': {
         id: 'ig_story',
-        label: 'Instagram Story',
+        label: 'Instagram story',
         width: 1080,
         height: 1920,
         mode: 'cover',
@@ -53,7 +53,7 @@ export const PRESETS: Record<string, Preset> = {
     // --- Web ---
     'web_hero': {
         id: 'web_hero',
-        label: 'Web Hero (HD)',
+        label: 'Web hero (HD)',
         width: 1920,
         height: 1080,
         mode: 'cover',
@@ -72,7 +72,7 @@ export const PRESETS: Record<string, Preset> = {
 };
 
 export const PRESET_GROUPS = [
-    { name: 'Store Assets', presets: ['ios_screenshot', 'ios_6_1', 'android_feature'] },
-    { name: 'Social Media', presets: ['ig_post', 'ig_story'] },
-    { name: 'Web', presets: ['web_hero', 'web_thumb'] }
+    { name: 'App store images', presets: ['ios_screenshot', 'ios_6_1', 'android_feature'] },
+    { name: 'Social media', presets: ['ig_post', 'ig_story'] },
+    { name: 'Web images', presets: ['web_hero', 'web_thumb'] }
 ];

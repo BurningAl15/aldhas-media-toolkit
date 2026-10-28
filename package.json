@@ -1,10 +1,11 @@
 {
   "name": "imageeditor",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "main": "dist-electron/main/index.js",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "build": "tsc && vite build && electron-builder",
     "build:mac:unsigned": "./build_release.sh --mac-arm64",
     "preview": "vite preview"
@@ -15,7 +16,7 @@
     "url": "https://github.com/BurningAl15"
   },
   "license": "ISC",
-  "description": "Image Prep Tool",
+  "description": "Desktop tools for images, GIFs, video, audio, and encrypted archives",
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.18",
     "@types/archiver": "^7.0.0",
@@ -55,7 +56,7 @@
   },
   "build": {
     "appId": "com.imageprep.app",
-    "productName": "Image Prep",
+    "productName": "Aldha's Media Toolkit",
     "directories": {
       "output": "release"
     },
@@ -79,14 +80,25 @@
       "**/node_modules/@imgly/background-removal-node/dist/**/*"
     ],
     "extraResources": [
-      { "from": "build/ffmpeg", "to": "ffmpeg", "filter": ["**/*"] },
-      { "from": "THIRD_PARTY_NOTICES.md", "to": "THIRD_PARTY_NOTICES.md" }
+      {
+        "from": "build/ffmpeg",
+        "to": "ffmpeg",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
+      }
     ],
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "build/icon.ico"
     },
     "linux": {
-      "target": "AppImage"
+      "target": "AppImage",
+      "icon": "build/icon.png"
     }
   },
   "allowScripts": {

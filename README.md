@@ -1,92 +1,145 @@
-# Image Prep 🎨
+# Aldha's Media Toolkit
 
-> **Beta · versión del paquete 1.0.0** — Imágenes, GIF y transcodificación completa de video.
+[English](README.md) · [Español](README.es.md)
 
-**Image Prep** es una aplicación de escritorio para preparar imágenes, GIFs, video y audio, y crear archivos cifrados SecurePack. Está construida con **Electron, React, TypeScript, Sharp y FFmpeg**.
+Aldha's Media Toolkit is a desktop app for preparing images, GIFs, videos, and audio, plus creating password-protected archives. It is built with Electron, React, TypeScript, Sharp, and FFmpeg.
 
-## ✨ Características Principales
+> **Project status:** active development. This README describes the current implementation; some workflows still need hands-on validation before release.
 
-### 🖼️ Módulo de Imágenes (v1.0)
-- **Procesamiento Batch**: Optimiza cientos de imágenes en segundos.
-- **Smart Focus**: Define el punto de interés (Cara, Objeto) y recorta automáticamente para diferentes formatos (Post, Story, Hero).
-- **Modos de Ajuste**:
-  - **Cover**: Recorte tradicional.
-  - **Contain (Blur)**: Genera fondo desenfocado automáticamente.
-- **Formatos**: JPG, PNG, WebP, AVIF.
+## What the app can do
 
-### 🎥 Módulo de Video (v1.2)
-- **Transcodificación FFmpeg**: Procesa videos localmente con FFmpeg y FFprobe incluidos en el instalador.
-- **Quick Presets**:
-  - **Max Optimization**: Para compartir por WhatsApp/Email (Archivos minúsculos).
-  - **Balanced**: Ideal para redes sociales.
-  - **High Quality**: Mantiene la calidad visual reduciendo peso.
-- **Previsualización**: Vista previa de videos con thumbnails generados automáticamente.
-- **Opciones Avanzadas**: Control de Bitrate, FPS, Escalado y eliminación de audio.
+### Images
 
-### 🎞️ Módulo de GIF (v1.1)
-- Optimiza GIFs, crea GIFs a partir de imágenes y extrae fotogramas.
-- Permite ajustar la paleta, el dithering y el esfuerzo de compresión.
+- Process multiple images in one batch.
+- Resize to built-in or user-defined dimensions, including App Store, social media, and web presets.
+- Choose the output format: automatic, JPG, PNG, WebP, or AVIF.
+- Set image quality, filename patterns, and metadata removal.
+- Choose a crop focus point or use Sharp's attention/entropy strategies. Fit the whole image over a blurred background when cropping is undesirable.
+- Remove backgrounds with the bundled local AI model.
 
-### 🎧 Audio y SecurePack
-- Convierte audio entre MP3, AAC, WAV, OGG y M4A, con controles de bitrate, canales y normalización.
-- SecurePack comprime y cifra carpetas en archivos `.ipz`, y permite extraerlos con una contraseña.
-- La eliminación de fondo usa modelos de IA incluidos en el paquete de escritorio. El primer uso no requiere descargar modelos y las imágenes se procesan localmente.
+### GIFs
 
-### 🛠️ Arquitectura & Rendimiento
-- Los trabajos de imagen, GIF, video y audio se procesan localmente; las operaciones pesadas usan hilos separados.
-- La interfaz agrupa las herramientas por módulo y mantiene una cola compartida de trabajos.
-- TypeScript se usa para los tipos de la app.
+- Optimize existing GIFs by adjusting colors, dithering, looping, and compression effort.
+- Create an animated GIF from two or more images; choose frame rate, width, and repeat behavior.
+- Extract GIF frames as PNG or JPG.
 
----
+### Video conversion
 
-## 🛠️ Stack Tecnológico
+- Convert a complete video to MP4, WebM, or GIF.
+- Choose a target layout: original proportions, vertical 9:16 for TikTok/Reels/Shorts, Instagram portrait or square, or YouTube landscape.
+- For a target layout, either fill the frame and crop the edges or fit the whole video with black bars.
+- Adjust bitrate, frame rate, output scale, and whether to keep the source audio.
 
-- **Frontend**: React 19, TailwindCSS v4, Zustand (Store), Sonner (Toasts).
-- **Core**: Electron, Node.js.
-- **Motores de Procesamiento**:
-  - **Imágenes/GIFs**: `sharp` (vía `worker_threads`).
-  - **Video**: `fluent-ffmpeg` + FFmpeg/FFprobe incluidos como recursos nativos de cada build.
-- **Build**: Vite, TypeScript, Electron-Builder (con soporte ASAR Unpacked para binarios).
+### Video frames and transcript
 
----
+- Open a video, play it in the app, and save a frame at a chosen interval as JPG or PNG. Extraction is limited to 300 frames per run.
+- Transcribe speech locally with `whisper-cli` from whisper.cpp. Select an existing model or download the optional `ggml-small.bin` model from the app (about 466 MiB / 488 MB).
+- Follow timestamped transcript lines while the video plays; click a line or extracted frame to seek to that point.
+- Copy the transcript, save it as TXT, or export subtitles as SRT.
 
-## 🏗️ Estado Actual y Deuda Técnica
+The video is processed on this computer and is not uploaded for transcription. The optional Whisper model download requires an internet connection. **Transcription covers spoken audio; the app does not currently read text appearing inside video frames (OCR).**
 
-1.  **Video**: Image Prep transcodifica el archivo completo. El recorte y el trimming visual aún no están disponibles; no se puede seleccionar un segmento de entrada.
-2.  **Memoria**: Se ha mejorado la gestión de memoria por pestañas, pero lotes masivos de video 4K aún podrían requerir optimización de streams.
+### Audio
 
----
+- Convert between MP3, AAC, WAV, OGG, and M4A.
+- Choose bitrate and mono/stereo output; optionally even out volume.
 
-## 📦 Cómo Construir (Build)
+### Encrypted archives (SecurePack)
+
+- Create a password-protected `.ipz` archive from a folder, or decrypt and extract an existing archive.
+- Preserve folder structure and choose image/video compression settings.
+- Uses AES-256-GCM encryption. Keep the password: files cannot be recovered without it.
+
+### Interface
+
+- English and Spanish interface; the initial language follows the operating system and can be changed in the title bar.
+- Drag and drop supported files into the current tool, or use the file picker.
+- The controls panel can be resized with the pointer or keyboard.
+
+## Supported input files
+
+| Tool | Input formats |
+| --- | --- |
+| Images | PNG, JPG/JPEG, WebP, AVIF |
+| GIF tools | GIF; GIF creation also accepts PNG, JPG/JPEG, and WebP images |
+| Video conversion | MP4, WebM, MOV, MKV |
+| Frame extraction and transcription | MP4, WebM, MOV, MKV, M4V |
+| Audio | MP3, AAC, WAV, OGG, M4A |
+| SecurePack | A folder to archive, or an `.ipz` archive to extract |
+
+## Typical workflow
+
+1. Choose a tool from the top navigation.
+2. Add files by dropping them into the workspace or using **Choose files**. SecurePack takes a folder or an `.ipz` archive.
+3. Choose the output folder and set the options. Video conversion's platform preset controls the output proportions and dimensions; its crop/fit choice controls how the source fills that shape.
+4. Review the settings and select **Export**. For video frames and transcription, use the dedicated buttons in the controls panel.
+
+## Development
+
+Requirements: Node.js/npm and the dependencies in `package-lock.json`.
 
 ```bash
-# Instalar dependencias
-npm install
-
-# Modo Desarrollo
+npm ci
+npm run typecheck
 npm run dev
 ```
 
+`npm run typecheck` checks renderer/shared code and Electron main/preload code without emitting files. There is **no automated unit or end-to-end test suite configured yet**. Use the manual checklist below when checking a development build.
+
+## Manual QA checklist
+
+- [ ] Switch between English and Spanish; verify the choice remains after restarting the app.
+- [ ] Add, resize, and export an image; try a custom size, crop focus, and background removal.
+- [ ] Create a GIF from mixed image formats, optimize a GIF, and extract its frames.
+- [ ] Convert a video using original and social-media layouts; compare crop and fit behavior and try MP4, WebM, and GIF output.
+- [ ] Extract video frames at an interval, play the source, and seek by selecting a frame.
+- [ ] Set up whisper.cpp and a model; transcribe speech, seek from transcript lines, copy the transcript, and save TXT/SRT.
+- [ ] Convert an audio file with different formats/channels and volume normalization.
+- [ ] Create and extract a SecurePack archive; confirm a wrong password is rejected.
+- [ ] Use keyboard navigation for module tabs, resize the controls panel, and check focus indicators and accessible names.
+
+## Current limitations
+
+- Video conversion uses a centered crop when filling a target layout. There are no controls yet to reposition the video crop or trim a start/end segment.
+- The transcription tool does not recognize text inside video images (OCR).
+- Transcription needs a compatible `whisper-cli` executable and a local model; they are not included in the installer.
+- Automated behavior tests are not configured yet.
+
+## Build and platform support
+
+For release artifacts, use the project script rather than calling Electron Builder directly:
+
 ```bash
-## Crear un paquete ZIP de macOS arm64
-./build_release.sh --mac-arm64
-
-# El DMG es opcional y puede requerir descargar una herramienta de electron-builder
-./build_release.sh --mac-arm64 --format dmg
-
-# Ver opciones y requisitos
 ./build_release.sh --help
+./build_release.sh --mac-arm64
 ```
 
-El script usa el FFmpeg de Homebrew disponible en la máquina de build, comprueba que no tenga `--enable-nonfree`, empaqueta FFmpeg/FFprobe y sus dylibs, y escribe el ZIP en una carpeta nueva dentro de `release/`. No modifica la versión ni elimina builds anteriores. Actualmente solo prepara macOS arm64; Windows y Linux necesitan sus propios runtimes auditados.
+The release script currently targets macOS arm64. It packages a locally built FFmpeg/FFprobe runtime and does not change the app version or remove earlier artifacts. ZIP is the default; `--format dmg` is optional and may require Electron Builder's DMG helper. A macOS arm64 ZIP was generated and its checksum verified during the 1.1.0 review.
 
-La app dentro del ZIP aún no está firmada ni notarizada. macOS puede bloquearla o mostrar una advertencia al abrirla; para distribuirla públicamente con una instalación fluida se necesita una identidad válida de Apple Developer y notarización.
+Windows x64 and Linux x64 packaging targets are declared in `package.json`, but release builds are not ready: this checkout only contains the macOS arm64 FFmpeg runtime, and no Windows or Linux runtime-staging scripts exist yet. See the [platform build review](docs/BUILD_MATRIX.md) for the build matrix and remaining work. Use native runners for Windows and Linux so Sharp and other native dependencies are installed for the target OS.
 
-## Licencias y distribución
+To sign macOS with a Developer ID Application identity available in Keychain:
 
-La intención del proyecto es publicarlo como software Open Source. Si mantenemos IMG.LY, la ruta recomendada es licenciar el proyecto bajo AGPL-3.0 y publicar el código fuente correspondiente; esa licencia permite que terceros también redistribuyan el programa comercialmente. El DMG anterior (`release/Image Prep-1.0.0-arm64.dmg`) contiene un FFmpeg `nonfree` y no se debe redistribuir. El nuevo script genera un candidato con FFmpeg GPLv3+ sin `--enable-nonfree`; para publicarlo aún hay que ofrecer los archivos fuente exactos y completar los demás puntos de [LICENSING_REVIEW.md](LICENSING_REVIEW.md).
+```bash
+./build_release.sh --mac-arm64 --signed --identity "Name Surname (TEAM_ID)"
+```
 
-- [Revisión de licencias](LICENSING_REVIEW.md): hallazgos, evidencia local y pasos necesarios antes de distribuir.
-- [Avisos de terceros](THIRD_PARTY_NOTICES.md): versiones y licencias declaradas de las dependencias de producción principales.
+Signing is not notarization. A signed app still needs Apple's notarization workflow before distributing it without the usual Gatekeeper warning. Windows and Linux builds need their own packaging and bundled-media review.
 
-La revisión cubre el artefacto macOS arm64 actual. Los paquetes de Windows y Linux requieren revisar por separado sus binarios y licencias antes de publicar esas builds.
+## Privacy and licensing notes
+
+- Media conversion and background removal run locally. The background-removal model is bundled with the desktop app.
+- Video transcription uses a local whisper.cpp executable and model. Downloading the model is optional; it is fetched from Hugging Face when requested.
+- The release script builds a redistributable FFmpeg runtime without `--enable-nonfree`. Review the exact binary/source obligations before distribution.
+- The repository's license choice is still under review. `package.json` currently declares ISC and there is no root `LICENSE` file, so do not treat that metadata as the final project license. See [LICENSING_REVIEW.md](LICENSING_REVIEW.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Project documents
+
+- [Landing page source and local preview](site/README.md)
+- [First public release checklist](docs/RELEASE_CHECKLIST.md)
+- [How GitHub Releases and binary downloads will work](docs/GITHUB_RELEASES.md)
+- [Platform build review](docs/BUILD_MATRIX.md)
+- [License and distribution review](LICENSING_REVIEW.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
+- [Funding readiness notes](docs/FUNDING_READINESS.md)
+- [GitHub Sponsors profile draft](docs/GITHUB_SPONSORS_PROFILE_DRAFT.md)

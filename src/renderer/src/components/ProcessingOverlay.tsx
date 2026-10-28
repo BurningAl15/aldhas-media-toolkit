@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Loader2, CheckCircle, Image as ImageIcon } from 'lucide-react';
+import { Loader2, CheckCircle } from 'lucide-react';
 import { useBatchStore } from '../store/useBatchStore';
+import { useLocale } from '../i18n';
 
 export function ProcessingOverlay() {
+    const { t } = useLocale();
     const status = useBatchStore(state => state.status);
     const jobs = useBatchStore(state => state.jobs);
 
@@ -58,21 +60,21 @@ export function ProcessingOverlay() {
                 <div className="space-y-2">
                     <h2 className="text-xl font-bold text-white tracking-tight">
                         {completedCount === totalCount
-                            ? failedCount > 0 ? 'Finished with errors' : 'All Done!'
-                            : 'Exporting...'}
+                            ? failedCount > 0 ? t('Finished with errors') : t('All done!')
+                            : t('Exporting…')}
                     </h2>
                     <p className="text-sm text-zinc-400">
                         {completedCount === totalCount
                             ? failedCount > 0
-                                ? `${totalCount - failedCount} succeeded, ${failedCount} failed`
-                                : `Successfully processed ${totalCount} files`
-                            : `Processing file ${Math.min(completedCount + 1, totalCount)} of ${totalCount}`
+                                ? t('{{success}} succeeded, {{failed}} failed', { success: totalCount - failedCount, failed: failedCount })
+                                : t('Successfully processed {{count}} files', { count: totalCount })
+                            : t('Processing file {{current}} of {{total}}', { current: Math.min(completedCount + 1, totalCount), total: totalCount })
                         }
                     </p>
                 </div>
 
                 {/* Progress Bar */}
-                <div className="h-2 bg-zinc-800 rounded-full overflow-hidden relative" role="progressbar" aria-label="Export progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
+                <div className="h-2 bg-zinc-800 rounded-full overflow-hidden relative" role="progressbar" aria-label={t('Export progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
                     <div
                         className="absolute inset-y-0 left-0 bg-gradient-to-r from-blue-500 to-indigo-500 transition-all duration-500 ease-out"
                         style={{ width: `${progress}%` }}
@@ -81,7 +83,7 @@ export function ProcessingOverlay() {
 
                 {/* Mini Preview or Detail (Optional) */}
                 <div className="text-xs text-zinc-600 font-mono">
-                    {Math.round(progress)}% Complete
+                    {t('{{percent}}% complete', { percent: Math.round(progress) })}
                 </div>
             </div>
         </div>

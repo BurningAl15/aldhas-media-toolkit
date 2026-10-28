@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { X, Check, Grid3X3, Monitor, Zap } from 'lucide-react';
+import { X, Check, Grid3X3, Crosshair, Monitor, Zap, ArrowUpLeft, ArrowUp, ArrowUpRight, ArrowLeft, ArrowRight, ArrowDownLeft, ArrowDown, ArrowDownRight } from 'lucide-react';
 import { ImageJob, FocusMode } from '../../../shared/types';
 import { PRESETS } from '../../../shared/presets';
 import { useBatchStore } from '../store/useBatchStore';
 import { useDialogAccessibility } from '../hooks/useDialogAccessibility';
+import { mediaUrl } from '../utils/mediaUrl';
+import { translateFocusMode, useLocale } from '../i18n';
 
 interface ImageEditorModalProps {
     job: ImageJob;
@@ -11,18 +13,19 @@ interface ImageEditorModalProps {
 }
 
 const FOCUS_OPTIONS: { id: FocusMode; label: string; icon?: React.ReactNode }[] = [
-    { id: 'top-left', label: 'Top Left' },
-    { id: 'top', label: 'Top' },
-    { id: 'top-right', label: 'Top Right' },
-    { id: 'left', label: 'Left' },
-    { id: 'center', label: 'Center', icon: <Grid3X3 size={14} /> },
-    { id: 'right', label: 'Right' },
-    { id: 'bottom-left', label: 'Bottom Left' },
-    { id: 'bottom', label: 'Bottom' },
-    { id: 'bottom-right', label: 'Bottom Right' },
+    { id: 'top-left', label: 'Top left', icon: <ArrowUpLeft size={16} /> },
+    { id: 'top', label: 'Top center', icon: <ArrowUp size={16} /> },
+    { id: 'top-right', label: 'Top right', icon: <ArrowUpRight size={16} /> },
+    { id: 'left', label: 'Center left', icon: <ArrowLeft size={16} /> },
+    { id: 'center', label: 'Center', icon: <Crosshair size={16} /> },
+    { id: 'right', label: 'Center right', icon: <ArrowRight size={16} /> },
+    { id: 'bottom-left', label: 'Bottom left', icon: <ArrowDownLeft size={16} /> },
+    { id: 'bottom', label: 'Bottom center', icon: <ArrowDown size={16} /> },
+    { id: 'bottom-right', label: 'Bottom right', icon: <ArrowDownRight size={16} /> },
 ];
 
 export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
+    const { t } = useLocale();
     const dialogRef = useDialogAccessibility(onClose);
     const updateJobConfig = useBatchStore(state => state.updateJobConfig);
     const [focus, setFocus] = useState<FocusMode>(job.localConfig?.focus || 'center');
@@ -60,9 +63,9 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                 <div className="h-14 border-b border-white/5 flex items-center justify-between px-6 bg-zinc-800/50">
                     <h2 id="image-editor-title" className="font-bold text-white flex items-center gap-2">
                         <Grid3X3 size={18} className="text-blue-400" />
-                        Adjust Focus Point
+                        {t('Adjust image crop')}
                     </h2>
-                    <button type="button" onClick={onClose} aria-label="Close image editor" className="p-2 hover:bg-white/10 rounded-full text-zinc-400 hover:text-white transition-colors">
+                    <button type="button" onClick={onClose} aria-label={t('Close image editor')} className="p-2 hover:bg-white/10 rounded-full text-zinc-400 hover:text-white transition-colors">
                         <X size={20} />
                     </button>
                 </div>
@@ -73,21 +76,21 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
 
                         {/* Preview Controls */}
                         <div className="flex items-center gap-3 bg-zinc-900/80 p-2 rounded-lg border border-white/10">
-                            <span className="text-xs text-zinc-400 font-medium pl-2">Preview Crop As:</span>
+                            <span className="text-xs text-zinc-400 font-medium pl-2">{t('Preview crop for')}</span>
                             <select
-                                aria-label="Preview crop preset"
+                                aria-label={t('Preview crop preset')}
                                 value={previewPresetId}
                                 onChange={(e) => setPreviewPresetId(e.target.value)}
                                 className="bg-black/40 border border-white/10 rounded px-2 py-1 text-xs text-white outline-none focus:border-blue-500/50"
                             >
-                                <option value="ig_post">Square (Post)</option>
-                                <option value="ig_story">Vertical (Story)</option>
-                                <option value="web_hero">Landscape (Hero)</option>
-                                <option value="ios_screenshot">iPhone (Tall)</option>
+                                <option value="ig_post">{t('Square post')}</option>
+                                <option value="ig_story">{t('Vertical story')}</option>
+                                <option value="web_hero">{t('Landscape hero image')}</option>
+                                <option value="ios_screenshot">{t('Tall iPhone screenshot')}</option>
                             </select>
                             {['entropy', 'attention'].includes(focus) && (
                                 <span className="text-[10px] text-yellow-500/80 flex items-center gap-1 bg-yellow-500/10 px-2 py-0.5 rounded">
-                                    <Zap size={10} /> Smart Focus simulated as Center
+                                    <Zap size={10} /> {t('Smart focus is shown at the center in this preview.')}
                                 </span>
                             )}
                         </div>
@@ -104,16 +107,16 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                             {/* BLUR BACKGROUND LAYER (Visible only in contain-blur mode) */}
                             {fit === 'contain-blur' && (
                                 <img
-                                    src={`media://${job.sourcePath}`}
-                                    alt="Blur BG"
+                                    src={mediaUrl(job.sourcePath)}
+                                    alt=""
                                     className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-70"
                                 />
                             )}
 
                             {/* MAIN IMAGE */}
                             <img
-                                src={`media://${job.sourcePath}`}
-                                alt="Crop Preview"
+                                src={mediaUrl(job.sourcePath)}
+                                alt={t('Crop preview of {{name}}', { name: job.sourcePath.split(/[\\/]/).pop() || job.sourcePath })}
                                 className="relative h-full w-auto mx-auto transition-all duration-300 z-10 block"
                                 style={{
                                     width: '100%',
@@ -138,13 +141,13 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                         {/* Instructions */}
                         <div className="p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl">
                             <p className="text-xs text-blue-200">
-                                Select the most important part of the image. This "Focus Point" will be preserved when cropping to different aspect ratios (e.g., Square or Story).
+                                {t('Choose which part of the image to keep visible after cropping.')}
                             </p>
                         </div>
 
                         {/* Fit Mode Toggle */}
                         <section>
-                            <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">Fit Mode</h3>
+                            <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">{t('How the image fits')}</h3>
                             <div className="flex bg-black/40 p-1 rounded-lg border border-white/5">
                                 <button
                                     type="button"
@@ -152,7 +155,7 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                                     onClick={() => setFit('cover')}
                                     className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-md text-xs font-medium transition-all ${fit === 'cover' ? 'bg-zinc-700 text-white shadow' : 'text-zinc-500 hover:text-zinc-300'}`}
                                 >
-                                    Crop to Fill
+                                    {t('Crop to fill')}
                                 </button>
                                 <button
                                     type="button"
@@ -160,26 +163,28 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                                     onClick={() => setFit('contain-blur')}
                                     className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-md text-xs font-medium transition-all ${fit === 'contain-blur' ? 'bg-blue-600 text-white shadow' : 'text-zinc-500 hover:text-zinc-300'}`}
                                 >
-                                    Smart Blur
+                                    {t('Fill with blurred background')}
                                 </button>
                             </div>
                             <p className="text-[10px] text-zinc-500 mt-2 px-1">
                                 {fit === 'cover'
-                                    ? "Fills the entire frame, cropping out parts of the image based on focus."
-                                    : "Show full image with a blurred background fill. No cropping."}
+                                    ? t('Fills the frame and crops the image around the selected focus point.')
+                                    : t('Shows the full image over a blurred background without cropping.')}
                             </p>
                         </section>
 
                         {/* Focus Grid (Only valid for Cover) */}
                         <div inert={fit === 'contain-blur'} className={`transition-opacity duration-300 ${fit === 'contain-blur' ? 'opacity-30 pointer-events-none grayscale' : 'opacity-100'}`}>
                             <section>
-                                <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">Manual Focus</h3>
+                                <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1">{t('Focus position')}</h3>
+                                <p className="mb-3 text-[11px] leading-relaxed text-zinc-500">{t('Choose which part of the image to keep visible after cropping.')}</p>
                                 <div className="grid grid-cols-3 gap-2 aspect-square">
                                     {FOCUS_OPTIONS.map(option => (
                                         <button
                                             key={option.id}
                                             type="button"
-                                            aria-label={`Focus ${option.label}`}
+                                            aria-label={t(option.label)}
+                                            title={t(option.label)}
                                             aria-pressed={focus === option.id}
                                             onClick={() => setFocus(option.id)}
                                             className={`
@@ -189,18 +194,18 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                                                     : 'bg-white/5 border-white/5 text-zinc-400 hover:bg-white/10 hover:border-white/10'}
                                             `}
                                         >
-                                            <div className={`w-2 h-2 rounded-full ${focus === option.id ? 'bg-white' : 'bg-zinc-600'}`} />
+                                            <span className="text-current" aria-hidden="true">{option.icon}</span>
                                         </button>
                                     ))}
                                 </div>
                                 <div className="mt-2 text-center text-xs font-medium text-white/50 capitalize">
-                                    {focus.replace('-', ' ')}
+                                    {translateFocusMode(focus)}
                                 </div>
                             </section>
 
                             {/* Smart Options */}
                             <section className="mt-6">
-                                <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">Smart Focus</h3>
+                                <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">{t('Automatic positioning')}</h3>
                                 <div className="space-y-2">
                                     <button
                                         type="button"
@@ -215,8 +220,8 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                                     >
                                         <Monitor size={16} />
                                         <div className="text-left">
-                                            <div className="text-xs font-bold">Smart Auto</div>
-                                            <div className="text-[10px] opacity-70">Detects faces & features</div>
+                                            <div className="text-xs font-bold">{t('Automatic focus')}</div>
+                                            <div className="text-[10px] opacity-70">{t('Detects faces and important details to place the focus point.')}</div>
                                         </div>
                                     </button>
 
@@ -233,8 +238,8 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                                     >
                                         <Zap size={16} />
                                         <div className="text-left">
-                                            <div className="text-xs font-bold">Entropy</div>
-                                            <div className="text-[10px] opacity-70">Focus on detail/contrast</div>
+                                            <div className="text-xs font-bold">{t('Detail and contrast focus')}</div>
+                                            <div className="text-[10px] opacity-70">{t('Keeps the most detailed, high-contrast area in view.')}</div>
                                         </div>
                                     </button>
                                 </div>
@@ -246,14 +251,15 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                 {/* Footer */}
                 <div className="p-4 border-t border-white/5 bg-black/20 flex justify-end gap-3">
                     <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">
-                        Cancel
+                        {t('Cancel')}
                     </button>
                     <button
+                        type="button"
                         onClick={handleSave}
                         className="px-6 py-2 rounded-lg text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-500/20 transition-all flex items-center gap-2"
                     >
                         <Check size={16} />
-                        Apply Focus
+                        {t('Apply crop settings')}
                     </button>
                 </div>
             </div>

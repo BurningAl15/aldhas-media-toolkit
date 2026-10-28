@@ -1,13 +1,14 @@
 import React, { useCallback } from 'react';
 import { useSecurePackStore } from '../../store/useSecurePackStore';
-import { FolderLock, Image as ImageIcon, Film, FileType, ShieldCheck, HardDrive, ArrowRight, FolderOpen } from 'lucide-react';
+import { FolderLock, Image as ImageIcon, Film, ShieldCheck, HardDrive, FolderOpen } from 'lucide-react';
+import { translateSecurePackStage, useLocale } from '../../i18n';
 
 export function SecurePackMain() {
+    const { t } = useLocale();
     const {
         job,
         isProcessing,
-        setSourceFolder,
-        mode
+        setSourceFolder
     } = useSecurePackStore();
 
     const handleDrop = useCallback(async (e: React.DragEvent) => {
@@ -62,11 +63,11 @@ export function SecurePackMain() {
                     </div>
 
                     <h1 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-white to-zinc-500 tracking-tight">
-                        Secure Intelligence Center
+                        {t('Create encrypted archive')}
                     </h1>
 
                     <p className="text-zinc-400 text-lg leading-relaxed">
-                        Drag and drop a folder here to securely archive, encrypt, and optimize your assets in one step.
+                        {t('Drop a folder here to compress its contents and create a password-protected .ipz archive.')}
                     </p>
 
                     <div className="grid grid-cols-3 gap-4 mt-8">
@@ -76,11 +77,11 @@ export function SecurePackMain() {
                         </div>
                         <div className="p-4 rounded-xl bg-white/5 border border-white/5 flex flex-col items-center gap-2">
                             <Film size={20} className="text-blue-400" />
-                            <span className="text-xs font-medium text-zinc-300">Smart Optimization</span>
+                            <span className="text-xs font-medium text-zinc-300">{t('Image and video compression')}</span>
                         </div>
                         <div className="p-4 rounded-xl bg-white/5 border border-white/5 flex flex-col items-center gap-2">
                             <FolderOpen size={20} className="text-amber-400" />
-                            <span className="text-xs font-medium text-zinc-300">Archive Preservation</span>
+                            <span className="text-xs font-medium text-zinc-300">{t('Folder structure preserved')}</span>
                         </div>
                     </div>
                 </div>
@@ -98,7 +99,7 @@ export function SecurePackMain() {
                     <div>
                         <h2 className="text-2xl font-bold text-white mb-1 flex items-center gap-3">
                             <FolderLock className="text-indigo-400" />
-                            SecurePack Session
+                            {t('Encrypted archive session')}
                         </h2>
                         <p className="text-zinc-400 text-sm font-mono flex items-center gap-2">
                             <HardDrive size={12} />
@@ -107,7 +108,7 @@ export function SecurePackMain() {
                     </div>
                     <div className="text-right">
                         <div className="text-3xl font-bold text-indigo-400">{job.progress.totalFiles}</div>
-                        <div className="text-xs text-zinc-500 uppercase tracking-widest">Total Files</div>
+                        <div className="text-xs text-zinc-500 uppercase tracking-widest">{t('Total files')}</div>
                     </div>
                 </div>
 
@@ -118,7 +119,7 @@ export function SecurePackMain() {
                         <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                             <HardDrive size={64} />
                         </div>
-                        <div className="text-sm text-zinc-500 mb-2 uppercase tracking-wider font-semibold">Total Size</div>
+                        <div className="text-sm text-zinc-500 mb-2 uppercase tracking-wider font-semibold">{t('Total size')}</div>
                         <div className="text-3xl font-bold text-white tracking-tight">
                             {formatSize(job.stats.originalSize)}
                         </div>
@@ -132,20 +133,20 @@ export function SecurePackMain() {
                         <div className="flex items-start justify-between relative z-10">
                             <div>
                                 <div className="text-sm text-indigo-300 mb-2 uppercase tracking-wider font-semibold flex items-center gap-2">
-                                    <ShieldCheck size={14} /> Intelligence Scan
+                                    <ShieldCheck size={14} /> {t('Archive preparation')}
                                 </div>
                                 <div className="space-y-2 mt-4">
                                     <div className="flex items-center gap-3 text-zinc-300">
                                         <div className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400">
                                             <ImageIcon size={16} />
                                         </div>
-                                        <span className="text-sm">Image Optimization Enabled</span>
+                                        <span className="text-sm">{t('Image compression enabled')}</span>
                                     </div>
                                     <div className="flex items-center gap-3 text-zinc-300">
                                         <div className="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center text-purple-400">
                                             <Film size={16} />
                                         </div>
-                                        <span className="text-sm">Video Transcoding Ready</span>
+                                        <span className="text-sm">{t('Video compression enabled')}</span>
                                     </div>
                                 </div>
                             </div>
@@ -160,7 +161,7 @@ export function SecurePackMain() {
                 {job.progress.percent > 0 && (
                     <div className="space-y-3 pt-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
                         <div className="flex justify-between items-end">
-                            <span className="text-sm font-medium text-zinc-300">{job.progress.currentStage}</span>
+                            <span className="text-sm font-medium text-zinc-300">{translateSecurePackStage(job.progress.currentStage)}</span>
                             <span className="text-xl font-bold text-indigo-400">{job.progress.percent}%</span>
                         </div>
                         <div className="h-4 bg-zinc-800 rounded-full overflow-hidden border border-white/5">
@@ -173,7 +174,7 @@ export function SecurePackMain() {
                         </div>
                         <div className="flex justify-between text-xs text-zinc-500 font-mono">
                             <span className="truncate max-w-[50%]">{job.progress.currentFile || '...'}</span>
-                            <span>{job.progress.processedFiles} / {job.progress.totalFiles}</span>
+                            <span>{t('{{processed}} of {{total}} files', { processed: job.progress.processedFiles, total: job.progress.totalFiles })}</span>
                         </div>
                     </div>
                 )}
@@ -181,7 +182,7 @@ export function SecurePackMain() {
                 {/* Empty State / Hint if Idle */}
                 {job.status === 'idle' && (
                     <div className="p-8 border border-dashed border-white/10 rounded-2xl bg-white/5 text-center text-zinc-500">
-                        <p>Ready to pack. Configure settings in the sidebar and click "Create SecurePack"</p>
+                        <p>{t('Set the password and output location in the controls to create the encrypted archive.')}</p>
                     </div>
                 )}
             </div>

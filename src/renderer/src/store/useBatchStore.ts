@@ -2,6 +2,7 @@ import { create } from 'zustand'; // Verified zustand import
 import { ImageJob, BatchConfig, AppModule } from '../../../shared/types';
 import { toast } from 'sonner';
 import { filterFilesByModule } from '../../../shared/fileFilters';
+import { translate } from '../i18n';
 
 interface BatchState {
     activeModule: AppModule;
@@ -60,7 +61,7 @@ export const useBatchStore = create<BatchState>((set, get) => {
 
         } else if (type === 'job-error') {
             get().updateJob(jobId, { status: 'error', error });
-            toast.error('Job failed', { description: error || 'Unknown error' });
+            toast.error(translate('File processing failed'), { description: error || translate('Unknown error') });
         }
 
         // Calculate Progress
@@ -88,12 +89,12 @@ export const useBatchStore = create<BatchState>((set, get) => {
                 const failed = jobs.filter(j => j.status === 'error').length;
                 const succeeded = completed - failed;
                 if (failed > 0) {
-                    toast.error('Batch finished with errors', {
-                        description: `${succeeded} succeeded, ${failed} failed.`
+                    toast.error(translate('Batch finished with errors'), {
+                        description: translate('{{success}} succeeded, {{failed}} failed.', { success: succeeded, failed })
                     });
                 } else {
-                    toast.success('Batch Processing Complete', {
-                        description: `Processed ${succeeded} files successfully.`
+                    toast.success(translate('Batch complete'), {
+                        description: translate('Processed {{count}} files successfully.', { count: succeeded })
                     });
                 }
             }
@@ -115,8 +116,9 @@ export const useBatchStore = create<BatchState>((set, get) => {
 
             if (skipped > 0) {
                 console.warn(`Skipped ${skipped} files due to type mismatch`);
-                toast.error(`Skipped ${skipped} invalid files`, {
-                    description: `Only ${activeModule === 'image' ? 'images' : activeModule === 'gif' ? 'GIFs' : 'videos'} are allowed in this tab.`
+                const allowedType = ({ image: translate('images'), gif: 'GIF', video: translate('videos'), audio: translate('audio files'), secure: translate('files') } as const)[activeModule];
+                toast.error(translate('Skipped {{count}} unsupported files', { count: skipped }), {
+                    description: translate('Only {{type}} can be added in this tool.', { type: allowedType })
                 });
             }
 
@@ -146,8 +148,8 @@ export const useBatchStore = create<BatchState>((set, get) => {
                     get().updateJob(job.id, { originalMetadata: metadata });
                 } catch (error) {
                     console.error('Failed to scan', job.sourcePath, error);
-                    get().updateJob(job.id, { status: 'error', error: 'Failed to read file' });
-                    toast.error('Failed to load file', { description: job.sourcePath.split('/').pop() });
+                    get().updateJob(job.id, { status: 'error', error: translate('Could not read file') });
+                    toast.error(translate('Could not load file'), { description: job.sourcePath.split('/').pop() });
                 }
             }
         },
@@ -177,7 +179,7 @@ export const useBatchStore = create<BatchState>((set, get) => {
             const pendingJobs = get().jobs.filter(j => j.status !== 'done' && j.type === activeModule);
 
             if (pendingJobs.length === 0) {
-                toast.info('Nothing to process', { description: 'Add files first.' });
+                toast.info(translate('Nothing to export'), { description: translate('Add files to the workspace first.') });
                 return;
             }
 
@@ -186,14 +188,14 @@ export const useBatchStore = create<BatchState>((set, get) => {
             // Reset status of valid pending jobs
             pendingJobs.forEach(j => get().updateJob(j.id, { status: 'pending', error: undefined, result: undefined }));
 
-            toast.info('Started Batch Processing', { description: `Processing ${pendingJobs.length} files...` });
+            toast.info(translate('Export started'), { description: translate('Processing {{count}} files…', { count: pendingJobs.length }) });
 
             try {
                 await window.electron.startBatch(pendingJobs, config);
             } catch (err: any) {
                 console.error(err);
                 set({ status: 'idle', progress: 0 });
-                toast.error('Failed to start batch', { description: err.message });
+                toast.error(translate('Could not start export'), { description: err.message });
             }
         },
 

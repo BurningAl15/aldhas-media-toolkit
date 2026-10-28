@@ -149,7 +149,7 @@ def main() -> int:
         raise SystemExit("Expected a redistributable GPLv3 FFmpeg build; inspect ffmpeg -L before packaging.")
     for required in ("libx264", "libvpx-vp9", "libmp3lame", " vorbis ", " aac "):
         if required not in encoders:
-            raise SystemExit(f"Required Image Prep encoder is missing from this FFmpeg build: {required.strip()}")
+            raise SystemExit(f"Required Aldha's Media Toolkit encoder is missing from this FFmpeg build: {required.strip()}")
 
     output = args.output.resolve()
     if output.exists():
@@ -270,7 +270,7 @@ def main() -> int:
 
     copied_licenses = copy_license_files(formula_roots, output)
     (output / "BUILD-CONFIG.txt").write_text(
-        "Image Prep macOS FFmpeg runtime\n"
+        "Aldha's Media Toolkit macOS FFmpeg runtime\n"
         f"Architecture: {os.uname().machine}\n\n"
         "FFmpeg version:\n"
         f"{version.strip()}\n\n"

@@ -78,7 +78,11 @@ export interface VideoOptions {
     fps?: number;
     scale?: number; // 0.1 to 1.0
     removeAudio?: boolean;
+    platformPreset?: VideoPlatformPreset;
+    fitMode?: 'crop' | 'contain';
 }
+
+export type VideoPlatformPreset = 'original' | 'vertical' | 'instagram-square' | 'instagram-portrait' | 'landscape';
 
 export interface AudioOptions {
     format: 'mp3' | 'aac' | 'wav' | 'ogg' | 'm4a';

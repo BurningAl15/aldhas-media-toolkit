@@ -1,17 +1,22 @@
 import React, { useState, useRef } from 'react';
-import { Sliders, Zap, Loader2 } from 'lucide-react';
+import { Zap, Loader2, Clapperboard, Film, Captions } from 'lucide-react';
 import { useBatchStore } from '../store/useBatchStore';
-import { ModuleSelector } from './sidebar/ModuleSelector';
 import { ImagesSidebar } from './sidebar/ImagesSidebar';
 import { GifsSidebar } from './sidebar/GifsSidebar';
 import { VideoSidebar } from './sidebar/VideoSidebar';
 import { AudioSidebar } from './sidebar/AudioSidebar';
 import { SecurePackSidebar } from './sidebar/SecurePackSidebar';
+import { VideoReviewSidebar } from './sidebar/VideoReviewSidebar';
+import { useVideoReviewStore } from '../features/videoReview/store';
+import { useLocale } from '../i18n';
 
-export function Sidebar() {
+export function Sidebar({ width }: { width: number }) {
+    const { t } = useLocale();
     const jobs = useBatchStore(state => state.jobs);
     const activeModule = useBatchStore(state => state.activeModule);
     const status = useBatchStore(state => state.status);
+    const videoTool = useVideoReviewStore(state => state.tool);
+    const setVideoTool = useVideoReviewStore(state => state.setTool);
 
     // Shared state between modules (like destination)
     const [destination, setDestination] = useState<string | null>(null);
@@ -28,23 +33,17 @@ export function Sidebar() {
         }
     };
 
-    return (
-            <aside className="w-80 h-full bg-zinc-900/60 backdrop-blur-xl border-r border-white/5 flex flex-col z-20 shadow-2xl relative" aria-label="Image Prep controls">
-            {/* Header */}
-            <div
-                className="h-14 border-b border-white/5 flex items-center pl-24 pr-6 gap-3 bg-gradient-to-r from-transparent to-white/5 select-none"
-                style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
-            >
-                <div className="p-1.5 bg-gradient-to-br from-pink-500 to-violet-600 rounded-lg shadow-lg shadow-pink-500/20">
-                    <Sliders size={18} className="text-white" />
-                </div>
-                <h1 className="font-bold text-lg bg-clip-text text-transparent bg-gradient-to-r from-white to-white/60">
-                    Image Prep
-                </h1>
-            </div>
+    const moduleName = ({ image: t('Images'), gif: t('GIF'), video: t('Video'), audio: t('Audio'), secure: t('Encrypted archive') } as const)[activeModule];
 
-            {/* Module Selector (Tabs) */}
-            <ModuleSelector />
+    return (
+            <aside style={{ width }} className="h-full shrink-0 bg-zinc-900/70 backdrop-blur-xl border-r border-white/5 flex flex-col z-20 shadow-xl relative" aria-label={t('Controls for {{module}}', { module: moduleName })}>
+            <div className="min-h-12 px-5 flex items-center justify-between gap-3 border-b border-white/[0.06]">
+                {activeModule !== 'video' && <span className="text-xs font-semibold uppercase tracking-[0.15em] text-zinc-500">{t('Controls for {{module}}', { module: moduleName })}</span>}
+                {activeModule === 'video' && <div className="flex rounded-lg border border-white/[0.08] bg-black/25 p-0.5" role="group" aria-label={t('Video tools')}>
+                    <button type="button" aria-pressed={videoTool === 'convert'} onClick={() => setVideoTool('convert')} className={`video-tool-tab ${videoTool === 'convert' ? 'video-tool-tab-active' : ''}`}><Clapperboard size={14} aria-hidden="true" /><span>{t('Convert video')}</span></button>
+                    <button type="button" aria-pressed={videoTool === 'review'} onClick={() => setVideoTool('review')} className={`video-tool-tab ${videoTool === 'review' ? 'video-tool-tab-active' : ''}`}><span className="inline-flex items-center" aria-hidden="true"><Film size={13} /><Captions size={13} /></span><span>{t('Frames & transcript')}</span></button>
+                </div>}
+            </div>
 
             {/* Dynamic Content based on Active Module */}
             {activeModule === 'image' && (
@@ -65,7 +64,7 @@ export function Sidebar() {
                 />
             )}
 
-            {activeModule === 'video' && (
+            {activeModule === 'video' && videoTool === 'convert' && (
                 <VideoSidebar
                     destination={destination}
                     setDestination={setDestination}
@@ -73,6 +72,8 @@ export function Sidebar() {
                     setCanExport={setCanExport}
                 />
             )}
+
+            {activeModule === 'video' && videoTool === 'review' && <VideoReviewSidebar />}
 
             {activeModule === 'audio' && (
                 <AudioSidebar
@@ -88,12 +89,12 @@ export function Sidebar() {
             )}
 
             {/* Footer / Action (Hidden for SecurePack which has its own) */}
-            {activeModule !== 'secure' && (
+            {activeModule !== 'secure' && !(activeModule === 'video' && videoTool === 'review') && (
                 <div className="p-6 border-t border-white/5 bg-black/20 backdrop-blur-md">
                     <button
                         onClick={handleExportClick}
                         disabled={isProcessing || !canExport}
-                        aria-label={isProcessing ? 'Processing files' : `Export ${jobs.length} items`}
+                        aria-label={isProcessing ? t('Processing files…') : t(jobs.length === 1 ? 'Export {{count}} item' : 'Export {{count}} items', { count: jobs.length })}
                         className={`
                         w-full py-4 rounded-xl font-bold flex items-center justify-center gap-2 shadow-xl transition-all duration-300
                         ${isProcessing || !canExport
@@ -105,12 +106,12 @@ export function Sidebar() {
                         {isProcessing ? (
                             <>
                                 <Loader2 size={20} className="animate-spin" />
-                                <span>Processing...</span>
+                                <span>{t('Processing files…')}</span>
                             </>
                         ) : (
                             <>
                                 <Zap size={20} className={canExport ? 'fill-yellow-300 text-yellow-100' : ''} />
-                                <span>Export {jobs.length > 0 ? `${jobs.length} Items` : ''}</span>
+                                <span>{jobs.length > 0 ? t(jobs.length === 1 ? 'Export {{count}} item' : 'Export {{count}} items', { count: jobs.length }) : t('Export')}</span>
                             </>
                         )}
                     </button>

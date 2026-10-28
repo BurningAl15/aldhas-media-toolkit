@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101018" />
+    <link rel="icon" type="image/svg+xml" href="./brand-mark.svg" />
+    <meta name="description" content="Aldha's Media Toolkit reúne herramientas de escritorio para preparar imágenes, crear GIF, convertir video y audio, extraer fotogramas y cifrar archivos." />
+    <title>Aldha's Media Toolkit — herramientas creativas en tu escritorio</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-i18n="skip">Saltar al contenido</a>
+
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Aldha's Media Toolkit, inicio">
+        <span class="brand-mark" aria-hidden="true"><img src="./brand-mark.svg" alt="" /></span>
+        <span>Aldha's Media Toolkit</span>
+      </a>
+
+      <nav class="top-nav" aria-label="Navegación principal" data-i18n-aria="aria.nav">
+        <a href="#tools" data-i18n="nav.tools">Herramientas</a>
+        <a href="#how-it-works" data-i18n="nav.how">Cómo funciona</a>
+        <a href="#download" data-i18n="nav.download">Descarga</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="github-link" href="https://github.com/BurningAl15/imagePrep" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.53v-2.07c-3.1.67-3.76-1.32-3.76-1.32-.5-1.3-1.24-1.65-1.24-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.62 1.23 3.26.94.1-.73.4-1.23.71-1.51-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.22 1.16-3-.12-.28-.5-1.42.11-2.96 0 0 .95-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.1-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.11 2.96.72.78 1.16 1.78 1.16 3 0 4.29-2.61 5.23-5.1 5.5.41.36.77 1.03.77 2.08V22c0 .3.2.64.77.53A11.1 11.1 0 0 0 12 .9Z" fill="currentColor" /></svg>
+          <span>GitHub</span>
+        </a>
+        <div class="language-switch" role="group" aria-label="Idioma / Language">
+          <button type="button" data-set-lang="es" aria-pressed="true">ES</button>
+          <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section id="top" class="hero page-shell" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="hero.eyebrow">UN KIT DE MEDIOS PARA ESCRITORIO</span></p>
+        <h1 id="hero-title"><span data-i18n="hero.title1">Prepara tus medios.</span><br /><span class="hero-highlight" data-i18n="hero.title2">Conserva el control.</span></h1>
+          <p class="hero-description" data-i18n="hero.description">Aldha's Media Toolkit reúne herramientas prácticas para transformar imágenes, GIF, video y audio, además de proteger archivos con contraseña. Todo desde una app de escritorio.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#tools"><span data-i18n="hero.primary">Explorar herramientas</span><span aria-hidden="true">↘</span></a>
+            <a class="button button-secondary" href="https://github.com/BurningAl15/imagePrep" target="_blank" rel="noreferrer"><span data-i18n="hero.secondary">Ver el proyecto en GitHub</span><span aria-hidden="true">↗</span></a>
+          </div>
+          <ul class="hero-facts" aria-label="Características generales" data-i18n-aria="aria.facts">
+            <li><span class="fact-icon" aria-hidden="true">⌘</span><span data-i18n="hero.fact1">Procesamiento local</span></li>
+            <li><span class="fact-icon" aria-hidden="true">◌</span><span data-i18n="hero.fact2">Sin cuenta</span></li>
+            <li><span class="fact-icon" aria-hidden="true">↗</span><span data-i18n="hero.fact3">Gratis al publicar</span></li>
+          </ul>
+        </div>
+
+        <div class="product-visual" role="img" aria-label="Vista ilustrativa de las herramientas de Aldha's Media Toolkit" data-i18n-aria="aria.visual">
+          <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
+          <div class="app-window">
+            <div class="window-bar"><span class="window-dots"><i></i><i></i><i></i></span><span class="window-title">Aldha's Media Toolkit</span><span class="window-status"><i></i><span data-i18n="visual.ready">Listo</span></span></div>
+            <div class="tool-strip" aria-hidden="true">
+              <span class="selected"><b>▧</b><span data-i18n="visual.images">Imágenes</span></span>
+              <span><b>▦</b>GIF</span><span><b>▶</b><span data-i18n="visual.video">Video</span></span><span><b>♫</b><span data-i18n="visual.audio">Audio</span></span><span><b>⌑</b><span data-i18n="visual.secure">Seguro</span></span>
+            </div>
+            <div class="window-body">
+              <aside class="visual-sidebar">
+                <div class="visual-label" data-i18n="visual.presets">TAMAÑOS POPULARES</div>
+                <div class="preset active"><span class="preset-check">✓</span><span><strong data-i18n="visual.preset1">Publicación de Instagram</strong><small>1080 × 1080</small></span></div>
+                <div class="preset"><span class="preset-check"></span><span><strong data-i18n="visual.preset2">Historia / Reel</strong><small>1080 × 1920</small></span></div>
+                <div class="preset"><span class="preset-check"></span><span><strong>YouTube</strong><small>1920 × 1080</small></span></div>
+                <div class="visual-export"><span>✦</span><span data-i18n="visual.export">Exportar lote</span></div>
+              </aside>
+              <div class="visual-canvas">
+                <div class="media-card media-card-back"><span class="media-shape shape-sun"></span><span class="media-shape shape-arc"></span></div>
+                <div class="media-card media-card-front"><span class="media-shape shape-orb"></span><span class="media-shape shape-ribbon"></span><span class="media-caption">summer<br />collection</span><span class="media-meta">01 / 08</span></div>
+                <span class="canvas-badge badge-webp">WEBP</span><span class="canvas-badge badge-size">1080 × 1080</span>
+              </div>
+            </div>
+          </div>
+          <div class="floating-note note-video"><span class="note-icon note-purple">▶</span><span><b data-i18n="visual.videoCard">Video para redes</b><small>9:16 · MP4</small></span></div>
+          <div class="floating-note note-lock"><span class="note-icon note-green">⌑</span><span><b data-i18n="visual.secureCard">Archivo protegido</b><small>AES-256-GCM</small></span></div>
+          <p class="visual-caption" data-i18n="visual.caption">Vista ilustrativa basada en la interfaz actual.</p>
+        </div>
+      </section>
+
+      <section class="intro-band" aria-label="Resumen">
+        <div class="page-shell intro-inner"><p data-i18n="intro">Una caja de herramientas hecha para resolver tareas cotidianas con archivos creativos, sin abrir cinco aplicaciones distintas.</p><span class="intro-rule"></span><p class="intro-small" data-i18n="intro.small">Un proyecto personal, construido para uso real.</p></div>
+      </section>
+
+      <section id="tools" class="tools-section page-shell" aria-labelledby="tools-title">
+        <div class="section-heading"><div><p class="eyebrow"><span class="eyebrow-dot dot-violet"></span><span data-i18n="tools.eyebrow">LO QUE YA INCLUYE</span></p><h2 id="tools-title" data-i18n="tools.title">Un lugar para tus tareas de medios.</h2></div><p data-i18n="tools.subtitle">El alcance está pensado para ser útil desde el primer día, sin convertirlo en una suite interminable.</p></div>
+        <div class="tool-grid">
+          <article class="tool-card card-image"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><p class="card-index" data-i18n="tools.image.index">01 / IMÁGENES</p><h3 data-i18n="tools.image.title">Prepara en lote</h3><p data-i18n="tools.image.body">Redimensiona, recorta, convierte formatos y elimina fondos con procesamiento local.</p><span class="card-foot">JPG · PNG · WEBP · AVIF</span></article>
+          <article class="tool-card card-gif"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/><path d="M7 3v2m10-2v2"/></svg></span><p class="card-index" data-i18n="tools.gif.index">02 / GIF</p><h3 data-i18n="tools.gif.title">Crea y ajusta GIF</h3><p data-i18n="tools.gif.body">Arma animaciones desde imágenes, optimiza GIF existentes y extrae fotogramas.</p><span class="card-foot" data-i18n="tools.gif.foot">Control de tamaño y velocidad</span></article>
+          <article class="tool-card card-video"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3V9Z"/><path d="M7 2h10"/></svg></span><p class="card-index" data-i18n="tools.video.index">03 / VIDEO</p><h3 data-i18n="tools.video.title">Adapta para cada plataforma</h3><p data-i18n="tools.video.body">Convierte a MP4, WebM o GIF con encuadres para Reels, TikTok, Instagram y YouTube.</p><span class="card-foot">9:16 · 4:5 · 1:1 · 16:9</span></article>
+          <article class="tool-card card-review"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/><path d="m10 8 5 3-5 3V8Z"/></svg></span><p class="card-index" data-i18n="tools.review.index">04 / REVISIÓN</p><h3 data-i18n="tools.review.title">Encuentra momentos clave</h3><p data-i18n="tools.review.body">Extrae fotogramas por intervalo y genera transcripciones locales con marcas de tiempo.</p><span class="card-foot" data-i18n="tools.review.foot">Requiere configurar whisper.cpp</span></article>
+          <article class="tool-card card-audio"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m4-15v18m4-14v10m4-7v4m4-6v8"/></svg></span><p class="card-index" data-i18n="tools.audio.index">05 / AUDIO</p><h3 data-i18n="tools.audio.title">Convierte sin complicarte</h3><p data-i18n="tools.audio.body">Cambia formatos, bitrate y canales; ajusta el volumen desde el panel de trabajo.</p><span class="card-foot">MP3 · AAC · WAV · OGG · M4A</span></article>
+          <article class="tool-card card-secure"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg></span><p class="card-index" data-i18n="tools.secure.index">06 / SECUREPACK</p><h3 data-i18n="tools.secure.title">Protege carpetas</h3><p data-i18n="tools.secure.body">Crea y abre archivos .ipz cifrados con contraseña y cifrado AES-256-GCM.</p><span class="card-foot" data-i18n="tools.secure.foot">La contraseña no se puede recuperar</span></article>
+        </div>
+      </section>
+
+      <section id="how-it-works" class="workflow-section page-shell" aria-labelledby="workflow-title">
+        <div class="workflow-copy"><p class="eyebrow"><span class="eyebrow-dot dot-cyan"></span><span data-i18n="workflow.eyebrow">UN FLUJO SENCILLO</span></p><h2 id="workflow-title" data-i18n="workflow.title">El archivo se queda contigo.</h2><p data-i18n="workflow.description">Selecciona una herramienta, arrastra tus archivos, ajusta las opciones y guarda el resultado donde tú elijas.</p><ul class="workflow-list"><li><span>01</span><p data-i18n="workflow.step1">Elige el tipo de tarea.</p></li><li><span>02</span><p data-i18n="workflow.step2">Ajusta el resultado con una vista clara.</p></li><li><span>03</span><p data-i18n="workflow.step3">Exporta a una carpeta local.</p></li></ul></div>
+        <div class="privacy-card"><div class="privacy-glow"></div><div class="privacy-symbol" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 7 51 15v14c0 13-8 23-19 28C21 52 13 42 13 29V15L32 7Z"/><path d="m23 32 6 6 13-14"/></svg></div><p class="privacy-kicker" data-i18n="workflow.privacy.kicker">TUS ARCHIVOS, EN TU EQUIPO</p><h3 data-i18n="workflow.privacy.title">Privacidad práctica, por diseño.</h3><p data-i18n="workflow.privacy.body">La app procesa las imágenes, el audio y el video localmente. No necesita una cuenta ni subir tus archivos a un servicio.</p><div class="privacy-chips"><span data-i18n="workflow.chip1">Sin cuenta</span><span data-i18n="workflow.chip2">Procesamiento local</span><span data-i18n="workflow.chip3">Contraseña para .ipz</span></div></div>
+      </section>
+
+      <section class="honesty-section page-shell" aria-labelledby="honesty-title"><div class="honesty-icon" aria-hidden="true">i</div><div><p class="eyebrow"><span data-i18n="honesty.eyebrow">TRANSPARENCIA</span></p><h2 id="honesty-title" data-i18n="honesty.title">Pequeña, útil y en evolución.</h2><p data-i18n="honesty.body">La primera publicación se está validando para macOS Apple Silicon. Windows y Linux aún no tienen paquetes funcionales. El recorte de video usa el centro del encuadre y la transcripción requiere whisper.cpp y un modelo que no viene en el instalador.</p></div></section>
+
+      <section id="download" class="download-section page-shell" aria-labelledby="download-title"><div class="download-card"><div class="download-copy"><p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="download.eyebrow">PRIMERA PUBLICACIÓN EN PREPARACIÓN</span></p><h2 id="download-title" data-i18n="download.title">Gratis para que cualquiera la pruebe.</h2><p data-i18n="download.body">Estoy preparando el paquete y la documentación para compartir Aldha's Media Toolkit sin costo. El instalador público estará disponible cuando termine la revisión de compatibilidad y licencias.</p><a class="button button-primary" href="https://github.com/BurningAl15/imagePrep" target="_blank" rel="noreferrer"><span data-i18n="download.cta">Seguir el proyecto en GitHub</span><span aria-hidden="true">↗</span></a></div><div class="download-mark" aria-hidden="true"><span class="download-ring ring-a"></span><span class="download-ring ring-b"></span><span class="download-core">AM</span><span class="download-spark spark-a">✦</span><span class="download-spark spark-b">✧</span></div></div></section>
+    </main>
+
+    <footer class="site-footer page-shell"><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true"><img src="./brand-mark.svg" alt="" /></span><span>Aldha's Media Toolkit</span></a><p data-i18n="footer.note">Hecho como proyecto personal. Compartido gratis cuando esté listo.</p><a href="https://github.com/BurningAl15/imagePrep" target="_blank" rel="noreferrer">GitHub ↗</a></footer>
+  </body>
+</html>

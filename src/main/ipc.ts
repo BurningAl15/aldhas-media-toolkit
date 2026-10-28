@@ -6,6 +6,16 @@ import { fileURLToPath } from 'url';
 import { Worker } from 'worker_threads';
 import { ImageMetadata, ImageJob, BatchConfig, SecurePackJob, PackSettings, GifCreationConfig } from '../shared/types';
 import { getMediaBinaries } from './mediaBinaries';
+import {
+    downloadWhisperModel,
+    extractVideoFrames,
+    formatTranscript,
+    getTranscriptionSetup,
+    setWhisperModelPath,
+    setWhisperPath,
+    transcribeVideo,
+    TranscriptSegment,
+} from './modules/videoReview';
 
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
@@ -32,6 +42,58 @@ export function registerIpcHandlers(mainWindow?: BrowserWindow) {
             ]
         });
         return result.filePaths;
+    });
+
+    ipcMain.handle('video-review:select-video', async () => {
+        const result = await dialog.showOpenDialog({
+            properties: ['openFile'],
+            filters: [{ name: 'Video', extensions: ['mp4', 'webm', 'mov', 'mkv', 'm4v'] }],
+        });
+        return result.filePaths[0] || null;
+    });
+
+    ipcMain.handle('video-review:extract-frames', async (_, videoPath: string, destination: string, interval: number, format: 'jpg' | 'png') =>
+        extractVideoFrames(videoPath, destination, interval, format));
+
+    ipcMain.handle('video-review:setup', () => getTranscriptionSetup());
+
+    ipcMain.handle('video-review:choose-whisper', async () => {
+        const result = await dialog.showOpenDialog({ properties: ['openFile'], title: 'Selecciona whisper-cli' });
+        if (!result.filePaths[0]) return getTranscriptionSetup();
+        await setWhisperPath(result.filePaths[0]);
+        return getTranscriptionSetup();
+    });
+
+    ipcMain.handle('video-review:choose-model', async () => {
+        const result = await dialog.showOpenDialog({
+            properties: ['openFile'],
+            title: 'Selecciona el modelo local de Whisper',
+            filters: [{ name: 'Modelo Whisper', extensions: ['bin'] }],
+        });
+        if (!result.filePaths[0]) return getTranscriptionSetup();
+        await setWhisperModelPath(result.filePaths[0]);
+        return getTranscriptionSetup();
+    });
+
+    ipcMain.handle('video-review:download-model', async (event) => {
+        const modelPath = await downloadWhisperModel(percent => {
+            if (!event.sender.isDestroyed()) event.sender.send('video-review:setup-progress', { phase: 'download-model', percent });
+        });
+        return { ...(await getTranscriptionSetup()), modelPath };
+    });
+
+    ipcMain.handle('video-review:transcribe', async (event, videoPath: string) => transcribeVideo(videoPath, (message, percent) => {
+        if (!event.sender.isDestroyed()) event.sender.send('video-review:transcription-progress', { message, percent });
+    }));
+
+    ipcMain.handle('video-review:save-transcript', async (_, fileName: string, segments: TranscriptSegment[], format: 'txt' | 'srt') => {
+        const result = await dialog.showSaveDialog({
+            defaultPath: `${path.parse(fileName).name}.${format}`,
+            filters: [{ name: format.toUpperCase(), extensions: [format] }],
+        });
+        if (!result.filePath || result.canceled) return null;
+        await fs.writeFile(result.filePath, formatTranscript(segments, format), 'utf8');
+        return result.filePath;
     });
 
     // 1b. Select Folder

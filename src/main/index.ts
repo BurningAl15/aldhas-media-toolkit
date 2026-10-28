@@ -1,10 +1,21 @@
 import { app, shell, BrowserWindow, protocol, net } from 'electron'
-import { join, dirname } from 'path'
-import { fileURLToPath } from 'url'
+import { join, dirname, isAbsolute, resolve } from 'path'
+import { fileURLToPath, pathToFileURL } from 'url'
 import { registerIpcHandlers } from './ipc'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
+
+protocol.registerSchemesAsPrivileged([{
+    scheme: 'media',
+    privileges: {
+        standard: true,
+        secure: true,
+        supportFetchAPI: true,
+        corsEnabled: true,
+        stream: true,
+    },
+}])
 
 function createWindow(): void {
     const mainWindow = new BrowserWindow({
@@ -52,10 +63,17 @@ app.whenReady().then(() => {
 
     // Register custom protocol 'media' to serve local files
     protocol.handle('media', (request) => {
-        const url = request.url.replace('media://', '')
-        // Decode URL to handle spaces and special chars
-        const filePath = decodeURIComponent(url)
-        return net.fetch('file://' + filePath)
+        const mediaUrl = new URL(request.url)
+        const urlPath = decodeURIComponent(mediaUrl.pathname)
+        // The stable host avoids URL parsers lowercasing a case-sensitive path.
+        // Retain compatibility with older media://<absolute-path> URLs too.
+        const filePath = mediaUrl.hostname === 'local-file'
+            ? urlPath
+            : `/${mediaUrl.hostname}${urlPath}`
+        if (!isAbsolute(filePath)) return new Response('Invalid local media path', { status: 400 })
+        const safePath = resolve(filePath)
+        const fileUrl = pathToFileURL(safePath).toString()
+        return net.fetch(fileUrl)
     })
 
     createWindow()

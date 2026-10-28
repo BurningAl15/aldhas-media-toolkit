@@ -1,9 +1,8 @@
 cff-version: 1.2.0
-message: "If Image Prep is useful in your work, please cite this project."
-title: "Image Prep"
+message: "If Aldha's Media Toolkit is useful in your work, please cite this project."
+title: "Aldha's Media Toolkit"
 authors:
   - name: "BurningAl15"
-version: "1.0.0"
-date-released: "2026-10-27"
+version: "1.1.0"
 url: "https://github.com/BurningAl15/imagePrep"
 repository-code: "https://github.com/BurningAl15/imagePrep"

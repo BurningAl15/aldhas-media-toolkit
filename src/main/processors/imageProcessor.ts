@@ -1,4 +1,4 @@
-import sharp from 'sharp';
+import sharp, { type Sharp } from 'sharp';
 import fs from 'fs/promises';
 import path from 'path';
 import { Blob } from 'node:buffer';
@@ -22,7 +22,7 @@ export async function processImageJob(job: ImageJob, config: BatchConfig, onStat
         // Notify started
         onStatus({ type: 'job-start', jobId: job.id });
 
-        let sourceImage: sharp.Sharp;
+        let sourceImage: Sharp;
 
         // 0. BACKGROUND REMOVAL (if enabled)
         if (config.globalOutput.removeBackground) {

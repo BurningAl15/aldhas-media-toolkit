@@ -4,6 +4,7 @@ import { ImageJob, BatchConfig } from '../shared/types'
 
 const api = {
     selectFiles: () => ipcRenderer.invoke('select-files'),
+    selectVideoFile: () => ipcRenderer.invoke('video-review:select-video'),
     selectFolder: () => ipcRenderer.invoke('select-folder'),
     scanImage: (path: string) => ipcRenderer.invoke('scan-image', path),
     estimateSize: (job: ImageJob, config: BatchConfig) => ipcRenderer.invoke('estimate-size', job, config),
@@ -12,6 +13,25 @@ const api = {
         const handler = (_: any, data: any) => callback(data);
         ipcRenderer.on('batch-progress', handler);
         return () => ipcRenderer.off('batch-progress', handler);
+    },
+    extractVideoFrames: (videoPath: string, destination: string, intervalSeconds: number, format: 'jpg' | 'png') =>
+        ipcRenderer.invoke('video-review:extract-frames', videoPath, destination, intervalSeconds, format),
+    getVideoReviewSetup: () => ipcRenderer.invoke('video-review:setup'),
+    chooseWhisperCli: () => ipcRenderer.invoke('video-review:choose-whisper'),
+    chooseWhisperModel: () => ipcRenderer.invoke('video-review:choose-model'),
+    downloadWhisperModel: () => ipcRenderer.invoke('video-review:download-model'),
+    transcribeVideo: (videoPath: string) => ipcRenderer.invoke('video-review:transcribe', videoPath),
+    saveVideoTranscript: (fileName: string, segments: Array<{ start: number; end: number; text: string }>, format: 'txt' | 'srt') =>
+        ipcRenderer.invoke('video-review:save-transcript', fileName, segments, format),
+    onVideoReviewProgress: (callback: (data: { phase: string; message?: string; percent: number }) => void) => {
+        const setupHandler = (_: any, data: any) => callback(data);
+        const transcriptionHandler = (_: any, data: any) => callback({ phase: 'transcription', ...data });
+        ipcRenderer.on('video-review:setup-progress', setupHandler);
+        ipcRenderer.on('video-review:transcription-progress', transcriptionHandler);
+        return () => {
+            ipcRenderer.off('video-review:setup-progress', setupHandler);
+            ipcRenderer.off('video-review:transcription-progress', transcriptionHandler);
+        };
     },
     getPathForFile: (file: File) => import('electron').then(({ webUtils }) => webUtils.getPathForFile(file)),
 

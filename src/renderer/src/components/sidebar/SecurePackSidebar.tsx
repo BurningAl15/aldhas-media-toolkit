@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { FolderOpen, Lock, FileArchive, Settings as SettingsIcon, Play, RefreshCw, AlertTriangle, Unlock } from 'lucide-react';
+import { FolderOpen, Lock, FileArchive, Settings as SettingsIcon, Play, RefreshCw, AlertTriangle, Unlock, FolderLock } from 'lucide-react';
 import { useSecurePackStore } from '../../store/useSecurePackStore';
 import { SecurePackJob } from '../../../../shared/types';
+import { translateSecurePackStage, useLocale } from '../../i18n';
 
 export function SecurePackSidebar() {
+    const { t } = useLocale();
     const {
         mode,
         job,
@@ -81,13 +83,13 @@ export function SecurePackSidebar() {
                         onClick={() => setMode('pack')}
                         className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition-all ${mode === 'pack' ? 'bg-zinc-700 text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-300'}`}
                     >
-                        Pack & Encrypt
+                        <FolderLock size={14} aria-hidden="true" /> {t('Create encrypted archive')}
                     </button>
                     <button
                         onClick={() => setMode('unpack')}
                         className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition-all ${mode === 'unpack' ? 'bg-indigo-600/20 text-indigo-300 shadow-sm border border-indigo-500/20' : 'text-zinc-500 hover:text-zinc-300'}`}
                     >
-                        Decrypt & Extract
+                        <Unlock size={14} aria-hidden="true" /> {t('Decrypt and extract')}
                     </button>
                 </div>
 
@@ -96,11 +98,11 @@ export function SecurePackSidebar() {
                         {/* PACK: Source */}
                         <section>
                             <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
-                                <FolderOpen size={12} /> Source Folder
+                                <FolderOpen size={12} /> {t('Source folder')}
                             </h3>
                             <button
                                 type="button"
-                                aria-label="Choose source folder"
+                                aria-label={t('Choose folder to archive')}
                                 disabled={isProcessing}
                                 onClick={!isProcessing ? handleSelectSource : undefined}
                                 className={`
@@ -114,10 +116,10 @@ export function SecurePackSidebar() {
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <p className="text-sm font-medium text-zinc-200 truncate">
-                                            {job?.sourceRoot ? job.sourceRoot.split('/').pop() : 'Select Input Folder'}
+                                            {job?.sourceRoot ? job.sourceRoot.split('/').pop() : t('Choose folder to archive')}
                                         </p>
                                         <p className="text-xs text-zinc-500 truncate">
-                                            {job?.sourceRoot || 'Recursively scans all files'}
+                                            {job?.sourceRoot || t('Scans files in subfolders too')}
                                         </p>
                                     </div>
                                 </div>
@@ -129,11 +131,11 @@ export function SecurePackSidebar() {
                         {/* UNPACK: Input File */}
                         <section>
                             <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
-                                <FileArchive size={12} /> SecurePack File
+                                <FileArchive size={12} /> {t('Encrypted archive file')}
                             </h3>
                             <button
                                 type="button"
-                                aria-label="Choose SecurePack file"
+                                aria-label={t('Choose an .ipz file')}
                                 disabled={isProcessing}
                                 onClick={!isProcessing ? handleSelectInputIpz : undefined}
                                 className={`
@@ -147,10 +149,10 @@ export function SecurePackSidebar() {
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <p className="text-sm font-medium text-zinc-200 truncate">
-                                            {inputIpz ? inputIpz.split('/').pop() : 'Select .ipz File'}
+                                            {inputIpz ? inputIpz.split('/').pop() : t('Choose an .ipz file')}
                                         </p>
                                         <p className="text-xs text-zinc-500 truncate">
-                                            {inputIpz || 'Encrypted Archive'}
+                                            {inputIpz || t('Encrypted archive file')}
                                         </p>
                                     </div>
                                 </div>
@@ -162,18 +164,18 @@ export function SecurePackSidebar() {
                 {/* Security (Shared) */}
                 <section>
                     <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
-                        <Lock size={12} /> {mode === 'pack' ? 'Encryption' : 'Decryption'}
+                        <Lock size={12} /> {mode === 'pack' ? t('Encryption') : t('Decryption')}
                     </h3>
                     <div className="space-y-3">
                         <div className="p-3 bg-white/5 rounded-xl border border-white/5 focus-within:border-indigo-500/50 transition-colors">
-                            <label htmlFor="secure-pack-password" className="text-xs text-zinc-300 block mb-1">Password</label>
+                            <label htmlFor="secure-pack-password" className="text-xs text-zinc-300 block mb-1">{mode === 'pack' ? t('Encryption password') : t('Decryption password')}</label>
                             <input
                                 id="secure-pack-password"
                                 type="password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 disabled={isProcessing}
-                                placeholder={mode === 'pack' ? "Set secure password" : "Enter password to unlock"}
+                                placeholder={mode === 'pack' ? t('Create a strong password') : t('Enter the archive password')}
                                 className="w-full bg-transparent outline-none text-white font-mono placeholder:font-sans placeholder:text-zinc-600"
                             />
                         </div>
@@ -181,8 +183,8 @@ export function SecurePackSidebar() {
                             <AlertTriangle size={14} className="text-yellow-500 mt-0.5 shrink-0" />
                             <p className="text-[10px] text-yellow-500/80 leading-snug">
                                 {mode === 'pack'
-                                    ? "AES-256-GCM encryption. Data is irrecoverable without this password."
-                                    : "Enter the exact password used during encryption to unlock this file."}
+                                    ? t('AES-256-GCM encryption. Files cannot be recovered without the password.')
+                                    : t('Enter the same password used to create this archive.')}
                             </p>
                         </div>
                     </div>
@@ -193,11 +195,11 @@ export function SecurePackSidebar() {
                         {/* PACK: Output */}
                         <section>
                             <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
-                                <FileArchive size={12} /> Output
+                                <FileArchive size={12} /> {t('Save encrypted archive to')}
                             </h3>
                             <button
                                 type="button"
-                                aria-label="Choose SecurePack output location"
+                                aria-label={t('Choose archive save location')}
                                 disabled={isProcessing}
                                 onClick={!isProcessing ? handleSelectOutput : undefined}
                                 className={`
@@ -209,9 +211,9 @@ export function SecurePackSidebar() {
                                     <FileArchive size={16} />
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <div className="text-xs text-zinc-400">Destination File (.ipz)</div>
+                                    <div className="text-xs text-zinc-400">{t('Encrypted archive file (.ipz)')}</div>
                                     <div className="text-sm text-zinc-200 truncate">
-                                        {outputIpzPath ? outputIpzPath.split('/').pop() : 'Select Output Location...'}
+                                        {outputIpzPath ? outputIpzPath.split('/').pop() : t('Choose where to save the archive')}
                                     </div>
                                 </div>
                             </button>
@@ -227,10 +229,10 @@ export function SecurePackSidebar() {
                                 className="w-full flex items-center justify-between mb-3 group focus-visible:ring-2 focus-visible:ring-indigo-400"
                             >
                                 <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-2 group-hover:text-zinc-300 transition-colors">
-                                    <SettingsIcon size={12} /> Optimization Settings
+                                    <SettingsIcon size={12} /> {t('Optimization settings')}
                                 </h3>
                                 <span className="text-[10px] text-zinc-600 group-hover:text-zinc-400">
-                                    {showSettings ? 'Hide' : 'Show'}
+                                    {showSettings ? t('Hide') : t('Show')}
                                 </span>
                             </button>
 
@@ -238,30 +240,30 @@ export function SecurePackSidebar() {
                                 <div id="secure-pack-settings" className="space-y-2 animate-in slide-in-from-top-2 fade-in duration-200">
                                     {/* Images */}
                                     <div className="flex items-center justify-between p-2 bg-white/5 rounded-lg">
-                                        <span className="text-xs text-zinc-300">Images</span>
+                                        <span className="text-xs text-zinc-300">{t('Images')}</span>
                                         <select
-                                            aria-label="Image optimization level"
+                                            aria-label={t('Image compression level')}
                                             value={settings.optimization.images}
                                             onChange={(e) => updateSettings({ optimization: { ...settings.optimization, images: e.target.value as any } })}
                                             className="bg-black/40 text-xs text-white rounded px-2 py-1 border border-white/10 outline-none"
                                         >
-                                            <option value="lossless">Lossless</option>
-                                            <option value="balanced">Balanced</option>
-                                            <option value="aggressive">Aggressive</option>
+                                            <option value="lossless">{t('Keep original quality')}</option>
+                                            <option value="balanced">{t('Balanced compression')}</option>
+                                            <option value="aggressive">{t('Smaller files')}</option>
                                         </select>
                                     </div>
                                     {/* Videos */}
                                     <div className="flex items-center justify-between p-2 bg-white/5 rounded-lg">
-                                        <span className="text-xs text-zinc-300">Videos</span>
+                                        <span className="text-xs text-zinc-300">{t('Videos')}</span>
                                         <select
-                                            aria-label="Video optimization level"
+                                            aria-label={t('Video compression level')}
                                             value={settings.optimization.videos}
                                             onChange={(e) => updateSettings({ optimization: { ...settings.optimization, videos: e.target.value as any } })}
                                             className="bg-black/40 text-xs text-white rounded px-2 py-1 border border-white/10 outline-none"
                                         >
-                                            <option value="copy">Copy (Fast)</option>
-                                            <option value="balanced">Balanced</option>
-                                            <option value="small">Smallest</option>
+                                            <option value="copy">{t('Keep original quality · fastest')}</option>
+                                            <option value="balanced">{t('Balanced compression')}</option>
+                                            <option value="small">{t('Smaller files · slower')}</option>
                                         </select>
                                     </div>
                                 </div>
@@ -273,11 +275,11 @@ export function SecurePackSidebar() {
                         {/* UNPACK: Output Dest */}
                         <section>
                             <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
-                                <FolderOpen size={12} /> Extraction Folder
+                                <FolderOpen size={12} /> {t('Extract files to')}
                             </h3>
                             <button
                                 type="button"
-                                aria-label="Choose extraction destination folder"
+                                aria-label={t('Choose where to extract files')}
                                 disabled={isProcessing}
                                 onClick={!isProcessing ? handleSelectUnpackDest : undefined}
                                 className={`
@@ -289,9 +291,9 @@ export function SecurePackSidebar() {
                                     <FolderOpen size={16} />
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <div className="text-xs text-zinc-400">Extract To</div>
+                                    <div className="text-xs text-zinc-400">{t('Extract files to')}</div>
                                     <div className="text-sm text-zinc-200 truncate">
-                                        {unpackDest ? unpackDest.split('/').pop() : 'Select Destination Folder...'}
+                                        {unpackDest ? unpackDest.split('/').pop() : t('Choose extraction folder')}
                                     </div>
                                 </div>
                             </button>
@@ -304,8 +306,8 @@ export function SecurePackSidebar() {
                     <div className="bg-zinc-800/50 rounded-xl p-4 border border-white/5 space-y-3">
                         <div className="flex justify-between items-end">
                             <div>
-                                <div className="text-xs text-indigo-400 font-bold uppercase tracking-wider mb-1">{job.status}</div>
-                                <div className="text-sm text-white font-mono">{job.progress.currentStage || job.progress.currentFile ? `...${(job.progress.currentStage || job.progress.currentFile || "").slice(-30)}` : 'Ready'}</div>
+                                <div className="text-xs text-indigo-400 font-bold uppercase tracking-wider mb-1">{t(job.status === 'done' ? 'Completed' : job.status === 'error' ? 'Error' : 'Processing')}</div>
+                                <div className="text-sm text-white font-mono">{job.progress.currentStage || job.progress.currentFile ? `...${translateSecurePackStage(job.progress.currentStage || job.progress.currentFile || '').slice(-30)}` : t('Ready')}</div>
                             </div>
                             <div className="text-2xl font-bold text-white/20">{job.progress.percent}%</div>
                         </div>
@@ -316,13 +318,13 @@ export function SecurePackSidebar() {
                             />
                         </div>
                         <div className="flex justify-between text-[10px] text-zinc-500 font-mono">
-                            {mode === 'pack' && <span>{job.progress.processedFiles} / {job.progress.totalFiles} Files</span>}
+                            {mode === 'pack' && <span>{t('{{processed}} of {{total}} files', { processed: job.progress.processedFiles, total: job.progress.totalFiles })}</span>}
                             {mode === 'pack' && <span>{job.stats.finalSize > 0 ? `${(job.stats.finalSize / 1024 / 1024).toFixed(2)} MB` : ''}</span>}
                         </div>
 
                         {job.status === 'error' && (
                             <div className="text-xs text-red-400 bg-red-500/10 p-2 rounded border border-red-500/20">
-                                Error: {job.error}
+                                {t('Error: {{message}}', { message: job.error || t('Unknown error') })}
                             </div>
                         )}
                     </div>
@@ -355,12 +357,12 @@ export function SecurePackSidebar() {
                     ) : mode === 'pack' ? (
                         <>
                             <Lock size={20} className={canStartPack ? 'fill-emerald-100/20' : ''} />
-                            <span>Create SecurePack</span>
+                            <span>{t('Create encrypted archive')}</span>
                         </>
                     ) : (
                         <>
                             <Unlock size={20} />
-                            <span>Decrypt & Extract</span>
+                            <span>{t('Decrypt and extract')}</span>
                         </>
                     )}
                 </button>

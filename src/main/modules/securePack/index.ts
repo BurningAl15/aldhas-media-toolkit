@@ -104,7 +104,7 @@ export async function runSecurePack(
         const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
 
         // Custom Header: [Magic:4][Version:1][Salt:16][IV:12] = 33 bytes
-        const MAGIC = Buffer.from('IPZ1'); // ImagePrep Zip v1
+        const MAGIC = Buffer.from('IPZ1'); // Legacy SecurePack archive format marker, version 1
         const VERSION = Buffer.from([1]);
         const header = Buffer.concat([MAGIC, VERSION, salt, iv]);
 
