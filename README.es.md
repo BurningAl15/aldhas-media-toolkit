@@ -103,16 +103,17 @@ npm run dev
 - [ ] Cambia entre inglés y español; comprueba que la opción se conserve al reiniciar.
 - [ ] Añade, cambia el tamaño y exporta una imagen; prueba un tamaño personalizado, un punto de enfoque y la eliminación de fondo.
 - [ ] Crea un GIF con imágenes de distintos formatos, optimiza un GIF y extrae sus fotogramas.
-- [ ] Convierte un video con proporción original y formatos para redes; compara recortar/mostrar completo y prueba MP4, WebM y GIF.
+- [ ] Convierte un video con proporción original y formatos para redes; compara recortar/mostrar completo, arrastra la vista previa para ajustar el recorte y prueba MP4, WebM y GIF.
 - [ ] Extrae fotogramas con un intervalo, reproduce el video y salta a un instante eligiendo un fotograma.
 - [ ] Configura whisper.cpp y un modelo; transcribe voz, salta desde una línea, copia el texto y guarda TXT/SRT.
 - [ ] Convierte audio a otros formatos y canales; prueba la nivelación de volumen.
 - [ ] Crea y extrae un archivo SecurePack; confirma que se rechace una contraseña incorrecta.
+- [ ] En Base64, carga texto Base64 y archivos `.txt` que contengan bytes reales de imagen o video; prueba también codificar medios a texto. No añadas muestras privadas al repositorio.
 - [ ] Navega los módulos con el teclado, cambia el ancho del panel y revisa el foco visible y los nombres accesibles.
 
 ## Limitaciones actuales
 
-- El encuadre de video aplica un recorte centrado cuando llena un formato de destino. Todavía no hay controles para mover manualmente el recorte ni para marcar el inicio y el fin de un segmento.
+- El recorte de video se puede mover arrastrando la vista previa cuando se elige un formato de destino y **Llenar el cuadro**. La aplicación todavía no permite marcar un inicio y un fin para exportar solo un segmento; exporta el video completo.
 - La herramienta de transcripción no detecta texto dentro de las imágenes del video (OCR).
 - La transcripción requiere un ejecutable compatible de `whisper-cli` y un modelo local. No se incluyen en el instalador.
 - Aún no hay pruebas automatizadas de comportamiento configuradas.
@@ -147,6 +148,7 @@ Firmar no equivale a notarizar. Para distribuir una aplicación firmada sin la a
 
 ## Documentación del proyecto
 
+- [Handoff para retomar el proyecto en otro chat](docs/PROJECT_HANDOFF.md)
 - [Landing page: fuente y vista local](site/README.md)
 - [Lista para la primera publicación](docs/RELEASE_CHECKLIST.md)
 - [Cómo funcionarán las publicaciones y descargas de GitHub](docs/GITHUB_RELEASES.md)

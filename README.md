@@ -103,16 +103,17 @@ npm run dev
 - [ ] Switch between English and Spanish; verify the choice remains after restarting the app.
 - [ ] Add, resize, and export an image; try a custom size, crop focus, and background removal.
 - [ ] Create a GIF from mixed image formats, optimize a GIF, and extract its frames.
-- [ ] Convert a video using original and social-media layouts; compare crop and fit behavior and try MP4, WebM, and GIF output.
+- [ ] Convert a video using original and social-media layouts; compare crop and fit behavior, drag the preview to reposition the crop, and try MP4, WebM, and GIF output.
 - [ ] Extract video frames at an interval, play the source, and seek by selecting a frame.
 - [ ] Set up whisper.cpp and a model; transcribe speech, seek from transcript lines, copy the transcript, and save TXT/SRT.
 - [ ] Convert an audio file with different formats/channels and volume normalization.
 - [ ] Create and extract a SecurePack archive; confirm a wrong password is rejected.
+- [ ] In Base64, load Base64 text and `.txt` files containing raw image/video bytes; also try encoding media to text. Do not add private samples to the repository.
 - [ ] Use keyboard navigation for module tabs, resize the controls panel, and check focus indicators and accessible names.
 
 ## Current limitations
 
-- Video conversion uses a centered crop when filling a target layout. There are no controls yet to reposition the video crop or trim a start/end segment.
+- Reposition video crops by dragging the preview after choosing a target layout and **Fill frame**. The app does not yet let you mark an in/out range to export only a segment; it exports the full video.
 - The transcription tool does not recognize text inside video images (OCR).
 - Transcription needs a compatible `whisper-cli` executable and a local model; they are not included in the installer.
 - Automated behavior tests are not configured yet.
@@ -147,6 +148,7 @@ Signing is not notarization. A signed app still needs Apple's notarization workf
 
 ## Project documents
 
+- [Project handoff for continuing in another chat](docs/PROJECT_HANDOFF.md)
 - [Landing page source and local preview](site/README.md)
 - [First public release checklist](docs/RELEASE_CHECKLIST.md)
 - [How GitHub Releases and binary downloads will work](docs/GITHUB_RELEASES.md)
