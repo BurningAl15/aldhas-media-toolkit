@@ -7,6 +7,7 @@ const api = {
     selectVideoFile: () => ipcRenderer.invoke('video-review:select-video'),
     selectFolder: () => ipcRenderer.invoke('select-folder'),
     scanImage: (path: string) => ipcRenderer.invoke('scan-image', path),
+    prepareVideoPreview: (path: string) => ipcRenderer.invoke('prepare-video-preview', path),
     estimateSize: (job: ImageJob, config: BatchConfig) => ipcRenderer.invoke('estimate-size', job, config),
     startBatch: (jobs: ImageJob[], config: BatchConfig) => ipcRenderer.invoke('start-batch', jobs, config),
     onBatchProgress: (callback: (data: any) => void) => {

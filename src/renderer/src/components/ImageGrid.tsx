@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useBatchStore } from '../store/useBatchStore';
-import { X, FileImage, AlertCircle, CheckCircle, Loader2, Edit2, Plus, Music2 } from 'lucide-react';
+import { X, FileImage, AlertCircle, CheckCircle, Loader2, Edit2, Plus, Music2, Video } from 'lucide-react';
 import { ImageJob } from '../../../shared/types';
 import { EditorModal } from './EditorModal'; // Import new modal
 import { mediaUrl } from '../utils/mediaUrl';
@@ -19,6 +19,7 @@ export function ImageGrid() {
     const activeModule = useBatchStore(state => state.activeModule);
     const removeJob = useBatchStore(state => state.removeJob);
     const [editingJob, setEditingJob] = useState<ImageJob | null>(null);
+    const [failedPreviewIds, setFailedPreviewIds] = useState<Record<string, boolean>>({});
     const addFiles = useBatchStore(state => state.addFiles);
     const typeLabel = ({ image: t('images'), gif: t('GIF images'), video: t('videos'), audio: t('audio files'), secure: t('files'), base64: t('Base64') } as const)[activeModule];
 
@@ -56,12 +57,18 @@ export function ImageGrid() {
                             <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-950 to-zinc-900" aria-label={t('Audio file')}>
                                 <Music2 size={48} aria-hidden="true" className="text-indigo-300" />
                             </div>
+                        ) : job.type === 'video' && (!job.originalMetadata.thumbnailPath || failedPreviewIds[job.id]) ? (
+                            <div role="img" aria-label={t('Video thumbnail unavailable')} className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-zinc-900 to-black text-zinc-500">
+                                <Video size={38} aria-hidden="true" />
+                                <span className="px-3 text-center text-xs">{t('Video thumbnail unavailable')}</span>
+                            </div>
                         ) : (
                             <img
                                 src={mediaUrl(job.originalMetadata.thumbnailPath || job.sourcePath)}
                                 alt={job.sourcePath.split('/').pop() || t('Media preview')}
                                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                                 loading="lazy"
+                                onError={() => setFailedPreviewIds(state => ({ ...state, [job.id]: true }))}
                             />
                         )}
 

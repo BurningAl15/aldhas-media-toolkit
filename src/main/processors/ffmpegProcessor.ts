@@ -2,6 +2,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
 import sharp from 'sharp';
+import { createHash, randomUUID } from 'crypto';
 import { createRequire } from 'module';
 import { ImageJob, BatchConfig, GifCreationConfig } from '../../shared/types';
 import { getVideoPlatformPreset } from '../../shared/videoPresets';
@@ -26,6 +27,45 @@ function reportFfmpegProgress(command: any, jobId: string, onStatus: StatusCallb
         lastReported = percent;
         onStatus({ type: 'job-progress', jobId, percent, status: label });
     });
+}
+
+/** Create a small H.264/AAC cache copy when Chromium cannot decode the source container or codec. */
+export async function createCompatibleVideoPreview(sourcePath: string, cacheDirectory: string): Promise<string> {
+    const sourceStats = await fs.stat(sourcePath);
+    const cacheKey = createHash('sha256')
+        .update(`${path.resolve(sourcePath)}\0${sourceStats.size}\0${sourceStats.mtimeMs}`)
+        .digest('hex');
+    const previewPath = path.join(cacheDirectory, `${cacheKey}.mp4`);
+
+    try {
+        const cachedStats = await fs.stat(previewPath);
+        if (cachedStats.isFile() && cachedStats.size > 0) return previewPath;
+    } catch {
+        // Build the cached preview below.
+    }
+
+    await fs.mkdir(cacheDirectory, { recursive: true });
+    const temporaryPath = path.join(cacheDirectory, `${cacheKey}.${randomUUID()}.tmp.mp4`);
+    try {
+        await new Promise<void>((resolve, reject) => {
+            ffmpeg(sourcePath)
+                .videoCodec('libx264')
+                .audioCodec('aac')
+                .audioBitrate('96k')
+                .videoFilters('scale=960:540:force_original_aspect_ratio=decrease:force_divisible_by=2')
+                .outputOptions(['-preset ultrafast', '-crf 30', '-pix_fmt yuv420p', '-movflags +faststart'])
+                .format('mp4')
+                .on('end', () => resolve())
+                .on('error', reject)
+                .save(temporaryPath);
+        });
+
+        await fs.rename(temporaryPath, previewPath);
+        return previewPath;
+    } catch (error) {
+        await fs.unlink(temporaryPath).catch(() => undefined);
+        throw error;
+    }
 }
 
 export async function processVideoJob(job: ImageJob, config: BatchConfig, onStatus: StatusCallback) {

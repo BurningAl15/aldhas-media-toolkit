@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Check, Monitor, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
+import { Check, Loader2, Monitor, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
 import { ImageJob } from '../../../shared/types';
 import { getVideoPlatformPreset } from '../../../shared/videoPresets';
 import { useBatchStore } from '../store/useBatchStore';
@@ -34,12 +34,17 @@ export function VideoPreviewModal({ job, onClose }: VideoPreviewModalProps) {
     const [muted, setMuted] = useState(false);
     const [time, setTime] = useState(0);
     const [duration, setDuration] = useState(job.originalMetadata.duration ?? 0);
+    const [previewSource, setPreviewSource] = useState(() => mediaUrl(job.sourcePath));
+    const [previewReady, setPreviewReady] = useState(false);
+    const [isPreparingPreview, setIsPreparingPreview] = useState(false);
+    const [previewError, setPreviewError] = useState<string | null>(null);
     const [sourceSize, setSourceSize] = useState({
         width: job.originalMetadata.width || 16,
         height: job.originalMetadata.height || 9,
     });
     const videoRef = useRef<HTMLVideoElement>(null);
     const frameRef = useRef<HTMLDivElement>(null);
+    const previewFallbackAttempted = useRef(false);
     const dragStart = useRef<{ pointerId: number; x: number; y: number; position: { x: number; y: number } } | null>(null);
     const preset = getVideoPlatformPreset(videoLayout.platformPreset);
     const isCropping = videoLayout.platformPreset !== 'original' && videoLayout.fitMode === 'crop';
@@ -89,6 +94,26 @@ export function VideoPreviewModal({ job, onClose }: VideoPreviewModalProps) {
         else video.pause();
     };
 
+    const handlePreviewError = () => {
+        setPreviewReady(false);
+        if (previewFallbackAttempted.current) {
+            setIsPreparingPreview(false);
+            setPreviewError('Could not play video preview.');
+            return;
+        }
+
+        previewFallbackAttempted.current = true;
+        setPreviewError(null);
+        setIsPreparingPreview(true);
+        void window.electron.prepareVideoPreview(job.sourcePath)
+            .then(previewPath => setPreviewSource(mediaUrl(previewPath)))
+            .catch(error => {
+                console.error('Could not prepare a compatible video preview', error);
+                setPreviewError('Could not prepare a compatible video preview.');
+            })
+            .finally(() => setIsPreparingPreview(false));
+    };
+
     const handleSave = () => {
         updateJobConfig(job.id, { cropPosition: position });
         onClose();
@@ -122,29 +147,46 @@ export function VideoPreviewModal({ job, onClose }: VideoPreviewModalProps) {
                                 touchAction: 'none',
                             }}
                         >
+                            {job.originalMetadata.thumbnailPath && !previewReady && <img
+                                src={mediaUrl(job.originalMetadata.thumbnailPath)}
+                                alt=""
+                                aria-hidden="true"
+                                className="absolute inset-0 z-0 h-full w-full"
+                                style={{ objectFit: videoLayout.platformPreset === 'original' || videoLayout.fitMode === 'contain' ? 'contain' : 'cover', objectPosition: `${position.x * 100}% ${position.y * 100}%` }}
+                            />}
                             <video
                                 ref={videoRef}
-                                src={mediaUrl(job.sourcePath)}
+                                src={previewSource}
                                 preload="metadata"
                                 muted={muted}
                                 onLoadedMetadata={event => {
                                     const video = event.currentTarget;
+                                    setPreviewReady(true);
+                                    setPreviewError(null);
                                     setDuration(video.duration || 0);
                                     setSourceSize({ width: video.videoWidth || 16, height: video.videoHeight || 9 });
                                 }}
+                                onError={handlePreviewError}
                                 onTimeUpdate={event => setTime(event.currentTarget.currentTime)}
                                 onPlay={() => setPlaying(true)}
                                 onPause={() => setPlaying(false)}
                                 onEnded={() => setPlaying(false)}
                                 aria-label={t('Video crop preview')}
                                 draggable={false}
-                                className="h-full w-full select-none"
+                                className="relative z-10 h-full w-full select-none bg-transparent"
                                 style={{
                                     objectFit: videoLayout.platformPreset === 'original' || videoLayout.fitMode === 'contain' ? 'contain' : 'cover',
                                     objectPosition: `${position.x * 100}% ${position.y * 100}%`,
                                     pointerEvents: 'none',
                                 }}
                             />
+                            {isPreparingPreview && <div role="status" aria-live="polite" className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/75 px-6 text-center text-sm text-zinc-200">
+                                <Loader2 size={24} className="animate-spin text-blue-300" aria-hidden="true" />
+                                <span>{t('Preparing compatible video preview…')}</span>
+                            </div>}
+                            {previewError && <div role="alert" className="absolute inset-x-4 bottom-4 z-20 rounded-lg border border-amber-300/20 bg-black/85 px-3 py-2 text-center text-xs text-amber-100">
+                                {t(previewError)}
+                            </div>}
                             {isCropping && (
                                 <div className="pointer-events-none absolute inset-0 z-10 opacity-25" aria-hidden="true" style={{
                                     backgroundImage: 'linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px)',

@@ -238,6 +238,12 @@ export function registerIpcHandlers(mainWindow?: BrowserWindow) {
         }
     });
 
+    ipcMain.handle('prepare-video-preview', async (_, filePath: string): Promise<string> => {
+        const { createCompatibleVideoPreview } = await import('./processors/ffmpegProcessor');
+        const cacheDirectory = path.join(app.getPath('userData'), 'video-preview-cache');
+        return createCompatibleVideoPreview(filePath, cacheDirectory);
+    });
+
     // 3. Start Batch
     ipcMain.handle('start-batch', async (event, jobs: ImageJob[], config: BatchConfig) => {
         console.log('Starting batch with', jobs.length, 'jobs');
