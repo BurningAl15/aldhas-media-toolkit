@@ -6,6 +6,8 @@ Aldha's Media Toolkit es una aplicación de escritorio para preparar imágenes, 
 
 > **Estado del proyecto:** en desarrollo activo. Este documento describe la implementación actual; todavía hay flujos que requieren pruebas manuales antes del lanzamiento.
 
+> **Licencia:** el código propio se distribuye como software libre bajo GNU Affero General Public License v3.0 únicamente (AGPL-3.0-only). La distribución pública de binarios aún depende de completar las obligaciones sobre fuentes y avisos de componentes de terceros.
+
 ## Funciones de la aplicación
 
 ### Imágenes
@@ -98,6 +100,16 @@ npm run dev
 
 `npm run typecheck` revisa el código del renderer/compartido y los procesos principales/preload sin generar archivos. **Todavía no hay una suite automatizada de pruebas unitarias o de extremo a extremo.** Usa la lista manual de abajo para revisar una versión de desarrollo.
 
+### Arquitectura
+
+- `src/main/` contiene el proceso principal de Electron, los manejadores IPC, el acceso a archivos y el procesamiento de medios.
+- `src/preload/` expone una API limitada al renderer mediante la frontera preload de Electron.
+- `src/renderer/` contiene la interfaz React, el estado de las funciones y las interacciones.
+- `src/shared/` contiene tipos, ajustes preestablecidos y utilidades compartidas.
+- `site/` contiene la landing page estática bilingüe.
+
+El acceso al sistema de archivos y el procesamiento pesado deben permanecer en el proceso principal. Las funciones del renderer deben usar la API preload en lugar de acceder directamente a Node.js o al sistema de archivos.
+
 ## Lista de pruebas manuales
 
 - [ ] Cambia entre inglés y español; comprueba que la opción se conserve al reiniciar.
@@ -129,7 +141,7 @@ Para crear artefactos de distribución, usa el script del proyecto en lugar de e
 
 El script de distribución actualmente apunta a macOS arm64. Empaqueta un runtime local de FFmpeg/FFprobe y no cambia la versión de la aplicación ni elimina artefactos anteriores. ZIP es el formato predeterminado; `--format dmg` es opcional y puede requerir el helper de DMG de Electron Builder. Durante la revisión de 1.1.0 se generó un ZIP macOS arm64 y se verificó su checksum.
 
-En `package.json` están declarados los targets de Windows x64 y Linux x64, pero todavía no están listos para distribuir: este checkout solo incluye el runtime FFmpeg de macOS arm64 y no hay scripts para preparar runtimes de Windows o Linux. Consulta la [revisión de builds por plataforma](docs/BUILD_MATRIX.md). Conviene compilar en runners nativos para que Sharp y otras dependencias nativas se instalen para el sistema objetivo.
+El script de distribución actual solo admite macOS arm64. `package.json` declara targets de Windows x64 y Linux x64, pero aún no están listos para distribuir: este checkout no incluye runtimes FFmpeg/FFprobe preparados para Windows o Linux ni scripts para prepararlos. Compila esos targets en runners nativos para que Sharp y otras dependencias nativas coincidan con el sistema objetivo. macOS Intel y las builds universales no están configuradas.
 
 Para firmar macOS con una identidad Developer ID Application disponible en el llavero:
 
@@ -139,21 +151,27 @@ Para firmar macOS con una identidad Developer ID Application disponible en el ll
 
 Firmar no equivale a notarizar. Para distribuir una aplicación firmada sin la advertencia habitual de Gatekeeper, aún hay que completar el proceso de notarización de Apple. Windows y Linux requieren revisar sus propios paquetes y binarios multimedia.
 
+### Preparación para publicar
+
+El repositorio todavía no tiene una versión pública de instalador validada. Antes de publicar una descarga:
+
+- Completa la lista de pruebas manuales anterior en el sistema operativo objetivo.
+- El código propio del proyecto usa AGPL-3.0-only. Las dependencias incluidas conservan sus licencias; completa las obligaciones sobre sus fuentes y avisos antes de distribuir binarios.
+- Revisa y cumple las obligaciones de fuentes, atribución y redistribución de FFmpeg y otros componentes incluidos. Consulta [LICENSING_REVIEW.md](LICENSING_REVIEW.md) y [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- Firma y notariza las builds de macOS; luego verifica el artefacto final y su checksum SHA-256.
+- Para Windows y Linux, prepara y valida sus runtimes multimedia y flujos de empaquetado antes de anunciar compatibilidad.
+
+Para distribuir mediante GitHub, publica el código fuente en el repositorio y adjunta paquetes probados por plataforma junto con sus checksums SHA-256 a un GitHub Release con versión. No subas instaladores generados ni muestras privadas al branch de código.
+
 ## Privacidad y licencias
 
 - La conversión de archivos y la eliminación de fondos se ejecutan localmente. El modelo de eliminación de fondo viene incluido en la aplicación de escritorio.
 - La transcripción usa un ejecutable y modelo local de whisper.cpp. La descarga del modelo es opcional; cuando se solicita, se obtiene desde Hugging Face.
 - El script crea un runtime de FFmpeg redistribuible sin `--enable-nonfree`. Antes de distribuirlo hay que revisar las obligaciones sobre binarios y código fuente.
-- La licencia final del repositorio aún está en revisión. `package.json` declara ISC y todavía no hay un archivo `LICENSE` en la raíz; esos metadatos no deben tomarse como la licencia final del proyecto. Consulta [LICENSING_REVIEW.md](LICENSING_REVIEW.md) y [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- El código propio del proyecto usa [AGPL-3.0-only](LICENSE). Los componentes incluidos conservan sus propias licencias. Consulta [LICENSING_REVIEW.md](LICENSING_REVIEW.md) y [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Documentación del proyecto
 
-- [Handoff para retomar el proyecto en otro chat](docs/PROJECT_HANDOFF.md)
 - [Landing page: fuente y vista local](site/README.md)
-- [Lista para la primera publicación](docs/RELEASE_CHECKLIST.md)
-- [Cómo funcionarán las publicaciones y descargas de GitHub](docs/GITHUB_RELEASES.md)
-- [Revisión de builds por plataforma](docs/BUILD_MATRIX.md)
 - [Revisión de licencias y distribución](LICENSING_REVIEW.md)
 - [Avisos de terceros](THIRD_PARTY_NOTICES.md)
-- [Notas para preparar postulaciones a financiamiento](docs/FUNDING_READINESS.md)
-- [Borrador del perfil de GitHub Sponsors](docs/GITHUB_SPONSORS_PROFILE_DRAFT.md)

@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-10-27  
 **Alcance:** dependencias de producción de `package-lock.json` y el `.app` macOS arm64 generado en esta revisión.  
-**Estado:** el DMG histórico `release/Image Prep-1.0.0-arm64.dmg` no es redistribuible porque incluye FFmpeg con `--enable-nonfree`. Se añadió un flujo para crear un candidato macOS arm64 con FFmpeg/FFprobe 8.1.2 GPLv3+ sin `--enable-nonfree`, junto con sus dylibs y textos de licencia. El flujo no incluye los archivos fuente completos, por lo que hace falta ofrecer esas fuentes exactas antes de una publicación pública. El objetivo declarado es Open Source; si se conserva IMG.LY, la ruta recomendada es publicar el proyecto y su fuente correspondiente bajo AGPL-3.0, con aviso legal y titular correctamente identificados.
+**Estado:** el código propio del proyecto está licenciado bajo AGPL-3.0-only; `LICENSE` y la metadata del paquete reflejan esa decisión. El DMG histórico `release/Image Prep-1.0.0-arm64.dmg` no es redistribuible porque incluye FFmpeg con `--enable-nonfree`. Se añadió un flujo para crear un candidato macOS arm64 con FFmpeg/FFprobe 8.1.2 GPLv3+ sin `--enable-nonfree`, junto con sus dylibs y textos de licencia. Aún hace falta ofrecer las fuentes exactas de esos componentes antes de una distribución pública de binarios.
 
 Este es un inventario técnico, no una opinión legal. La clasificación de una obra combinada, las condiciones de distribución y las patentes de códecs requieren revisión legal para el uso y los territorios previstos.
 
@@ -26,9 +26,9 @@ La aplicación importa esta biblioteca dentro de su proceso. Antes de distribuir
 
 ### Dirección según el objetivo Open Source
 
-El propietario indicó que Aldha's Media Toolkit no busca lucro y quiere publicarlo como Open Source. Mantener IMG.LY es compatible con ese objetivo si se distribuye el programa con los términos AGPL-3.0 aplicables y se ofrece el código fuente correspondiente. AGPL no restringe que otras personas cobren por copias o por servicios; esa libertad forma parte de las licencias Open Source ([GNU GPL FAQ](https://www.gnu.org/licenses/gpl-faq.en.html)).
+El propietario eligió AGPL-3.0-only para el código propio de Aldha's Media Toolkit. Mantener IMG.LY es compatible con ese objetivo siempre que se cumplan los términos aplicables a la obra combinada y se ofrezca el código fuente correspondiente. AGPL no restringe que otras personas cobren por copias o por servicios; esa libertad forma parte de las licencias de software libre ([GNU GPL FAQ](https://www.gnu.org/licenses/gpl-faq.en.html)).
 
-Por tanto, la recomendación técnica es mantener IMG.LY y publicar el código bajo AGPL-3.0, después de identificar el titular de copyright y completar los avisos. Si “sin lucro” significara prohibir que terceros lo vendan o utilicen comercialmente, esa restricción sería incompatible con la definición habitual de Open Source y requeriría revisar una estrategia de licencia distinta.
+La decisión aplicada al repositorio es conservar IMG.LY y publicar el código propio bajo AGPL-3.0-only, con Aldhair Vera como titular del aviso de copyright. Si “sin lucro” significara prohibir que terceros lo vendan o utilicen comercialmente, esa restricción sería incompatible con las libertades de AGPL y requeriría revisar la estrategia de licencia.
 
 El DMG histórico con `--enable-nonfree` no debe redistribuirse. El nuevo flujo genera un build GPLv3+ sin ese flag; su publicación depende de ofrecer los fuentes correspondientes y cumplir las licencias de IMG.LY y los demás componentes.
 
@@ -46,7 +46,7 @@ El DMG histórico con `--enable-nonfree` no debe redistribuirse. El nuevo flujo 
 
 ## Licencia propia y otros avisos
 
-- `package.json` declara `ISC`, pero el repositorio no tiene un `LICENSE` en la raíz y el campo `author` está vacío. Confirmar titular y licencia intencionada; añadir el texto completo y el aviso de copyright antes de publicar el código.
+- El repositorio incluye el texto raíz AGPL-3.0-only y registra a Aldhair Vera como titular de copyright. La licencia del código propio no elimina las obligaciones independientes de los componentes de terceros.
 - Revisar los derechos/procedencia de `build/icon.png` y `src/renderer/public/favicon.svg`; esta inspección no encontró créditos ni una nota de origen.
 - Los códecs tienen una revisión de patentes independiente del copyright. FFmpeg señala riesgos potenciales de patentes para algunos formatos y territorios en su [documentación legal](https://ffmpeg.org/legal.html). Revisar especialmente los códecs que se habiliten y el modelo de distribución/comercialización.
 - El inventario de lockfile contiene 175 entradas de producción contando paquetes opcionales para otras plataformas; no significa que cada build incluya los 175 paquetes. El desglose de metadata declarada es: MIT 110, Apache-2.0 21, ISC 17, BlueOak-1.0.0 6, BSD-3-Clause 2, 0BSD 1, LGPL-3.0-or-later 10, combinaciones con LGPL 4, GPL-3.0-or-later 1, `SEE LICENSE IN LICENSE.md` 1 (resuelto a AGPL-3.0 en el archivo instalado) y dos entradas sin campo `license`. Los archivos instalados indican MIT para `async@0.2.10` y BSD para `parse-cache-control@1.0.1`.
@@ -54,7 +54,7 @@ El DMG histórico con `--enable-nonfree` no debe redistribuirse. El nuevo flujo 
 
 ## Lista de trabajo antes de publicar
 
-1. Identificar el titular de copyright, cambiar la metadata ISC sin archivo de licencia por una licencia AGPL-3.0 explícita y añadir el `LICENSE` completo.
+1. Verificar que el `LICENSE`, la metadata AGPL-3.0-only y las atribuciones de autoría se mantengan alineadas en cada release.
 2. Ofrecer los archivos fuente exactos de FFmpeg y las bibliotecas GPL/LGPL empaquetadas; las recetas están en `Contents/Resources/ffmpeg/darwin-arm64/source-formulas/`.
 3. Preparar y mostrar en la interfaz los avisos y licencias de FFmpeg/libvips y demás componentes; confirmar que el instalador incluye los documentos requeridos.
 4. Confirmar el origen de los iconos y documentar sus atribuciones.

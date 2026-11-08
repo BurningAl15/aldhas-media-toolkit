@@ -15,7 +15,7 @@
     "name": "BurningAl15",
     "url": "https://github.com/BurningAl15"
   },
-  "license": "ISC",
+  "license": "AGPL-3.0-only",
   "description": "Desktop tools for images, GIFs, video, audio, and encrypted archives",
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.18",

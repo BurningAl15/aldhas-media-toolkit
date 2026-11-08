@@ -17,9 +17,22 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Environment
-.env
-.env.local
+# Environment and local credentials
+.env*
+!.env.example
+*.mobileprovision
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.pem
+*.key
+*.cer
+AuthKey_*.p8
+GoogleService-Info.plist
+google-services.json
+service-account*.json
+firebase-adminsdk*.json
 
 # Editor
 .vscode/

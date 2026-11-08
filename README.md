@@ -6,6 +6,8 @@ Aldha's Media Toolkit is a desktop app for preparing images, GIFs, videos, and a
 
 > **Project status:** active development. This README describes the current implementation; some workflows still need hands-on validation before release.
 
+> **License:** the project is free/libre software under the GNU Affero General Public License v3.0 only (AGPL-3.0-only). Public binary distribution still depends on completing the third-party source and notice obligations below.
+
 ## What the app can do
 
 ### Images
@@ -98,6 +100,16 @@ npm run dev
 
 `npm run typecheck` checks renderer/shared code and Electron main/preload code without emitting files. There is **no automated unit or end-to-end test suite configured yet**. Use the manual checklist below when checking a development build.
 
+### Architecture
+
+- `src/main/` contains Electron's main process, IPC handlers, file access, and media processing.
+- `src/preload/` exposes the limited renderer API through Electron's preload boundary.
+- `src/renderer/` contains the React interface, feature state, and user interactions.
+- `src/shared/` contains types and shared presets/utilities.
+- `site/` contains the bilingual static product landing page.
+
+Keep filesystem access and long-running media work in the main process. Renderer features should use the preload API rather than access Node.js or the filesystem directly.
+
 ## Manual QA checklist
 
 - [ ] Switch between English and Spanish; verify the choice remains after restarting the app.
@@ -129,7 +141,7 @@ For release artifacts, use the project script rather than calling Electron Build
 
 The release script currently targets macOS arm64. It packages a locally built FFmpeg/FFprobe runtime and does not change the app version or remove earlier artifacts. ZIP is the default; `--format dmg` is optional and may require Electron Builder's DMG helper. A macOS arm64 ZIP was generated and its checksum verified during the 1.1.0 review.
 
-Windows x64 and Linux x64 packaging targets are declared in `package.json`, but release builds are not ready: this checkout only contains the macOS arm64 FFmpeg runtime, and no Windows or Linux runtime-staging scripts exist yet. See the [platform build review](docs/BUILD_MATRIX.md) for the build matrix and remaining work. Use native runners for Windows and Linux so Sharp and other native dependencies are installed for the target OS.
+The current release script supports macOS arm64 only. Windows x64 and Linux x64 targets are declared in `package.json`, but they are not ready to distribute: this checkout has no staged Windows or Linux FFmpeg/FFprobe runtimes or platform-specific staging scripts. Build those targets on native runners so Sharp and other native dependencies match the target OS. macOS Intel and universal builds are not configured.
 
 To sign macOS with a Developer ID Application identity available in Keychain:
 
@@ -139,21 +151,27 @@ To sign macOS with a Developer ID Application identity available in Keychain:
 
 Signing is not notarization. A signed app still needs Apple's notarization workflow before distributing it without the usual Gatekeeper warning. Windows and Linux builds need their own packaging and bundled-media review.
 
+### Release readiness
+
+The repository does not yet have a public, validated installer release. Before publishing a downloadable build:
+
+- Complete the manual QA checklist above on the target operating system.
+- The project's source is licensed under AGPL-3.0-only. Bundled dependencies have their own terms; complete the source and notice obligations before distributing binaries.
+- Review and satisfy source-code, attribution, and redistribution obligations for FFmpeg and other bundled components; see [LICENSING_REVIEW.md](LICENSING_REVIEW.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- Sign and notarize macOS builds, then verify the final artifact and its SHA-256 checksum.
+- For Windows and Linux, add and validate the matching media runtimes and packaging workflows before advertising support.
+
+For GitHub distribution, publish source in the repository and attach tested platform packages plus SHA-256 checksums to a versioned GitHub Release. Do not commit generated installers or private test media to the source branch.
+
 ## Privacy and licensing notes
 
 - Media conversion and background removal run locally. The background-removal model is bundled with the desktop app.
 - Video transcription uses a local whisper.cpp executable and model. Downloading the model is optional; it is fetched from Hugging Face when requested.
 - The release script builds a redistributable FFmpeg runtime without `--enable-nonfree`. Review the exact binary/source obligations before distribution.
-- The repository's license choice is still under review. `package.json` currently declares ISC and there is no root `LICENSE` file, so do not treat that metadata as the final project license. See [LICENSING_REVIEW.md](LICENSING_REVIEW.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- The project's source is licensed under [AGPL-3.0-only](LICENSE). Bundled components retain their own licenses. See [LICENSING_REVIEW.md](LICENSING_REVIEW.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-## Project documents
+## Project references
 
-- [Project handoff for continuing in another chat](docs/PROJECT_HANDOFF.md)
 - [Landing page source and local preview](site/README.md)
-- [First public release checklist](docs/RELEASE_CHECKLIST.md)
-- [How GitHub Releases and binary downloads will work](docs/GITHUB_RELEASES.md)
-- [Platform build review](docs/BUILD_MATRIX.md)
 - [License and distribution review](LICENSING_REVIEW.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
-- [Funding readiness notes](docs/FUNDING_READINESS.md)
-- [GitHub Sponsors profile draft](docs/GITHUB_SPONSORS_PROFILE_DRAFT.md)
