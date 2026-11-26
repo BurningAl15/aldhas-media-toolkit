@@ -148,7 +148,7 @@ export function Layout() {
 
             <header className="app-titlebar">
                 <div className="titlebar-brand" style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}>
-                    <span className="brand-mark"><img src="./brand-mark.svg" alt="" /></span>
+                    <span className="brand-mark"><img src="./aldha-portrait-logo.png" alt="" /></span>
                     <h1 aria-label="Aldha's Media Toolkit">Aldha's Toolkit</h1>
                 </div>
                 <ModuleSelector />
