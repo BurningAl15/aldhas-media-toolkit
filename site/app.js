@@ -1,5 +1,5 @@
 const english = {
-  skip: 'Skip to content', 'nav.tools': 'Tools', 'nav.inside': 'The app', 'nav.status': 'Availability', 'nav.project': 'Availability',
+  skip: 'Skip to content', 'nav.tools': 'Tools', 'nav.inside': 'The app', 'nav.status': 'Availability', 'nav.project': 'View project',
   'hero.label': 'A WORKSPACE FOR YOUR FILES', 'hero.title': 'Fewer steps.<br>More time to create.', 'hero.body': 'Prepare images, adapt videos and work with audio in one desktop application. Your files are processed on your computer.', 'hero.primary': 'Explore the app', 'hero.secondary': 'Browse tools', 'hero.note': 'INDEPENDENT PROJECT · LOCAL PROCESSING', 'hero.caption': 'The image workspace', 'hero.caption2': 'Actual application screenshot',
   'statement.label': 'MADE FOR REAL WORK', 'statement.text': 'A toolbox for the tasks you do again and again: prepare, convert, review and save.',
   'inside.label': 'A LOOK INSIDE', 'inside.title': 'A clear workspace,<br>from start to finish.', 'inside.body': 'Choose your files, adjust the result and export it to your folder. No need to upload your content to a service.', 'inside.crop.title': 'Frame it your way', 'inside.crop.text': 'Adjust the crop before exporting.', 'inside.video.title': 'Prepare video for each format', 'inside.video.text': 'Adapt the aspect ratio and configure the output.',
