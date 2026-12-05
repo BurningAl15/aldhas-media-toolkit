@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FileUp, Loader2, Video } from 'lucide-react';
+import { FileUp, Loader2, Settings2, Video } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { ImageGrid } from './ImageGrid';
 import { useBatchStore } from '../store/useBatchStore';
@@ -15,7 +15,7 @@ import { useLocale } from '../i18n';
 const MIN_SIDEBAR_WIDTH = 260;
 const MAX_SIDEBAR_WIDTH = 520;
 
-export function Layout() {
+export function Layout({ onOpenSetup }: { onOpenSetup: () => void }) {
     const { locale, setLocale, t } = useLocale();
     const addFiles = useBatchStore(state => state.addFiles);
     const jobs = useBatchStore(state => state.jobs);
@@ -152,6 +152,7 @@ export function Layout() {
                     <h1 aria-label="Aldha's Media Toolkit">Aldha's Toolkit</h1>
                 </div>
                 <ModuleSelector />
+                <button type="button" onClick={onOpenSetup} aria-label={locale === 'es' ? 'Preparación y requisitos' : 'Setup and requirements'} title={locale === 'es' ? 'Preparación y requisitos' : 'Setup and requirements'} className="icon-action shrink-0"><Settings2 size={17} aria-hidden="true" /></button>
                 <label className="locale-picker">
                     <span className="sr-only">{t('Language')}</span>
                     <select aria-label={t('Language')} value={locale} onChange={event => setLocale(event.target.value as 'en' | 'es')}>

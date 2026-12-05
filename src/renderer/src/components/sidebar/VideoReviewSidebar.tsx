@@ -36,10 +36,13 @@ export function VideoReviewSidebar() {
     const refreshSetup = useCallback(async () => setSetup(await window.electron.getVideoReviewSetup()), []);
     useEffect(() => {
         void refreshSetup();
-        return window.electron.onVideoReviewProgress(progress => {
+        const onSetupChanged = () => { void refreshSetup(); };
+        window.addEventListener('aldha-setup-changed', onSetupChanged);
+        const unsubscribe = window.electron.onVideoReviewProgress(progress => {
             if (progress.phase === 'download-model') setSetupProgress(progress.percent);
             if (progress.phase === 'transcription') setTranscriptProgress({ message: progress.message ? translateVideoReviewMessage(progress.message) : translate('Processing…'), percent: progress.percent });
         });
+        return () => { window.removeEventListener('aldha-setup-changed', onSetupChanged); unsubscribe(); };
     }, [refreshSetup]);
 
     const chooseVideo = async () => {
