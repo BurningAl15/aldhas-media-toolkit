@@ -98,7 +98,7 @@ npm run typecheck
 npm run dev
 ```
 
-`npm run typecheck` checks renderer/shared code and Electron main/preload code without emitting files. There is **no automated unit or end-to-end test suite configured yet**. Use the manual checklist below when checking a development build.
+`npm run typecheck` checks renderer/shared code and Electron main/preload code without emitting files. Run `npm test` for automated tests using generated temporary media. FFmpeg and FFprobe are required for the GIF, audio and video tests; if unavailable those tests are reported as skipped. The tests exercise image and media processing, Base64, transcript formatting and encrypted archive creation and extraction for a non-media file. They do not yet cover the Electron UI, background removal, media optimization in archives, or transcription with a real Whisper model. Use the manual checklist below when checking a development build.
 
 ### Architecture
 
@@ -128,7 +128,7 @@ Keep filesystem access and long-running media work in the main process. Renderer
 - Reposition video crops by dragging the preview after choosing a target layout and **Fill frame**. The app does not yet let you mark an in/out range to export only a segment; it exports the full video.
 - The transcription tool does not recognize text inside video images (OCR).
 - Transcription needs a compatible `whisper-cli` executable and a local model; they are not included in the installer.
-- Automated behavior tests are not configured yet.
+- Automated tests do not yet cover every feature or the Electron interface.
 
 ## Build and platform support
 

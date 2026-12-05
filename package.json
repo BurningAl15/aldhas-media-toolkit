@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "build": "tsc && vite build && electron-builder",
     "build:mac:unsigned": "./build_release.sh --mac-arm64",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node tests/run-tests.mjs"
   },
   "keywords": [],
   "author": {
