@@ -3,7 +3,7 @@ name: Deploy landing page
 on:
   push:
     branches:
-      - fix/imageprep-stable-build
+      - stable-build
     paths:
       - site/**
       - .github/workflows/deploy-pages.yml
