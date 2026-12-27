@@ -7,7 +7,7 @@ const english = {
   'local.label': 'MADE FOR YOUR COMPUTER', 'local.title': 'Your files stay yours.', 'local.body': 'Media tasks are processed locally and do not require an account. Speech transcription requires whisper.cpp and a model; downloading the model requires an internet connection.', 'local.note1': 'Local processing', 'local.note2': 'No account required', 'local.note3': 'You choose where to save',
   'status.label': 'PROJECT STATUS', 'status.title': 'A toolkit in progress.', 'status.body': 'The first macOS Apple Silicon release is still being validated. The package is not yet signed or notarized; Windows and Linux packages are not ready for release.', 'status.cta': 'See the full project', 'status.note.label': 'ABOUT THE PROJECT', 'status.note.text': 'Designed and developed by Aldhair Vera to make everyday media work simpler.', 'status.github': 'GitHub profile', 'footer': 'An independent project by Aldhair Vera.', 'footer.portfolio': 'Portfolio'
 };
-const altEnglish = {'hero.image': 'Actual Aldha’s Media Toolkit image preparation workspace', crop: 'The application image crop editor', video: 'Vertical video export settings'};
+const altEnglish = {'hero.image': 'Actual Aldha’s Media Toolkit image workspace', crop: 'The application image crop editor', video: 'Vertical video export settings'};
 const originals = new Map(Array.from(document.querySelectorAll('[data-i18n]'), el => [el, el.innerHTML]));
 const originalAlts = new Map(Array.from(document.querySelectorAll('[data-alt]'), el => [el, el.alt]));
 function setLanguage(lang) {

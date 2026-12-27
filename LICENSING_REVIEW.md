@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-10-27  
 **Alcance:** dependencias de producción de `package-lock.json` y el `.app` macOS arm64 generado en esta revisión.  
-**Estado:** el código propio del proyecto está licenciado bajo AGPL-3.0-only; `LICENSE` y la metadata del paquete reflejan esa decisión. El DMG histórico `release/Image Prep-1.0.0-arm64.dmg` no es redistribuible porque incluye FFmpeg con `--enable-nonfree`. Se añadió un flujo para crear un candidato macOS arm64 con FFmpeg/FFprobe 8.1.2 GPLv3+ sin `--enable-nonfree`, junto con sus dylibs y textos de licencia. Aún hace falta ofrecer las fuentes exactas de esos componentes antes de una distribución pública de binarios.
+**Estado:** el código propio del proyecto está licenciado bajo AGPL-3.0-only; `LICENSE` y la metadata del paquete reflejan esa decisión. El DMG histórico 1.0.0, ya retirado, no era redistribuible porque incluye FFmpeg con `--enable-nonfree`. Se añadió un flujo para crear un candidato macOS arm64 con FFmpeg/FFprobe 8.1.2 GPLv3+ sin `--enable-nonfree`, junto con sus dylibs y textos de licencia. Aún hace falta ofrecer las fuentes exactas de esos componentes antes de una distribución pública de binarios.
 
 Este es un inventario técnico, no una opinión legal. La clasificación de una obra combinada, las condiciones de distribución y las patentes de códecs requieren revisión legal para el uso y los territorios previstos.
 

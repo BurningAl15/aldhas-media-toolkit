@@ -13,7 +13,10 @@ import { useLocale } from '../i18n';
 
 export function Sidebar({ width }: { width: number }) {
     const { t } = useLocale();
-    const jobs = useBatchStore(state => state.jobs);
+    const allJobs = useBatchStore(state => state.jobs);
+    const currentModule = useBatchStore(state => state.activeModule);
+    // Export only handles the open tool, so the button counts only its files.
+    const jobs = allJobs.filter(job => job.type === currentModule);
     const activeModule = useBatchStore(state => state.activeModule);
     const status = useBatchStore(state => state.status);
     const videoTool = useVideoReviewStore(state => state.tool);
@@ -37,10 +40,10 @@ export function Sidebar({ width }: { width: number }) {
     const moduleName = ({ image: t('Images'), gif: t('GIF'), video: t('Video'), audio: t('Audio'), secure: t('Encrypted archive'), base64: t('Base64') } as const)[activeModule];
 
     return (
-            <aside style={{ width }} className="h-full shrink-0 bg-zinc-900/70 backdrop-blur-xl border-r border-white/5 flex flex-col z-20 shadow-xl relative" aria-label={t('Controls for {{module}}', { module: moduleName })}>
-            <div className="min-h-12 px-5 flex items-center justify-between gap-3 border-b border-white/[0.06]">
-                {activeModule !== 'video' && <span className="text-xs font-semibold uppercase tracking-[0.15em] text-zinc-500">{t('Controls for {{module}}', { module: moduleName })}</span>}
-                {activeModule === 'video' && <div className="flex rounded-lg border border-white/[0.08] bg-black/25 p-0.5" role="group" aria-label={t('Video tools')}>
+            <aside style={{ '--sidebar-width': `${width}px` } as React.CSSProperties} className="app-controls" aria-label={t('Controls for {{module}}', { module: moduleName })}>
+            <div className="min-h-12 shrink-0 px-5 flex items-center justify-between gap-3 border-b border-white/[0.06]">
+                {activeModule !== 'video' && <span className="text-xs font-semibold uppercase tracking-[0.15em] text-zinc-400">{t('Controls for {{module}}', { module: moduleName })}</span>}
+                {activeModule === 'video' && <div className="my-2 flex w-full rounded-lg border border-white/[0.08] bg-black/25 p-0.5" role="group" aria-label={t('Video tools')}>
                     <button type="button" aria-pressed={videoTool === 'convert'} onClick={() => setVideoTool('convert')} className={`video-tool-tab ${videoTool === 'convert' ? 'video-tool-tab-active' : ''}`}><Clapperboard size={14} aria-hidden="true" /><span>{t('Convert video')}</span></button>
                     <button type="button" aria-pressed={videoTool === 'review'} onClick={() => setVideoTool('review')} className={`video-tool-tab ${videoTool === 'review' ? 'video-tool-tab-active' : ''}`}><span className="inline-flex items-center" aria-hidden="true"><Film size={13} /><Captions size={13} /></span><span>{t('Frames & transcript')}</span></button>
                 </div>}
@@ -93,15 +96,16 @@ export function Sidebar({ width }: { width: number }) {
 
             {/* Footer / Action (Hidden for SecurePack which has its own) */}
             {activeModule !== 'secure' && activeModule !== 'base64' && !(activeModule === 'video' && videoTool === 'review') && (
-                <div className="p-6 border-t border-white/5 bg-black/20 backdrop-blur-md">
+                <div className="controls-footer px-6 py-4 border-t border-white/5 bg-black/20 backdrop-blur-md">
                     <button
                         onClick={handleExportClick}
                         disabled={isProcessing || !canExport}
+                        aria-describedby={!isProcessing && !canExport ? 'export-hint' : undefined}
                         aria-label={isProcessing ? t('Processing files…') : t(jobs.length === 1 ? 'Export {{count}} item' : 'Export {{count}} items', { count: jobs.length })}
                         className={`
-                        w-full py-4 rounded-xl font-bold flex items-center justify-center gap-2 shadow-xl transition-all duration-300
+                        w-full py-3 rounded-xl font-bold flex items-center justify-center gap-2 shadow-xl transition-all duration-300
                         ${isProcessing || !canExport
-                                ? 'bg-zinc-800/50 text-zinc-600 cursor-not-allowed border border-white/5'
+                                ? 'bg-zinc-800/50 text-zinc-500 cursor-not-allowed border border-white/5'
                                 : 'bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:scale-[1.02] active:scale-[0.98] text-white shadow-blue-500/20 hover:shadow-blue-500/40 border border-white/10'
                             }
                     `}
@@ -118,6 +122,7 @@ export function Sidebar({ width }: { width: number }) {
                             </>
                         )}
                     </button>
+                    {!isProcessing && !canExport && <p id="export-hint" className="mt-2.5 text-center text-xs text-zinc-400">{destination ? t('Add files to export.') : t('Choose an output folder to export.')}</p>}
                 </div>
             )}
         </aside>

@@ -174,7 +174,7 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
         <div className="flex-1 min-h-0 p-5 space-y-5 overflow-y-auto">
             {/* Destination Section */}
             <section>
-                <h3 className="text-xs font-semibold text-zinc-500 uppercase tracking-[0.14em] mb-2 flex items-center gap-2">
+                <h3 className="text-xs font-semibold text-zinc-400 uppercase tracking-[0.14em] mb-2 flex items-center gap-2">
                     {t('Save to')}
                 </h3>
                 <button
@@ -193,7 +193,7 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                             <p className="text-sm font-medium text-zinc-200 truncate group-hover:text-white transition-colors">
                                 {destination ? destination.split('/').pop() : t('Select folder')}
                             </p>
-                            <p className="text-xs text-zinc-500 truncate group-hover:text-zinc-400 transition-colors">
+                            <p className="text-xs text-zinc-400 truncate group-hover:text-zinc-400 transition-colors">
                                 {destination || t('No destination selected')}
                             </p>
                         </div>
@@ -205,13 +205,13 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
             <section>
                 <div className="flex justify-between items-center mb-2">
                     <div>
-                        <h3 className="text-xs font-semibold text-zinc-500 uppercase tracking-[0.14em]">{t('Output presets')}</h3>
-                        <p className="mt-1 text-[11px] text-zinc-500">{selectedPresets.length ? t('{{count}} selected', { count: selectedPresets.length }) : t('Choose output sizes')}</p>
+                        <h3 className="text-xs font-semibold text-zinc-400 uppercase tracking-[0.14em]">{t('Output presets')}</h3>
+                        <p className="mt-1 text-[11px] text-zinc-400">{selectedPresets.length ? t('{{count}} selected', { count: selectedPresets.length }) : t('Choose output sizes')}</p>
                     </div>
                     <button
                         onClick={() => setIsCreating(true)}
                         aria-label={t('Create custom size')}
-                        className="min-h-9 min-w-9 bg-white/5 hover:bg-white/10 rounded-lg text-zinc-400 hover:text-white transition-colors"
+                        className="inline-flex min-h-9 min-w-9 items-center justify-center bg-white/5 hover:bg-white/10 rounded-lg text-zinc-400 hover:text-white transition-colors"
                         title={t('Create custom size')}
                     >
                         <Plus size={14} />
@@ -240,7 +240,7 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                                         value={newPreset.width}
                                         onChange={e => setNewPreset({ ...newPreset, width: Number(e.target.value) })}
                                     />
-                                    <span className="absolute left-2 top-1.5 text-[10px] text-zinc-500">{t('W')}</span>
+                                    <span className="absolute left-2 top-1.5 text-[11px] text-zinc-400">{t('W')}</span>
                                 </div>
                                 <div className="relative flex-1">
                                     <input
@@ -251,7 +251,7 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                                         value={newPreset.height}
                                         onChange={e => setNewPreset({ ...newPreset, height: Number(e.target.value) })}
                                     />
-                                    <span className="absolute left-2 top-1.5 text-[10px] text-zinc-500">{t('H')}</span>
+                                    <span className="absolute left-2 top-1.5 text-[11px] text-zinc-400">{t('H')}</span>
                                 </div>
                             </div>
                             <div className="flex justify-end gap-2 mt-2">
@@ -266,7 +266,7 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                     {/* Custom Group */}
                     {customPresets.length > 0 && (
                         <div className="space-y-2">
-                            <p className="text-[10px] text-blue-400 font-semibold px-1">{t('My custom sizes')}</p>
+                            <p className="text-[11px] text-blue-400 font-semibold px-1">{t('My custom sizes')}</p>
                             <div className="grid grid-cols-1 gap-2">
                                 {customPresets.map(preset => (
                                     <div
@@ -298,8 +298,8 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                                                 {selectedPresets.includes(preset.id) && <CheckCircle size={10} className="text-white" />}
                                             </div>
                                             <div className="flex flex-col min-w-0">
-                                                <span className="text-xs font-medium capitalize truncate">{t(preset.label)}</span>
-                                                <span className="text-[10px] text-zinc-500">{preset.width} x {preset.height}</span>
+                                                <span className="text-xs font-medium truncate">{t(preset.label)}</span>
+                                                <span className="text-[11px] text-zinc-400">{preset.width} x {preset.height}</span>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity">
@@ -366,8 +366,8 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                                                     {selectedPresets.includes(presetId) && <CheckCircle size={10} className="text-white" />}
                                                 </div>
                                                 <div className="flex flex-col">
-                                                    <span className="text-xs font-medium capitalize">{t(preset?.label || presetId.replace(/_/g, ' '))}</span>
-                                                    <span className="text-[10px] text-zinc-500">{preset ? `${preset.width} x ${preset.height}` : ''}</span>
+                                                    <span className="text-xs font-medium">{t(preset?.label || presetId.replace(/_/g, ' '))}</span>
+                                                    <span className="text-[11px] text-zinc-400">{preset ? `${preset.width} x ${preset.height}` : ''}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -382,7 +382,7 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
             {/* Quality Section */}
             <section>
                 <div className="flex justify-between items-center mb-3">
-                    <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider">{t('Output file format')}</h3>
+                    <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">{t('Output file format')}</h3>
                 </div>
 
                 <div className="space-y-4">
@@ -400,7 +400,7 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                             <option value="webp">{t('WebP · modern web format')}</option>
                             <option value="avif">{t('AVIF · smallest files')}</option>
                         </select>
-                        <div className="absolute right-3 top-3 pointer-events-none text-zinc-500">
+                        <div className="absolute right-3 top-3 pointer-events-none text-zinc-400">
                             <Layers size={14} />
                         </div>
                     </div>
@@ -408,8 +408,8 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                     {/* Filename Pattern */}
                     <div className="space-y-2">
                         <div className="flex justify-between">
-                            <span className="text-xs text-zinc-500">{t('File name pattern')}</span>
-                            <span className="text-[10px] text-zinc-600 cursor-help" title={t('Available variables: {name}, {w}, {h}, {date}, {suffix}')}>{t('Available variables')}</span>
+                            <span className="text-xs text-zinc-400">{t('File name pattern')}</span>
+                            <span className="text-[11px] text-zinc-500 cursor-help" title={t('Available variables: {name}, {w}, {h}, {date}, {suffix}')}>{t('Available variables')}</span>
                         </div>
 
                         <input
@@ -423,7 +423,7 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
 
                         {/* Live Preview */}
                         <div className="p-2 bg-white/5 rounded border border-white/5 flex items-center gap-2">
-                            <span className="text-[10px] text-zinc-500 uppercase">{t('Preview')}:</span>
+                            <span className="text-[11px] text-zinc-400 uppercase">{t('Preview')}:</span>
                             <span className="text-xs text-green-400 font-mono truncate">
                                 {filenamePattern
                                     .replace('{name}', jobs[0] ? jobs[0].sourcePath.split('/').pop()?.split('.')[0] || 'photo' : 'photo')
@@ -440,11 +440,11 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                     {/* Quality Slider */}
                     <section>
                         <div className="flex justify-between items-center mb-3">
-                            <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider">{t('Image quality')}</h3>
+                            <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">{t('Image quality')}</h3>
                             <div className="flex items-center gap-2">
                                 {/* Size Estimate */}
                                 {jobs.length > 0 && (
-                                    <div className={`px-2 py-0.5 rounded text-[10px] border flex items-center gap-1.5 transition-colors duration-300 ${isEstimating ? 'bg-zinc-800 border-zinc-700 text-zinc-400' : 'bg-blue-500/10 border-blue-500/20 text-blue-400'}`}>
+                                    <div className={`px-2 py-0.5 rounded text-[11px] border flex items-center gap-1.5 transition-colors duration-300 ${isEstimating ? 'bg-zinc-800 border-zinc-700 text-zinc-400' : 'bg-blue-500/10 border-blue-500/20 text-blue-400'}`}>
                                         {isEstimating ? (
                                             <>
                                                 <Loader2 size={10} className="animate-spin" />
@@ -471,7 +471,7 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                                 onChange={(e) => setQuality(Number(e.target.value))}
                                 className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-blue-500 hover:accent-blue-400 ring-offset-2 ring-offset-zinc-900 focus:ring-2 ring-blue-500/50"
                             />
-                            <p className="mt-2 text-[10px] leading-relaxed text-zinc-500">{t('Higher quality can create larger files. This setting affects lossy formats.')}</p>
+                            <p className="mt-2 text-[11px] leading-relaxed text-zinc-400">{t('Higher quality can create larger files. This setting affects lossy formats.')}</p>
                         </div>
                     </section>
                 </div>
@@ -487,17 +487,17 @@ export function ImagesSidebar({ destination, setDestination, onExportReady, setC
                             <div className={`w-4 h-4 rounded-full bg-white shadow-md transition-transform duration-300 ${stripMetadata ? 'translate-x-5' : 'translate-x-0'}`} />
                         </span>
                     </button>
-                    <p className="-mt-2 px-3 text-[10px] leading-relaxed text-zinc-500">{t('Removes embedded camera, date, and location details from output files.')}</p>
+                    <p className="-mt-2 px-3 text-[11px] leading-relaxed text-zinc-400">{t('Removes embedded camera, date, and location details from output files.')}</p>
 
                     <button type="button" role="switch" aria-checked={removeBackground} aria-label={t('Remove background')} onClick={() => setRemoveBackground(!removeBackground)} className="w-full text-left flex items-center justify-between p-3 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition-colors group focus-visible:ring-2 focus-visible:ring-purple-400">
                         <span className="text-sm text-zinc-300 group-hover:text-white transition-colors flex items-center gap-2">
-                            {t('Remove background')} <span className="px-1.5 py-0.5 rounded text-[10px] bg-purple-500/20 text-purple-300 border border-purple-500/30">AI</span>
+                            {t('Remove background')} <span className="px-1.5 py-0.5 rounded text-[11px] bg-purple-500/20 text-purple-300 border border-purple-500/30">AI</span>
                         </span>
                         <span className={`w-11 h-6 rounded-full p-1 transition-colors duration-300 ${removeBackground ? 'bg-gradient-to-r from-purple-500 to-pink-500' : 'bg-zinc-700'}`}>
                             <div className={`w-4 h-4 rounded-full bg-white shadow-md transition-transform duration-300 ${removeBackground ? 'translate-x-5' : 'translate-x-0'}`} />
                         </span>
                     </button>
-                    <p className="-mt-2 px-3 text-[10px] leading-relaxed text-zinc-500">{t('Uses the bundled local AI model')}</p>
+                    <p className="-mt-2 px-3 text-[11px] leading-relaxed text-zinc-400">{t('Uses the bundled local AI model')}</p>
                 </div>
             </details>
         </div>

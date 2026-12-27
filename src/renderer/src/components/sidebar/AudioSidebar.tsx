@@ -72,7 +72,7 @@ export function AudioSidebar({ destination, setDestination, onExportReady, setCa
         <div className="flex-1 p-6 space-y-8 overflow-y-auto">
             {/* Destination */}
             <section>
-                <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                     {t('Output folder')}
                 </h3>
                 <button
@@ -89,7 +89,7 @@ export function AudioSidebar({ destination, setDestination, onExportReady, setCa
                             <p className="text-sm font-medium text-zinc-200 truncate group-hover:text-white transition-colors">
                                 {destination ? destination.split('/').pop() : t('Select folder')}
                             </p>
-                            <p className="text-xs text-zinc-500 truncate group-hover:text-zinc-400 transition-colors">
+                            <p className="text-xs text-zinc-400 truncate group-hover:text-zinc-400 transition-colors">
                                 {destination || t('No destination selected')}
                             </p>
                         </div>
@@ -102,7 +102,7 @@ export function AudioSidebar({ destination, setDestination, onExportReady, setCa
 
                 {/* Quick Actions / Presets */}
                 <div>
-                    <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                         <Zap size={12} /> {t('Quick audio settings')}
                     </h3>
                     <div className="grid grid-cols-1 gap-2">
@@ -126,7 +126,7 @@ export function AudioSidebar({ destination, setDestination, onExportReady, setCa
                             </div>
                             <div>
                                 <div className="font-medium text-zinc-200">{t('High-fidelity music')}</div>
-                                <div className="text-xs text-zinc-500">{t('MP3 · 320 kb/s · stereo')}</div>
+                                <div className="text-xs text-zinc-400">{t('MP3 · 320 kb/s · stereo')}</div>
                             </div>
                         </button>
 
@@ -150,7 +150,7 @@ export function AudioSidebar({ destination, setDestination, onExportReady, setCa
                             </div>
                             <div>
                                 <div className="font-medium text-zinc-200">{t('Voice and podcast')}</div>
-                                <div className="text-xs text-zinc-500">{t('MP3 · 128 kb/s · mono · even volume')}</div>
+                                <div className="text-xs text-zinc-400">{t('MP3 · 128 kb/s · mono · even volume')}</div>
                             </div>
                         </button>
                     </div>
@@ -158,7 +158,7 @@ export function AudioSidebar({ destination, setDestination, onExportReady, setCa
 
                 {/* Format Selection */}
                 <div>
-                    <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                         <Layers size={12} /> {t('Audio file format')}
                     </h3>
                     <div className="grid grid-cols-3 gap-2">
@@ -183,7 +183,7 @@ export function AudioSidebar({ destination, setDestination, onExportReady, setCa
 
                 {/* Bitrate */}
                 <div>
-                    <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                         <Zap size={12} /> {t('Audio quality and file size')}
                     </h3>
                     <select
@@ -203,7 +203,7 @@ export function AudioSidebar({ destination, setDestination, onExportReady, setCa
 
                 {/* Advanced */}
                 <div>
-                    <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                         <Settings size={12} /> {t('Advanced settings')}
                     </h3>
                     <div className="space-y-3">
@@ -237,7 +237,7 @@ export function AudioSidebar({ destination, setDestination, onExportReady, setCa
                                 {normalize && <Zap size={10} className="text-white bg-transparent" />}
                             </div>
                         </button>
-                        <p className="-mt-2 px-3 text-[10px] leading-relaxed text-zinc-500">{t('Automatically evens out changes in volume.')}</p>
+                        <p className="-mt-2 px-3 text-[11px] leading-relaxed text-zinc-400">{t('Automatically evens out changes in volume.')}</p>
                     </div>
                 </div>
 

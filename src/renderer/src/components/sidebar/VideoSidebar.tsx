@@ -80,7 +80,7 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
         <div className="flex-1 p-6 space-y-8 overflow-y-auto">
             {/* Destination - Consistent UI */}
             <section>
-                <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                     {t('Output folder')}
                 </h3>
                 <button
@@ -98,7 +98,7 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
                             <p className="text-sm font-medium text-zinc-200 truncate group-hover:text-white transition-colors">
                                 {destination ? destination.split('/').pop() : t('Select folder')}
                             </p>
-                            <p className="text-xs text-zinc-500 truncate group-hover:text-zinc-400 transition-colors">
+                            <p className="text-xs text-zinc-400 truncate group-hover:text-zinc-400 transition-colors">
                                 {destination || t('No destination selected')}
                             </p>
                         </div>
@@ -111,7 +111,7 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
 
                 {/* Social platform framing is the primary output choice. */}
                 <div>
-                    <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                         <Crop size={13} aria-hidden="true" /> {t('Platform and aspect ratio')}
                     </h3>
                     <label htmlFor="video-platform-preset" className="mb-2 block text-xs text-zinc-400">{t('Choose a platform layout')}</label>
@@ -128,17 +128,17 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
                         <p className="text-xs font-medium text-zinc-300">{t(getVideoPlatformPreset(platformPreset).description)}</p>
                         {platformPreset !== 'original' && <>
                             <div className="mt-2 grid grid-cols-2 gap-1 rounded-lg bg-black/30 p-1" role="group" aria-label={t('How should the video fit?')}>
-                                <button type="button" aria-pressed={fitMode === 'crop'} onClick={() => setVideoLayout({ fitMode: 'crop' })} className={`rounded-md px-2 py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 ${fitMode === 'crop' ? 'bg-indigo-500/25 text-indigo-100' : 'text-zinc-500 hover:text-zinc-200'}`}>{t('Fill frame (crop edges)')}</button>
-                                <button type="button" aria-pressed={fitMode === 'contain'} onClick={() => setVideoLayout({ fitMode: 'contain' })} className={`rounded-md px-2 py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 ${fitMode === 'contain' ? 'bg-indigo-500/25 text-indigo-100' : 'text-zinc-500 hover:text-zinc-200'}`}>{t('Fit full video (may add bars)')}</button>
+                                <button type="button" aria-pressed={fitMode === 'crop'} onClick={() => setVideoLayout({ fitMode: 'crop' })} className={`rounded-md px-2 py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 ${fitMode === 'crop' ? 'bg-indigo-500/25 text-indigo-100' : 'text-zinc-400 hover:text-zinc-200'}`}>{t('Fill frame (crop edges)')}</button>
+                                <button type="button" aria-pressed={fitMode === 'contain'} onClick={() => setVideoLayout({ fitMode: 'contain' })} className={`rounded-md px-2 py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 ${fitMode === 'contain' ? 'bg-indigo-500/25 text-indigo-100' : 'text-zinc-400 hover:text-zinc-200'}`}>{t('Fit full video (may add bars)')}</button>
                             </div>
-                            <p className="mt-2 text-[10px] leading-relaxed text-zinc-500">{fitMode === 'crop' ? t('Fills the frame and crops the edges. Check the result before exporting.') : t('Keeps the entire video and adds black bars if needed.')}</p>
+                            <p className="mt-2 text-[11px] leading-relaxed text-zinc-400">{fitMode === 'crop' ? t('Fills the frame and crops the edges. Check the result before exporting.') : t('Keeps the entire video and adds black bars if needed.')}</p>
                         </>}
                     </div>
                 </div>
 
                 {/* Quick Actions / Presets */}
                 <div>
-                    <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                         <Gauge size={12} /> {t('Quick export settings')}
                     </h3>
                     <div className="grid grid-cols-1 gap-2">
@@ -167,7 +167,7 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
                             </div>
                             <div>
                                 <div className={`font-medium ${bitrate === '5000k' && scale === 1.0 && format === 'mp4' ? 'text-white' : 'text-zinc-200'}`}>{t('High quality')}</div>
-                                <div className="text-xs text-zinc-500">{t('Original size · 5 Mb/s · keep audio')}</div>
+                                <div className="text-xs text-zinc-400">{t('Original size · 5 Mb/s · keep audio')}</div>
                             </div>
                         </button>
 
@@ -196,7 +196,7 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
                             </div>
                             <div>
                                 <div className={`font-medium ${bitrate === '2500k' && scale === 1.0 && format === 'mp4' ? 'text-white' : 'text-zinc-200'}`}>{t('Balanced size and quality')}</div>
-                                <div className="text-xs text-zinc-500">{t('Original size · 2.5 Mb/s · MP4')}</div>
+                                <div className="text-xs text-zinc-400">{t('Original size · 2.5 Mb/s · MP4')}</div>
                             </div>
                         </button>
 
@@ -225,7 +225,7 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
                             </div>
                             <div>
                                 <div className={`font-medium ${bitrate === '1000k' && scale === 0.75 && format === 'mp4' ? 'text-white' : 'text-zinc-200'}`}>{t('Smaller file')}</div>
-                                <div className="text-xs text-zinc-500">{t('75% size · 1 Mb/s · MP4')}</div>
+                                <div className="text-xs text-zinc-400">{t('75% size · 1 Mb/s · MP4')}</div>
                             </div>
                         </button>
                     </div>
@@ -233,7 +233,7 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
 
                 {/* Format Selection */}
                 <div>
-                    <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                         <FileVideo2 size={13} aria-hidden="true" /> {t('Export file format')}
                     </h3>
                     <div className="grid grid-cols-3 gap-2">
@@ -260,7 +260,7 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
                 {/* Bitrate / Quality */}
                 <div>
                     <div className="flex justify-between items-center mb-3">
-                        <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-2">
+                        <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
                             <Gauge size={12} /> {t('Video quality and file size')}
                         </h3>
                     </div>
@@ -279,7 +279,7 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
 
                 {/* Advanced: FPS & Audio */}
                 <div>
-                    <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                         <Settings size={12} /> {t('Advanced settings')}
                     </h3>
 
@@ -294,7 +294,7 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
                             className="w-full text-left flex items-center justify-between p-3 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition-colors focus-visible:ring-2 focus-visible:ring-blue-400"
                         >
                             <span className="text-sm text-zinc-300 flex items-center gap-2">
-                                <Volume2 size={14} className={removeAudio ? 'text-zinc-600' : 'text-zinc-300'} />
+                                <Volume2 size={14} className={removeAudio ? 'text-zinc-500' : 'text-zinc-300'} />
                                 {removeAudio ? t('Audio removed') : t('Keep source audio')}
                             </span>
                             <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${!removeAudio ? 'bg-indigo-500 border-indigo-500' : 'border-zinc-600'}`}>
@@ -306,7 +306,7 @@ export function VideoSidebar({ destination, setDestination, onExportReady, setCa
                         <div className="p-3 bg-white/5 rounded-xl border border-white/5">
                             <div className="flex items-center justify-between mb-2">
                                 <span className="text-sm text-zinc-300 flex items-center gap-2"><Monitor size={14} aria-hidden="true" /> {t('Output resolution')}</span>
-                                <span className="text-xs text-zinc-500">{scale * 100}%</span>
+                                <span className="text-xs text-zinc-400">{scale * 100}%</span>
                             </div>
                             <input
                                 aria-label={t('Output resolution')}

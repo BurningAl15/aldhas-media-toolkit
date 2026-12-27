@@ -105,7 +105,7 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
         <div ref={dialogRef} tabIndex={-1} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in" role="dialog" aria-modal="true" aria-labelledby="image-editor-title">
             <div className="bg-zinc-900 border border-white/10 rounded-2xl w-[min(900px,calc(100vw-2rem))] h-[min(650px,calc(100vh-2rem))] flex flex-col shadow-2xl overflow-hidden">
                 {/* Header */}
-                <div className="h-14 border-b border-white/5 flex items-center justify-between px-6 bg-zinc-800/50">
+                <div className="h-14 shrink-0 border-b border-white/5 flex items-center justify-between px-6 bg-zinc-800/50">
                     <h2 id="image-editor-title" className="font-bold text-white flex items-center gap-2">
                         <Grid3X3 size={18} className="text-blue-400" />
                         {t('Adjust image crop')}
@@ -115,12 +115,12 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                     </button>
                 </div>
 
-                <div className="flex-1 flex overflow-hidden">
+                <div className="modal-body">
                     {/* Main Image Preview */}
-                    <div className="flex-1 bg-black/50 p-8 flex items-center justify-center relative flex-col gap-4">
+                    <div className="modal-stage">
 
                         {/* Preview Controls */}
-                        <div className="flex items-center gap-3 bg-zinc-900/80 p-2 rounded-lg border border-white/10">
+                        <div className="flex max-w-full flex-wrap items-center gap-2 bg-zinc-900/80 p-2 rounded-lg border border-white/10">
                             <span className="text-xs text-zinc-400 font-medium pl-2">{t('Preview crop for')}</span>
                             <select
                                 aria-label={t('Preview crop preset')}
@@ -134,7 +134,7 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                                 <option value="ios_screenshot">{t('Tall iPhone screenshot')}</option>
                             </select>
                             {['entropy', 'attention'].includes(focus) && (
-                                <span className="text-[10px] text-yellow-500/80 flex items-center gap-1 bg-yellow-500/10 px-2 py-0.5 rounded">
+                                <span className="text-[11px] text-yellow-500/80 flex items-center gap-1 bg-yellow-500/10 px-2 py-0.5 rounded">
                                     <Zap size={10} /> {t('Smart focus is shown at the center in this preview.')}
                                 </span>
                             )}
@@ -147,11 +147,10 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                             onPointerMove={moveDrag}
                             onPointerUp={endDrag}
                             onPointerCancel={endDrag}
-                            className="relative shadow-2xl border border-white/10 bg-zinc-800 overflow-hidden transition-all duration-500 ease-in-out"
+                            className="relative shrink-0 shadow-2xl border border-white/10 bg-zinc-800 overflow-hidden transition-all duration-500 ease-in-out"
                             style={{
-                                height: '400px',
+                                width: `min(100%, calc(min(400px, max(150px, 48vh)) * ${aspectRatio}))`,
                                 aspectRatio: aspectRatio,
-                                maxWidth: '100%',
                                 cursor: fit === 'cover' ? (dragging ? 'grabbing' : 'grab') : 'default',
                                 touchAction: 'none'
                             }}
@@ -180,8 +179,6 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                                 }}
                             />
 
-                            {fit === 'cover' && <div className="pointer-events-none absolute bottom-2 left-1/2 z-30 -translate-x-1/2 rounded-full border border-white/15 bg-black/65 px-3 py-1 text-[10px] text-white/80">{t('Drag the image to adjust the crop.')}</div>}
-
                             {/* Grid Overlay */}
                             <div className="absolute inset-0 pointer-events-none opacity-20 z-20"
                                 style={{
@@ -190,10 +187,11 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                                 }}
                             />
                         </div>
+                        {fit === 'cover' && <p className="shrink-0 text-center text-[11px] text-zinc-400">{t('Drag the image to adjust the crop.')}</p>}
                     </div>
 
                     {/* Controls Sidebar */}
-                    <div className="w-80 border-l border-white/5 bg-zinc-900 overflow-y-auto p-6 flex flex-col gap-6">
+                    <div className="modal-controls flex flex-col gap-6">
 
                         {/* Instructions */}
                         <div className="p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl">
@@ -204,13 +202,13 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
 
                         {/* Fit Mode Toggle */}
                         <section>
-                            <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">{t('How the image fits')}</h3>
+                            <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3">{t('How the image fits')}</h3>
                             <div className="flex bg-black/40 p-1 rounded-lg border border-white/5">
                                 <button
                                     type="button"
                                     aria-pressed={fit === 'cover'}
                                     onClick={() => setFit('cover')}
-                                    className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-md text-xs font-medium transition-all ${fit === 'cover' ? 'bg-zinc-700 text-white shadow' : 'text-zinc-500 hover:text-zinc-300'}`}
+                                    className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-md text-xs font-medium transition-all ${fit === 'cover' ? 'bg-zinc-700 text-white shadow' : 'text-zinc-400 hover:text-zinc-300'}`}
                                 >
                                     {t('Crop to fill')}
                                 </button>
@@ -218,12 +216,12 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                                     type="button"
                                     aria-pressed={fit === 'contain-blur'}
                                     onClick={() => setFit('contain-blur')}
-                                    className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-md text-xs font-medium transition-all ${fit === 'contain-blur' ? 'bg-blue-600 text-white shadow' : 'text-zinc-500 hover:text-zinc-300'}`}
+                                    className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-md text-xs font-medium transition-all ${fit === 'contain-blur' ? 'bg-blue-600 text-white shadow' : 'text-zinc-400 hover:text-zinc-300'}`}
                                 >
                                     {t('Fill with blurred background')}
                                 </button>
                             </div>
-                            <p className="text-[10px] text-zinc-500 mt-2 px-1">
+                            <p className="text-[11px] text-zinc-400 mt-2 px-1">
                                 {fit === 'cover'
                                     ? t('Fills the frame and crops the image around the selected focus point.')
                                     : t('Shows the full image over a blurred background without cropping.')}
@@ -233,8 +231,8 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                         {/* Focus Grid (Only valid for Cover) */}
                         <div inert={fit === 'contain-blur'} className={`transition-opacity duration-300 ${fit === 'contain-blur' ? 'opacity-30 pointer-events-none grayscale' : 'opacity-100'}`}>
                             <section>
-                                <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1">{t('Focus position')}</h3>
-                                <p className="mb-3 text-[11px] leading-relaxed text-zinc-500">{t('Choose which part of the image to keep visible after cropping.')}</p>
+                                <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1">{t('Focus position')}</h3>
+                                <p className="mb-3 text-[11px] leading-relaxed text-zinc-400">{t('Choose which part of the image to keep visible after cropping.')}</p>
                                 <div className="grid grid-cols-3 gap-2 aspect-square">
                                     {FOCUS_OPTIONS.map(option => (
                                         <button
@@ -272,7 +270,7 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
 
                             {/* Smart Options */}
                             <section className="mt-6">
-                                <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">{t('Automatic positioning')}</h3>
+                                <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3">{t('Automatic positioning')}</h3>
                                 <div className="space-y-2">
                                     <button
                                         type="button"
@@ -288,7 +286,7 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                                         <Monitor size={16} />
                                         <div className="text-left">
                                             <div className="text-xs font-bold">{t('Automatic focus')}</div>
-                                            <div className="text-[10px] opacity-70">{t('Detects faces and important details to place the focus point.')}</div>
+                                            <div className="text-[11px] opacity-70">{t('Detects faces and important details to place the focus point.')}</div>
                                         </div>
                                     </button>
 
@@ -306,7 +304,7 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                                         <Zap size={16} />
                                         <div className="text-left">
                                             <div className="text-xs font-bold">{t('Detail and contrast focus')}</div>
-                                            <div className="text-[10px] opacity-70">{t('Keeps the most detailed, high-contrast area in view.')}</div>
+                                            <div className="text-[11px] opacity-70">{t('Keeps the most detailed, high-contrast area in view.')}</div>
                                         </div>
                                     </button>
                                 </div>
@@ -316,7 +314,7 @@ export function ImageEditorModal({ job, onClose }: ImageEditorModalProps) {
                 </div>
 
                 {/* Footer */}
-                <div className="p-4 border-t border-white/5 bg-black/20 flex justify-end gap-3">
+                <div className="p-4 shrink-0 border-t border-white/5 bg-black/20 flex flex-wrap justify-end gap-3">
                     <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">
                         {t('Cancel')}
                     </button>

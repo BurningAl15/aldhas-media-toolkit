@@ -16,8 +16,8 @@ export function getMediaBinaries(): { ffmpeg: string; ffprobe: string } {
     // use the pinned, app-bundled runtime staged by build_release.sh.
     if (!isPackaged && (!fs.existsSync(ffmpeg) || !fs.existsSync(ffprobe))) {
         return {
-            ffmpeg: process.env.IMAGEPREP_FFMPEG_PATH || 'ffmpeg',
-            ffprobe: process.env.IMAGEPREP_FFPROBE_PATH || 'ffprobe'
+            ffmpeg: process.env.ALDHA_FFMPEG_PATH || 'ffmpeg',
+            ffprobe: process.env.ALDHA_FFPROBE_PATH || 'ffprobe'
         };
     }
 

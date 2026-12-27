@@ -3,6 +3,7 @@ import { Download, FileImage, FolderOpen, LoaderCircle, RefreshCw, Settings2, Vi
 import { toast } from 'sonner';
 import { useVideoReviewStore } from '../../features/videoReview/store';
 import { translate, translateVideoReviewMessage, useLocale } from '../../i18n';
+import { WHISPER_LANGUAGES, type WhisperLanguage } from '../../../../shared/whisperLanguages';
 
 type TranscriptionSetup = {
     ready: boolean;
@@ -16,7 +17,7 @@ function bytesLabel(bytes?: number) {
 }
 
 export function VideoReviewSidebar() {
-    const { t } = useLocale();
+    const { t, locale } = useLocale();
     const sourcePath = useVideoReviewStore(state => state.sourcePath);
     const destination = useVideoReviewStore(state => state.destination);
     const busy = useVideoReviewStore(state => state.busy);
@@ -32,6 +33,10 @@ export function VideoReviewSidebar() {
     const [setupBusy, setSetupBusy] = useState(false);
     const [setupProgress, setSetupProgress] = useState(0);
     const [transcriptProgress, setTranscriptProgress] = useState({ message: '', percent: 0 });
+    const [autoLanguage, setAutoLanguage] = useState(true);
+    const [language, setLanguage] = useState<WhisperLanguage>('es');
+    const languageNames = new Intl.DisplayNames([locale], { type: 'language' });
+    const languages = WHISPER_LANGUAGES.map(code => ({ code, name: languageNames.of(code) || code })).sort((a, b) => a.name.localeCompare(b.name, locale));
 
     const refreshSetup = useCallback(async () => setSetup(await window.electron.getVideoReviewSetup()), []);
     useEffect(() => {
@@ -78,7 +83,7 @@ export function VideoReviewSidebar() {
         setError(null);
         setTranscriptProgress({ message: t('Starting local transcription…'), percent: 0 });
         try {
-            const result = await window.electron.transcribeVideo(sourcePath);
+            const result = await window.electron.transcribeVideo(sourcePath, autoLanguage ? 'auto' : language);
             setSegments(result.segments);
             toast.success(t('Transcript ready'), { description: t('{{count}} segments · processed on this device', { count: result.segments.length }) });
         } catch (error) {
@@ -121,23 +126,23 @@ export function VideoReviewSidebar() {
         <div className="flex-1 min-h-0 overflow-y-auto p-5 space-y-6">
             <section className="space-y-3">
                 <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-500">{t('Source video')}</p>
-                    <p className="mt-1 text-xs text-zinc-500">{t('The source file stays on this device.')}</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-400">{t('Source video')}</p>
+                    <p className="mt-1 text-xs text-zinc-400">{t('The source file stays on this device.')}</p>
                 </div>
                 <button type="button" onClick={chooseVideo} className="control-card">
                     <Video size={19} className="shrink-0 text-sky-300" aria-hidden="true" />
                     <span className="min-w-0 flex-1 text-left">
                         <span className="block truncate text-sm font-medium text-zinc-100">{sourcePath?.split(/[\\/]/).pop() || t('Choose video')}</span>
-                        <span className="mt-0.5 block text-xs text-zinc-500">{sourcePath ? t('Change video') : t('Or drop it in the workspace')}</span>
+                        <span className="mt-0.5 block text-xs text-zinc-400">{sourcePath ? t('Change video') : t('Or drop it in the workspace')}</span>
                     </span>
                 </button>
-                {sourcePath && <button type="button" onClick={() => void setSource(null)} className="text-xs text-zinc-500 underline decoration-zinc-700 underline-offset-4 hover:text-zinc-300">{t('Remove video')}</button>}
+                {sourcePath && <button type="button" onClick={() => void setSource(null)} className="text-xs text-zinc-400 underline decoration-zinc-700 underline-offset-4 hover:text-zinc-300">{t('Remove video')}</button>}
             </section>
 
             <section className="space-y-3">
                 <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-500">{t('Frames')}</p>
-                    <p className="mt-1 text-xs leading-relaxed text-zinc-500">{t('Save images with timestamps to a folder.')}</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-400">{t('Frames')}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-zinc-400">{t('Save images with timestamps to a folder.')}</p>
                 </div>
                 <label className="block text-xs text-zinc-400" htmlFor="frame-interval">{t('One frame every')}</label>
                 <div className="flex items-center gap-2">
@@ -152,7 +157,7 @@ export function VideoReviewSidebar() {
                     <FolderOpen size={18} className="shrink-0 text-blue-300" aria-hidden="true" />
                     <span className="min-w-0 flex-1 text-left">
                         <span className="block text-sm font-medium">{destination ? destination.split(/[\\/]/).pop() : t('Output folder')}</span>
-                        <span className="block truncate text-xs text-zinc-500">{destination || t('Choose where to save frames')}</span>
+                        <span className="block truncate text-xs text-zinc-400">{destination || t('Choose where to save frames')}</span>
                     </span>
                 </button>
                 <button type="button" disabled={!sourcePath || !destination || busyNow} onClick={() => void extractFrames()} className="primary-action">
@@ -163,8 +168,8 @@ export function VideoReviewSidebar() {
 
             <section className="space-y-3 border-t border-white/10 pt-5">
                 <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-500">{t('Audio transcription')}</p>
-                    <p className="mt-1 text-xs leading-relaxed text-zinc-500">{t('Whisper transcribes on this device. The video is not uploaded.')}</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-400">{t('Audio transcription')}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-zinc-400">{t('Whisper transcribes on this device. The video is not uploaded.')}</p>
                 </div>
 
                 <div className={`rounded-xl border p-3 ${setup?.ready ? 'border-emerald-500/20 bg-emerald-500/[0.06]' : 'border-amber-500/20 bg-amber-500/[0.05]'}`}>
@@ -172,7 +177,7 @@ export function VideoReviewSidebar() {
                         {setupBusy ? <LoaderCircle size={16} className="mt-0.5 animate-spin text-amber-300" /> : <Settings2 size={16} className={`mt-0.5 ${setup?.ready ? 'text-emerald-300' : 'text-amber-300'}`} aria-hidden="true" />}
                         <div className="min-w-0 flex-1">
                             <p className="text-sm font-medium">{setup?.ready ? t('Local transcription is ready') : t('Set up local transcription')}</p>
-                            <p className="mt-1 break-all text-[11px] leading-relaxed text-zinc-500">
+                            <p className="mt-1 break-all text-[11px] leading-relaxed text-zinc-400">
                                 whisper-cli: {setup?.whisperPath || t('Not found')}<br />
                                 {t('Model')}: {setup?.modelPath ? `${setup.modelPath.split(/[\\/]/).pop()} · ${bytesLabel(setup.modelSizeBytes)}` : t('Not installed')}
                             </p>
@@ -193,6 +198,18 @@ export function VideoReviewSidebar() {
                     </div>
                 )}
 
+                <div className="space-y-3 rounded-xl border border-white/10 p-3">
+                    <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-200">
+                        <input type="checkbox" checked={autoLanguage} disabled={busyNow} onChange={event => setAutoLanguage(event.target.checked)} />
+                        {t('Detect spoken language automatically')}
+                    </label>
+                    <label htmlFor="transcription-language" className="block text-xs text-zinc-400">{t('Spoken language')}</label>
+                    <select id="transcription-language" value={language} disabled={autoLanguage || busyNow} onChange={event => setLanguage(event.target.value as WhisperLanguage)} className="control-input w-full disabled:opacity-50">
+                        {languages.map(item => <option key={item.code} value={item.code}>{item.name}</option>)}
+                    </select>
+                    <p className="text-xs leading-relaxed text-zinc-400">{t('Choose the language spoken in the audio if automatic detection is incorrect.')}</p>
+                </div>
+
                 <button type="button" disabled={!sourcePath || !setup?.ready || busyNow} onClick={() => void transcribe()} className="primary-action bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 disabled:from-zinc-800 disabled:to-zinc-800">
                     {busy === 'transcribing' ? <LoaderCircle size={17} className="animate-spin" aria-hidden="true" /> : <AudioWaveform size={17} aria-hidden="true" />}
                     {busy === 'transcribing' ? t('Transcribing on this device…') : t('Transcribe audio')}
@@ -200,7 +217,7 @@ export function VideoReviewSidebar() {
                 {busy === 'transcribing' && <div className="space-y-1" role="status" aria-live="polite"><div className="flex justify-between text-[11px] text-zinc-400"><span>{transcriptProgress.message}</span><span>{transcriptProgress.percent}%</span></div><div className="h-1.5 overflow-hidden rounded bg-zinc-800"><div className="h-full bg-violet-400 transition-[width]" style={{ width: `${transcriptProgress.percent}%` }} /></div></div>}
             </section>
 
-            {busy === 'loading' && <p className="text-xs text-zinc-500">{t('Reading video details…')}</p>}
+            {busy === 'loading' && <p className="text-xs text-zinc-400">{t('Reading video details…')}</p>}
         </div>
     );
 }

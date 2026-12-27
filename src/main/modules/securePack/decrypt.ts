@@ -107,7 +107,7 @@ export async function unlockSecurePack(
             progress: { percent: 10, currentStage: 'Decrypting & verifying...', indeterminate: true }
         });
 
-        temporaryDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'image-prep-securepack-'));
+        temporaryDirectory = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'aldha-securepack-'));
         const decryptedArchivePath = path.join(temporaryDirectory, 'archive.zip');
 
         // pipeline waits for decipher.final(), which verifies the GCM tag.
@@ -126,6 +126,12 @@ export async function unlockSecurePack(
         });
 
         const decryptedStats = await fs.promises.stat(decryptedArchivePath);
+        // Extraction must not silently replace user files. Requiring an empty
+        // destination also keeps a failed preflight from partially extracting.
+        await fs.promises.mkdir(outputDir, { recursive: true });
+        if ((await fs.promises.readdir(outputDir)).length > 0) {
+            throw new Error('Elige una carpeta de extracción vacía para evitar sobrescribir archivos.');
+        }
         await pipeline(
             fs.createReadStream(decryptedArchivePath),
             progressTransform(decryptedStats.size, 70, 99, 'Extracting verified archive...', window),

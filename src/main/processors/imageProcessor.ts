@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { removeBackground } from '@imgly/background-removal-node';
 import { ImageJob, BatchConfig, CropPosition } from '../../shared/types';
 import { PRESETS } from '../../shared/presets';
+import { reserveOutputPath } from './outputPath';
 
 // Resolve assets relative to the installed package, not process.cwd(). The
 // latter changes depending on how the user launches the app and can point
@@ -28,6 +29,7 @@ function coverCropRect(sourceWidth: number, sourceHeight: number, targetWidth: n
 }
 
 export async function processImageJob(job: ImageJob, config: BatchConfig, onStatus: StatusCallback) {
+    let pendingOutput: string | undefined;
     try {
         // Notify started
         onStatus({ type: 'job-start', jobId: job.id });
@@ -200,7 +202,8 @@ export async function processImageJob(job: ImageJob, config: BatchConfig, onStat
                 fileName += '_nobg';
             }
 
-            const outputPath = path.join(outputDir, `${fileName}.${targetFormat}`);
+            const outputPath = await reserveOutputPath(outputDir, `${fileName}.${targetFormat}`);
+            pendingOutput = outputPath;
 
             // 5. Output Generation
             onStatus({ type: 'job-status', jobId: job.id, status: 'Resizing and saving image' });
@@ -241,6 +244,7 @@ export async function processImageJob(job: ImageJob, config: BatchConfig, onStat
                 width: outputMetadata.width,
                 height: outputMetadata.height
             });
+            pendingOutput = undefined;
         }
 
         const mainResult = results[0];
@@ -262,6 +266,8 @@ export async function processImageJob(job: ImageJob, config: BatchConfig, onStat
             jobId: job.id,
             error: error instanceof Error ? error.message : String(error)
         });
+    } finally {
+        if (pendingOutput) await fs.unlink(pendingOutput).catch(() => undefined);
     }
 }
 

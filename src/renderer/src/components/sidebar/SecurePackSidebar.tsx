@@ -81,13 +81,13 @@ export function SecurePackSidebar() {
                 <div className="p-1 bg-black/40 rounded-xl flex gap-1 border border-white/5">
                     <button
                         onClick={() => setMode('pack')}
-                        className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition-all ${mode === 'pack' ? 'bg-zinc-700 text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-300'}`}
+                        className={`segment ${mode === 'pack' ? 'bg-zinc-700 text-white shadow-sm' : 'text-zinc-400 hover:text-zinc-300'}`}
                     >
                         <FolderLock size={14} aria-hidden="true" /> {t('Create encrypted archive')}
                     </button>
                     <button
                         onClick={() => setMode('unpack')}
-                        className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition-all ${mode === 'unpack' ? 'bg-indigo-600/20 text-indigo-300 shadow-sm border border-indigo-500/20' : 'text-zinc-500 hover:text-zinc-300'}`}
+                        className={`segment ${mode === 'unpack' ? 'bg-indigo-600/20 text-indigo-300 shadow-sm border border-indigo-500/20' : 'text-zinc-400 hover:text-zinc-300'}`}
                     >
                         <Unlock size={14} aria-hidden="true" /> {t('Decrypt and extract')}
                     </button>
@@ -97,7 +97,7 @@ export function SecurePackSidebar() {
                     <>
                         {/* PACK: Source */}
                         <section>
-                            <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                            <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                                 <FolderOpen size={12} /> {t('Source folder')}
                             </h3>
                             <button
@@ -118,7 +118,7 @@ export function SecurePackSidebar() {
                                         <p className="text-sm font-medium text-zinc-200 truncate">
                                             {job?.sourceRoot ? job.sourceRoot.split('/').pop() : t('Choose folder to archive')}
                                         </p>
-                                        <p className="text-xs text-zinc-500 truncate">
+                                        <p className="text-xs text-zinc-400 truncate">
                                             {job?.sourceRoot || t('Scans files in subfolders too')}
                                         </p>
                                     </div>
@@ -130,7 +130,7 @@ export function SecurePackSidebar() {
                     <>
                         {/* UNPACK: Input File */}
                         <section>
-                            <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                            <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                                 <FileArchive size={12} /> {t('Encrypted archive file')}
                             </h3>
                             <button
@@ -151,7 +151,7 @@ export function SecurePackSidebar() {
                                         <p className="text-sm font-medium text-zinc-200 truncate">
                                             {inputIpz ? inputIpz.split('/').pop() : t('Choose an .ipz file')}
                                         </p>
-                                        <p className="text-xs text-zinc-500 truncate">
+                                        <p className="text-xs text-zinc-400 truncate">
                                             {inputIpz || t('Encrypted archive file')}
                                         </p>
                                     </div>
@@ -163,7 +163,7 @@ export function SecurePackSidebar() {
 
                 {/* Security (Shared) */}
                 <section>
-                    <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                         <Lock size={12} /> {mode === 'pack' ? t('Encryption') : t('Decryption')}
                     </h3>
                     <div className="space-y-3">
@@ -181,7 +181,7 @@ export function SecurePackSidebar() {
                         </div>
                         <div className="px-3 py-2 bg-yellow-500/5 rounded-lg border border-yellow-500/10 flex gap-2 items-start">
                             <AlertTriangle size={14} className="text-yellow-500 mt-0.5 shrink-0" />
-                            <p className="text-[10px] text-yellow-500/80 leading-snug">
+                            <p className="text-[11px] text-yellow-500/80 leading-snug">
                                 {mode === 'pack'
                                     ? t('AES-256-GCM encryption. Files cannot be recovered without the password.')
                                     : t('Enter the same password used to create this archive.')}
@@ -194,7 +194,7 @@ export function SecurePackSidebar() {
                     <>
                         {/* PACK: Output */}
                         <section>
-                            <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                            <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                                 <FileArchive size={12} /> {t('Save encrypted archive to')}
                             </h3>
                             <button
@@ -228,10 +228,10 @@ export function SecurePackSidebar() {
                                 onClick={() => setShowSettings(!showSettings)}
                                 className="w-full flex items-center justify-between mb-3 group focus-visible:ring-2 focus-visible:ring-indigo-400"
                             >
-                                <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-2 group-hover:text-zinc-300 transition-colors">
+                                <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-2 group-hover:text-zinc-300 transition-colors">
                                     <SettingsIcon size={12} /> {t('Optimization settings')}
                                 </h3>
-                                <span className="text-[10px] text-zinc-600 group-hover:text-zinc-400">
+                                <span className="text-[11px] text-zinc-500 group-hover:text-zinc-400">
                                     {showSettings ? t('Hide') : t('Show')}
                                 </span>
                             </button>
@@ -274,7 +274,7 @@ export function SecurePackSidebar() {
                     <>
                         {/* UNPACK: Output Dest */}
                         <section>
-                            <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                            <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                                 <FolderOpen size={12} /> {t('Extract files to')}
                             </h3>
                             <button
@@ -318,7 +318,7 @@ export function SecurePackSidebar() {
                                 <div className={`progress-indeterminate absolute inset-y-0 ${job.status === 'error' ? 'bg-red-500' : 'bg-indigo-400'}`} />
                             </>}
                         </div>
-                        <div className="flex justify-between text-[10px] text-zinc-500 font-mono">
+                        <div className="flex justify-between text-[11px] text-zinc-400 font-mono">
                             {mode === 'pack' && <span>{t('{{processed}} of {{total}} files', { processed: job.progress.processedFiles, total: job.progress.totalFiles })}</span>}
                             {mode === 'pack' && <span>{job.stats.finalSize > 0 ? `${(job.stats.finalSize / 1024 / 1024).toFixed(2)} MB` : ''}</span>}
                         </div>
@@ -334,14 +334,14 @@ export function SecurePackSidebar() {
             </div>
 
             {/* Action Footer */}
-            <div className="p-6 border-t border-white/5 bg-black/20 backdrop-blur-md">
+            <div className="controls-footer p-6 border-t border-white/5 bg-black/20 backdrop-blur-md">
                 <button
                     onClick={mode === 'pack' ? startPack : startUnpack}
                     disabled={mode === 'pack' ? !canStartPack : !canStartUnpack}
                     className={`
                             w-full py-4 rounded-xl font-bold flex items-center justify-center gap-2 shadow-xl transition-all duration-300
                             ${(mode === 'pack' ? !canStartPack : !canStartUnpack)
-                            ? 'bg-zinc-800/50 text-zinc-600 cursor-not-allowed border border-white/5'
+                            ? 'bg-zinc-800/50 text-zinc-500 cursor-not-allowed border border-white/5'
                             : mode === 'pack'
                                 ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:scale-[1.02] active:scale-[0.98] text-white shadow-emerald-500/20 hover:shadow-emerald-500/40 border border-white/10'
                                 : 'bg-gradient-to-r from-indigo-600 to-purple-600 hover:scale-[1.02] active:scale-[0.98] text-white shadow-indigo-500/20 hover:shadow-indigo-500/40 border border-white/10'

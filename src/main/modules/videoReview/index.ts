@@ -7,6 +7,7 @@ import { app } from 'electron';
 import { basename, delimiter, join, parse } from 'node:path';
 import { homedir, tmpdir } from 'node:os';
 import { getMediaBinaries } from '../../mediaBinaries';
+import { isWhisperLanguage } from '../../../shared/whisperLanguages';
 
 export type TranscriptSegment = { start: number; end: number; text: string };
 export type ExtractedFrame = { path: string; timestampSeconds: number; fileName: string };
@@ -164,11 +165,13 @@ function parseTranscript(value: unknown): TranscriptSegment[] {
 export async function transcribeVideo(
     videoPath: string,
     onProgress: (message: string, percent: number) => void,
+    language: string = 'auto',
 ): Promise<{ durationSeconds: number; selectedAudioStream: number; audioStreams: number; segments: TranscriptSegment[] }> {
+    if (language !== 'auto' && !isWhisperLanguage(language)) throw new Error('Idioma de transcripción no admitido.');
     const setup = await getTranscriptionSetup();
     if (!setup.whisperPath) throw new Error('No encuentro whisper-cli. Selecciona una instalación de whisper.cpp para continuar.');
     if (!setup.modelPath) throw new Error('Falta el modelo local Whisper. Puedes elegir un ggml-small.bin o descargarlo desde aquí (aprox. 466 MB).');
-    const workDir = await mkdtemp(join(tmpdir(), 'imageprep-review-'));
+    const workDir = await mkdtemp(join(tmpdir(), 'aldha-review-'));
     try {
         onProgress('Revisando pistas de audio…', 2);
         const { stdout } = await run(bundledMedia.ffprobe, ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', videoPath]);
@@ -193,7 +196,7 @@ export async function transcribeVideo(
         for (const [index, chunk] of chunks.entries()) {
             const outputBase = join(workDir, `transcript-${String(index).padStart(5, '0')}`);
             onProgress(`Transcribiendo fragmento ${index + 1} de ${chunks.length}…`, 8 + Math.round((index / chunks.length) * 88));
-            await run(setup.whisperPath, ['-ng', '-m', setup.modelPath, '-l', 'auto', '-oj', '-of', outputBase, '-np', join(workDir, chunk)]);
+            await run(setup.whisperPath, ['-ng', '-m', setup.modelPath, '-l', language, '-oj', '-of', outputBase, '-np', join(workDir, chunk)]);
             const parsed = JSON.parse(await readFile(`${outputBase}.json`, 'utf8'));
             segments.push(...parseTranscript(parsed).map(segment => ({ ...segment, start: segment.start + index * CHUNK_SECONDS, end: segment.end + index * CHUNK_SECONDS })));
         }

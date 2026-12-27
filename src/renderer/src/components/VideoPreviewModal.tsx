@@ -131,17 +131,17 @@ export function VideoPreviewModal({ job, onClose }: VideoPreviewModalProps) {
                     </button>
                 </div>
 
-                <div className="flex min-h-0 flex-1 overflow-hidden">
-                    <section className="flex min-w-0 flex-1 flex-col items-center justify-center gap-4 bg-black/50 p-6" aria-label={t('Video crop preview')}>
+                <div className="modal-body">
+                    <section className="modal-stage" aria-label={t('Video crop preview')}>
                         <div
                             ref={frameRef}
                             onPointerDown={startDrag}
                             onPointerMove={moveDrag}
                             onPointerUp={endDrag}
                             onPointerCancel={endDrag}
-                            className="relative max-h-full max-w-full overflow-hidden border border-white/15 bg-black shadow-2xl"
+                            className="relative shrink-0 overflow-hidden border border-white/15 bg-black shadow-2xl"
                             style={{
-                                height: 'min(460px, 62vh)',
+                                width: `min(100%, calc(min(460px, max(150px, 48vh)) * ${frameAspect}))`,
                                 aspectRatio: frameAspect,
                                 cursor: isCropping ? (dragging ? 'grabbing' : 'grab') : 'default',
                                 touchAction: 'none',
@@ -195,7 +195,7 @@ export function VideoPreviewModal({ job, onClose }: VideoPreviewModalProps) {
                             )}
                         </div>
 
-                        <div className="w-full max-w-2xl rounded-xl border border-white/[0.08] bg-zinc-900/90 p-3">
+                        <div className="w-full max-w-2xl shrink-0 rounded-xl border border-white/[0.08] bg-zinc-900/90 p-3">
                             <div className="flex items-center gap-3">
                                 <button type="button" onClick={togglePlayback} aria-label={playing ? t('Pause preview') : t('Play preview')} className="rounded-lg p-2 text-zinc-200 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
                                     {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
@@ -210,11 +210,11 @@ export function VideoPreviewModal({ job, onClose }: VideoPreviewModalProps) {
                                     {muted ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
                                 </button>
                             </div>
-                            <p className="mt-2 text-center text-[11px] text-zinc-500">{isCropping ? t('Drag the video to adjust the crop.') : t('Choose a crop layout and Fill frame in the video controls to reposition this video.')}</p>
+                            <p className="mt-2 text-center text-[11px] text-zinc-400">{isCropping ? t('Drag the video to adjust the crop.') : t('Choose a crop layout and Fill frame in the video controls to reposition this video.')}</p>
                         </div>
                     </section>
 
-                    <aside className="w-80 shrink-0 overflow-y-auto border-l border-white/5 bg-zinc-900 p-6">
+                    <aside className="modal-controls">
                         <div className="mb-5 rounded-xl border border-blue-500/20 bg-blue-500/10 p-4">
                             <h3 className="text-sm font-semibold text-blue-100">{t('Video crop position')}</h3>
                             <p className="mt-2 text-xs leading-5 text-blue-100/80">{t('The preview uses the platform layout and fit mode selected in the video controls.')}</p>
@@ -230,12 +230,12 @@ export function VideoPreviewModal({ job, onClose }: VideoPreviewModalProps) {
                                 <span className="mb-2 flex justify-between"><span>{t('Vertical crop position')}</span><span>{Math.round(position.y * 100)}%</span></span>
                                 <input type="range" min="0" max="100" value={Math.round(position.y * 100)} disabled={!isCropping} onChange={event => setPosition(current => ({ ...current, y: Number(event.target.value) / 100 }))} aria-label={t('Vertical crop position')} className="w-full accent-blue-500" />
                             </label>
-                            {!isCropping && <p className="text-xs leading-5 text-zinc-500">{videoLayout.platformPreset === 'original' ? t('The original layout does not crop the video.') : t('Choose Fill frame (crop edges) in the video controls to reposition the crop.')}</p>}
+                            {!isCropping && <p className="text-xs leading-5 text-zinc-400">{videoLayout.platformPreset === 'original' ? t('The original layout does not crop the video.') : t('Choose Fill frame (crop edges) in the video controls to reposition the crop.')}</p>}
                         </div>
                     </aside>
                 </div>
 
-                <footer className="flex shrink-0 justify-end gap-3 border-t border-white/5 bg-black/20 p-4">
+                <footer className="flex shrink-0 flex-wrap justify-end gap-3 border-t border-white/5 bg-black/20 p-4">
                     <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm font-medium text-zinc-400 hover:bg-white/5 hover:text-white">{t('Cancel')}</button>
                     <button type="button" onClick={handleSave} className="flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-2 text-sm font-bold text-white shadow-lg shadow-blue-500/20 transition-all hover:bg-blue-500">
                         <Check size={16} aria-hidden="true" />{t('Apply crop settings')}

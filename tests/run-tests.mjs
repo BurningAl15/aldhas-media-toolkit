@@ -17,7 +17,7 @@ try {
         outfile, bundle: true, platform: 'node', format: 'esm', packages: 'external',
         plugins: [{ name: 'electron-test-stub', setup(build) {
             build.onResolve({ filter: /^electron$/ }, () => ({ path: 'electron', namespace: 'test-electron' }));
-            build.onLoad({ filter: /.*/, namespace: 'test-electron' }, () => ({ contents: 'export const app = { isPackaged: false, getAppPath: () => process.env.ALDHA_TEST_APP_PATH, getPath: () => { throw new Error("Electron app paths are not available in this test"); } };', loader: 'js' }));
+            build.onLoad({ filter: /.*/, namespace: 'test-electron' }, () => ({ contents: 'export const app = { isPackaged: false, getAppPath: () => process.env.ALDHA_TEST_APP_PATH, getPath: (name) => { if (name !== "userData") throw new Error("Unsupported Electron path"); return process.env.ALDHA_TEST_APP_PATH; } };', loader: 'js' }));
         } }],
     });
     const result = spawnSync(process.execPath, ['--test', outfile], { cwd: root, stdio: 'inherit', env: { ...process.env, ALDHA_TEST_APP_PATH: work } });

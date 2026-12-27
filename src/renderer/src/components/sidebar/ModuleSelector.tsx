@@ -19,8 +19,8 @@ export function ModuleSelector() {
     ];
 
     return (
-        <nav className="module-nav min-w-0 flex-1 px-3" aria-label={t('Processing tools')}>
-            <div className="flex items-center gap-1" role="tablist" aria-label={t('Processing tools')}>
+        <nav className="module-nav min-w-0 flex-1 px-2" aria-label={t('Processing tools')}>
+            <div className="flex items-stretch" role="tablist" aria-label={t('Processing tools')}>
                 {modules.map((module) => {
                     const isActive = activeModule === module.id;
                     return (
@@ -43,6 +43,7 @@ export function ModuleSelector() {
                             }}
                             id={`module-tab-${module.id}`}
                             aria-controls="module-panel"
+                            title={module.label}
                             className={`module-tab ${isActive ? 'module-tab-active' : ''}`}
                         >
                             {module.icon}

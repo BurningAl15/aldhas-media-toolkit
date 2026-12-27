@@ -31,9 +31,9 @@ export function ImageGrid() {
             if (paths?.length) await addFiles(paths);
         };
         return (
-            <div className="flex-1 flex flex-col items-center justify-center text-zinc-400 border-2 border-dashed border-white/10 m-8 rounded-3xl bg-black/20 p-8 text-center">
-                <div className="w-20 h-20 rounded-2xl bg-white/5 flex items-center justify-center mb-6 shadow-2xl shadow-black/50">
-                    <FileImage size={40} className="text-zinc-600" />
+            <div className="empty-stage m-4 rounded-3xl border-2 border-dashed border-white/10 bg-black/20 p-5 text-center text-zinc-400 lg:m-8">
+                <div className="empty-stage-icon w-20 h-20 shrink-0 rounded-2xl bg-white/5 flex items-center justify-center mb-6 shadow-2xl shadow-black/50">
+                    <FileImage size={40} className="text-zinc-500" />
                 </div>
                 <h3 className="text-xl font-bold text-zinc-300 mb-2">{t('No {{type}} added', { type: typeLabel })}</h3>
                 <p className="max-w-xs text-center text-base">{t('Drag {{type}} here or choose files from your device.', { type: typeLabel.toLowerCase() })}</p>
@@ -45,8 +45,8 @@ export function ImageGrid() {
     }
 
     return (
-        <div className="flex-1 p-8 overflow-y-auto">
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4" aria-label={t('Files queued: {{count}}', { count: filteredJobs.length })}>
+        <div className="file-grid min-h-0 flex-1 overflow-y-auto p-4 lg:p-8">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(136px,1fr))] gap-4" aria-label={t('Files queued: {{count}}', { count: filteredJobs.length })}>
                 {filteredJobs.map(job => (
                     <div
                         key={job.id}
@@ -58,7 +58,7 @@ export function ImageGrid() {
                                 <Music2 size={48} aria-hidden="true" className="text-indigo-300" />
                             </div>
                         ) : job.type === 'video' && (!job.originalMetadata.thumbnailPath || failedPreviewIds[job.id]) ? (
-                            <div role="img" aria-label={t('Video thumbnail unavailable')} className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-zinc-900 to-black text-zinc-500">
+                            <div role="img" aria-label={t('Video thumbnail unavailable')} className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-zinc-900 to-black text-zinc-400">
                                 <Video size={38} aria-hidden="true" />
                                 <span className="px-3 text-center text-xs">{t('Video thumbnail unavailable')}</span>
                             </div>
@@ -73,10 +73,10 @@ export function ImageGrid() {
                         )}
 
                         {/* Overlay Controls */}
-                        <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/90 via-black/60 to-transparent flex items-end justify-between opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity duration-300">
-                            <div className="flex flex-col min-w-0 flex-1 mr-2">
+                        <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/90 via-black/70 to-transparent flex flex-col gap-1.5">
+                            <div className="flex flex-col min-w-0">
                                 <span className="text-xs font-medium text-white truncate drop-shadow-md">{job.sourcePath.split('/').pop()}</span>
-                                <span className="text-xs text-zinc-200 font-mono">
+                                <span className="truncate text-[11px] tracking-tight text-zinc-200 font-mono">
                                     {job.type === 'audio'
                                             ? `${job.originalMetadata.format.toUpperCase()}${job.originalMetadata.duration ? ` · ${Math.round(job.originalMetadata.duration)} ${t('sec')}` : ''}`
                                         : job.originalMetadata.width > 0
@@ -85,13 +85,13 @@ export function ImageGrid() {
                                 </span>
                                 {/* Show focus badge if set */}
                                 {job.localConfig?.focus && job.localConfig.focus !== 'center' && (
-                                    <span className="text-[9px] text-blue-300 font-bold uppercase mt-1 bg-blue-500/20 px-1.5 py-0.5 rounded w-fit border border-blue-500/30">
+                                    <span className="text-[11px] text-blue-300 font-bold uppercase mt-1 bg-blue-500/20 px-1.5 py-0.5 rounded w-fit border border-blue-500/30">
                                         {t('Focus')}: {translateFocusMode(job.localConfig.focus)}
                                     </span>
                                 )}
                             </div>
 
-                            <div className="flex gap-2">
+                            <div className="flex justify-end gap-2">
                                 {job.type !== 'audio' && (
                                     <button
                                         onClick={() => setEditingJob(job)}

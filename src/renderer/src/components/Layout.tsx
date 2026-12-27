@@ -31,7 +31,7 @@ export function Layout({ onOpenSetup }: { onOpenSetup: () => void }) {
     const base64ItemsCount = useBase64Store(state => state.items.length);
     const [isDragging, setIsDragging] = useState(false);
     const [sidebarWidth, setSidebarWidth] = useState(() => {
-        const stored = Number(localStorage.getItem('imageprep-sidebar-width'));
+        const stored = Number(localStorage.getItem('aldha-sidebar-width'));
         return Number.isFinite(stored) && stored >= MIN_SIDEBAR_WIDTH && stored <= MAX_SIDEBAR_WIDTH ? stored : 336;
     });
     const sidebarWidthRef = useRef(sidebarWidth);
@@ -52,7 +52,7 @@ export function Layout({ onOpenSetup }: { onOpenSetup: () => void }) {
         const handleResizeEnd = () => {
             if (!resizeStart.current) return;
             resizeStart.current = null;
-            localStorage.setItem('imageprep-sidebar-width', String(sidebarWidthRef.current));
+            localStorage.setItem('aldha-sidebar-width', String(sidebarWidthRef.current));
         };
         const handleMouseMove = (event: MouseEvent) => handleResizeMove(event as unknown as PointerEvent);
         window.addEventListener('pointermove', handleResizeMove);
@@ -73,7 +73,7 @@ export function Layout({ onOpenSetup }: { onOpenSetup: () => void }) {
         const next = Math.max(MIN_SIDEBAR_WIDTH, Math.min(MAX_SIDEBAR_WIDTH, width));
         sidebarWidthRef.current = next;
         setSidebarWidth(next);
-        localStorage.setItem('imageprep-sidebar-width', String(next));
+        localStorage.setItem('aldha-sidebar-width', String(next));
     };
 
     const handleDragOver = (event: React.DragEvent) => {
@@ -135,7 +135,7 @@ export function Layout({ onOpenSetup }: { onOpenSetup: () => void }) {
     };
 
     const activeJobs = jobs.filter(job => job.type === activeModule);
-    const moduleTitle = ({ image: t('Image preparation'), gif: t('GIF tools'), video: videoTool === 'review' ? t('Frames & transcript') : t('Video conversion'), audio: t('Audio conversion'), secure: t('Encrypted archive workspace'), base64: t('Base64 media') } as const)[activeModule];
+    const moduleTitle = ({ image: t('Images'), gif: t('GIF tools'), video: videoTool === 'review' ? t('Frames & transcript') : t('Video conversion'), audio: t('Audio conversion'), secure: t('Encrypted archive workspace'), base64: t('Base64 media') } as const)[activeModule];
     const isWorking = activeModule === 'base64'
         ? base64Busy !== 'idle'
         : activeModule === 'video' && videoTool === 'review'
@@ -152,21 +152,21 @@ export function Layout({ onOpenSetup }: { onOpenSetup: () => void }) {
                     <h1 aria-label="Aldha's Media Toolkit">Aldha's Toolkit</h1>
                 </div>
                 <ModuleSelector />
-                <button type="button" onClick={onOpenSetup} aria-label={locale === 'es' ? 'Preparación y requisitos' : 'Setup and requirements'} title={locale === 'es' ? 'Preparación y requisitos' : 'Setup and requirements'} className="icon-action shrink-0"><Settings2 size={17} aria-hidden="true" /></button>
+                <button type="button" onClick={onOpenSetup} aria-label={locale === 'es' ? 'Preparación y requisitos' : 'Setup and requirements'} title={locale === 'es' ? 'Preparación y requisitos' : 'Setup and requirements'} className="icon-action titlebar-setup shrink-0"><Settings2 size={17} aria-hidden="true" /></button>
                 <label className="locale-picker">
                     <span className="sr-only">{t('Language')}</span>
                     <select aria-label={t('Language')} value={locale} onChange={event => setLocale(event.target.value as 'en' | 'es')}>
-                        <option value="es">Español</option>
-                        <option value="en">English</option>
+                        <option value="es">ES</option>
+                        <option value="en">EN</option>
                     </select>
                 </label>
                 <div className="titlebar-status" aria-live="polite">
-                    {isWorking ? <Loader2 size={14} className="animate-spin text-sky-300" aria-hidden="true" /> : <span className="status-dot" />}
-                    <span>{isWorking ? t('Working').toLocaleUpperCase(locale) : t('Ready').toLocaleUpperCase(locale)}</span>
+                    {isWorking && <Loader2 size={16} className="animate-spin text-sky-300" aria-hidden="true" />}
+                    <span className="sr-only">{isWorking ? t('Working') : ''}</span>
                 </div>
             </header>
 
-            <div className="flex min-h-0 flex-1">
+            <div className="app-body">
                 <Sidebar width={sidebarWidth} />
                 <div
                     className="sidebar-resizer"
@@ -196,14 +196,14 @@ export function Layout({ onOpenSetup }: { onOpenSetup: () => void }) {
                         else if (event.key === 'End') { event.preventDefault(); saveSidebarWidth(MAX_SIDEBAR_WIDTH); }
                     }}
                 />
-                <main id="module-panel" role="tabpanel" aria-labelledby={`module-tab-${activeModule}`} className="flex min-w-0 flex-1 flex-col relative">
+                <main id="module-panel" role="tabpanel" aria-labelledby={`module-tab-${activeModule}`} className="app-workspace">
                     <div className="workspace-heading">
                         <div className="min-w-0">
                             <h2 className="truncate">{moduleTitle}</h2>
                             <p>{activeModule === 'video' && videoTool === 'review' ? t('Frames and transcript are processed locally.') : activeModule === 'base64' ? t(base64ItemsCount === 1 ? '{{count}} item in this workspace' : '{{count}} items in this workspace', { count: base64ItemsCount }) : t(activeJobs.length === 1 ? '{{count}} item in this workspace' : '{{count}} items in this workspace', { count: activeJobs.length })}</p>
                         </div>
-                        {activeModule === 'video' && videoTool === 'review' && <span className="privacy-label">{t('Processing locally').toLocaleUpperCase(locale)}</span>}
-                        {activeModule === 'base64' && <span className="privacy-label">{t('Decoded content stays on this device.').toLocaleUpperCase(locale)}</span>}
+                        {activeModule === 'video' && videoTool === 'review' && <span className="privacy-label">{t('Processing locally')}</span>}
+                        {activeModule === 'base64' && <span className="privacy-label">{t('Decoded content stays on this device.')}</span>}
                     </div>
 
                     {activeModule === 'secure' ? <SecurePackMain />

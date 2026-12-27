@@ -81,7 +81,7 @@ export function ProcessingOverlay() {
                 </div>
 
                 {/* Mini Preview or Detail (Optional) */}
-                <div className="text-xs text-zinc-600 font-mono">
+                <div className="text-xs text-zinc-500 font-mono">
                     {progressIndeterminate
                         ? t('{{completed}} of {{total}} files completed · Working…', { completed: completedCount, total: totalCount })
                         : t('{{percent}}% complete', { percent: Math.round(progress) })}

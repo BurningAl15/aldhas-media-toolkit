@@ -9,7 +9,8 @@
     "build": "tsc && vite build && electron-builder",
     "build:mac:unsigned": "./build_release.sh --mac-arm64",
     "preview": "vite preview",
-    "test": "node tests/run-tests.mjs"
+    "test": "node tests/run-tests.mjs",
+    "test:ui": "electron tests/ui-smoke.cjs && electron tests/ui-responsive.cjs"
   },
   "keywords": [],
   "author": {

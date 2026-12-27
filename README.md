@@ -36,6 +36,7 @@ Aldha's Media Toolkit is a desktop app for preparing images, GIFs, videos, and a
 
 - Open a video, play it in the app, and save a frame at a chosen interval as JPG or PNG. Extraction is limited to 300 frames per run.
 - Transcribe speech locally with `whisper-cli` from whisper.cpp. Select an existing model or download the optional `ggml-small.bin` model from the app (about 466 MiB / 488 MB).
+- Automatically detect the spoken language or turn detection off and choose it manually. Multilingual transcription requires a multilingual Whisper model; models named `.en` support English only.
 - Follow timestamped transcript lines while the video plays; click a line or extracted frame to seek to that point.
 - Copy the transcript, save it as TXT, or export subtitles as SRT.
 
@@ -86,6 +87,10 @@ The video is processed on this computer and is not uploaded for transcription. T
 2. Add files by dropping them into the workspace or using **Choose files**. SecurePack takes a folder or an `.ipz` archive.
 3. Choose the output folder and set the options. Video conversion's platform preset controls the output proportions and dimensions; its crop/fit choice controls how the source fills that shape.
 4. Review the settings and select **Export**. For video frames and transcription, use the dedicated buttons in the controls panel.
+
+Image, video and audio exports use a new numbered filename when the preferred name already exists, so they do not replace earlier files. Failed outputs are removed when the app can clean them up.
+
+GIF frame extraction also uses new names when files already exist. SecurePack refuses to replace an existing archive, requires the archive to be saved outside the source folder, and requires an empty destination folder when extracting.
 5. For Base64, either decode pasted/loaded text into its detected media format, or select images/videos to export Base64 `.txt` files.
 
 ## Development
@@ -98,7 +103,11 @@ npm run typecheck
 npm run dev
 ```
 
-`npm run typecheck` checks renderer/shared code and Electron main/preload code without emitting files. Run `npm test` for automated tests using generated temporary media. FFmpeg and FFprobe are required for the GIF, audio and video tests; if unavailable those tests are reported as skipped. The tests exercise image and media processing, Base64, transcript formatting and encrypted archive creation and extraction for a non-media file. They do not yet cover the Electron UI, background removal, media optimization in archives, or transcription with a real Whisper model. Use the manual checklist below when checking a development build.
+`npm run typecheck` checks renderer/shared code and Electron main/preload code without emitting files. Run `npm test` for automated tests using generated temporary media. FFmpeg and FFprobe are required for the GIF, audio and video tests; if unavailable those tests are reported as skipped. The tests exercise image and media processing, Base64, transcript formatting and encrypted archive creation and extraction for a non-media file. They do not yet cover the Electron UI or media optimization in archives. Use the manual checklist below when checking a development build.
+
+On macOS, `ALDHA_TEST_REAL_MODELS=1 npm test` also runs slower integration checks with the installed background-removal model and local Whisper executable/model. The speech fixture uses the macOS `say` command and requires FFmpeg. These checks validate that the pipeline produces output; they do not establish the quality of every transcription or background removal.
+
+With `npm run dev` already running, run `npm run test:ui` in another terminal for an isolated Electron smoke test of module navigation, the setup dialog and the language selector. It opens a separate window with a temporary user profile; it does not test native file dialogs or complete exports.
 
 ### Architecture
 

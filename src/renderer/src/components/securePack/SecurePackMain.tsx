@@ -51,26 +51,26 @@ export function SecurePackMain() {
     if (!job || !job.sourceRoot) {
         return (
             <div
-                className="flex-1 flex flex-col items-center justify-center p-10 bg-zinc-950/50 relative overflow-hidden"
+                className="@container empty-stage relative bg-zinc-950/50 p-5"
                 onDrop={handleDrop}
                 onDragOver={handleDragOver}
             >
                 <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-indigo-900/20 via-zinc-950/0 to-zinc-950/0 pointer-events-none" />
 
                 <div className="relative z-10 text-center space-y-6 max-w-lg">
-                    <div className="w-24 h-24 mx-auto bg-indigo-500/10 rounded-3xl flex items-center justify-center border border-indigo-500/20 shadow-2xl shadow-indigo-500/10 mb-8 animate-in zoom-in-50 duration-500">
+                    <div className="empty-stage-icon w-24 h-24 mx-auto bg-indigo-500/10 rounded-3xl flex items-center justify-center border border-indigo-500/20 shadow-2xl shadow-indigo-500/10 mb-8 animate-in zoom-in-50 duration-500">
                         <FolderLock size={48} className="text-indigo-400" />
                     </div>
 
-                    <h1 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-white to-zinc-500 tracking-tight">
+                    <h1 className="text-2xl @lg:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-white to-zinc-500 tracking-tight">
                         {t('Create encrypted archive')}
                     </h1>
 
-                    <p className="text-zinc-400 text-lg leading-relaxed">
+                    <p className="text-zinc-400 text-base @lg:text-lg leading-relaxed">
                         {t('Drop a folder here to compress its contents and create a password-protected .ipz archive.')}
                     </p>
 
-                    <div className="grid grid-cols-3 gap-4 mt-8">
+                    <div className="stage-extra grid grid-cols-1 @sm:grid-cols-3 gap-3 mt-8">
                         <div className="p-4 rounded-xl bg-white/5 border border-white/5 flex flex-col items-center gap-2">
                             <ShieldCheck size={20} className="text-emerald-400" />
                             <span className="text-xs font-medium text-zinc-300">AES-256</span>
@@ -91,7 +91,7 @@ export function SecurePackMain() {
 
     // Render "Active" State (Scanning / Ready / Processing)
     return (
-        <div className="flex-1 flex flex-col p-8 bg-zinc-950 overflow-y-auto">
+        <div className="@container min-h-0 flex-1 flex flex-col p-5 bg-zinc-950 overflow-y-auto">
             <div className="max-w-4xl mx-auto w-full space-y-8">
 
                 {/* Header Info */}
@@ -108,18 +108,18 @@ export function SecurePackMain() {
                     </div>
                     <div className="text-right">
                         <div className="text-3xl font-bold text-indigo-400">{job.progress.totalFiles}</div>
-                        <div className="text-xs text-zinc-500 uppercase tracking-widest">{t('Total files')}</div>
+                        <div className="text-xs text-zinc-400 uppercase tracking-widest">{t('Total files')}</div>
                     </div>
                 </div>
 
                 {/* Stats Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 @2xl:grid-cols-3 gap-6">
                     {/* Original Size */}
                     <div className="p-6 rounded-2xl bg-zinc-900 border border-white/5 relative group overflow-hidden">
                         <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                             <HardDrive size={64} />
                         </div>
-                        <div className="text-sm text-zinc-500 mb-2 uppercase tracking-wider font-semibold">{t('Total size')}</div>
+                        <div className="text-sm text-zinc-400 mb-2 uppercase tracking-wider font-semibold">{t('Total size')}</div>
                         <div className="text-3xl font-bold text-white tracking-tight">
                             {formatSize(job.stats.originalSize)}
                         </div>
@@ -129,7 +129,7 @@ export function SecurePackMain() {
                     {/* We don't have detailed breakdown in job.progress yet (only total files). 
                         Future improvement: recursive scanner returns file types map.
                         For now, we show generic intelligence. */}
-                    <div className="p-6 rounded-2xl bg-gradient-to-br from-indigo-900/20 to-zinc-900 border border-indigo-500/20 relative group overflow-hidden col-span-2">
+                    <div className="p-6 rounded-2xl bg-gradient-to-br from-indigo-900/20 to-zinc-900 border border-indigo-500/20 relative group overflow-hidden @2xl:col-span-2">
                         <div className="flex items-start justify-between relative z-10">
                             <div>
                                 <div className="text-sm text-indigo-300 mb-2 uppercase tracking-wider font-semibold flex items-center gap-2">
@@ -171,7 +171,7 @@ export function SecurePackMain() {
                                 <div className="progress-indeterminate absolute inset-y-0 bg-gradient-to-r from-indigo-500 to-purple-400" />
                             </>}
                         </div>
-                        <div className="flex justify-between text-xs text-zinc-500 font-mono">
+                        <div className="flex justify-between text-xs text-zinc-400 font-mono">
                             <span className="truncate max-w-[50%]">{job.progress.currentFile || '...'}</span>
                             <span>{t('{{processed}} of {{total}} files', { processed: job.progress.processedFiles, total: job.progress.totalFiles })}</span>
                         </div>
@@ -180,7 +180,7 @@ export function SecurePackMain() {
 
                 {/* Empty State / Hint if Idle */}
                 {job.status === 'idle' && (
-                    <div className="p-8 border border-dashed border-white/10 rounded-2xl bg-white/5 text-center text-zinc-500">
+                    <div className="p-8 border border-dashed border-white/10 rounded-2xl bg-white/5 text-center text-zinc-400">
                         <p>{t('Set the password and output location in the controls to create the encrypted archive.')}</p>
                     </div>
                 )}

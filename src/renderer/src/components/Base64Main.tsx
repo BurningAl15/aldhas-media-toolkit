@@ -56,12 +56,12 @@ export function Base64Main() {
     if (mode === 'encode') {
         if (!selectedSource) {
             return (
-                <section className="flex min-h-0 flex-1 flex-col items-center justify-center p-8 text-center">
+                <section className="empty-stage p-4 text-center">
                     <div className="max-w-lg rounded-2xl border border-white/[0.08] bg-white/[0.025] p-8 shadow-2xl">
-                        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-sky-400/15 bg-sky-400/10 text-sky-200"><FileText size={25} aria-hidden="true" /></div>
+                        <div className="empty-stage-icon mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-sky-400/15 bg-sky-400/10 text-sky-200"><FileText size={25} aria-hidden="true" /></div>
                         <h2 className="mt-5 text-2xl font-semibold tracking-tight text-white">{t('Convert media to text')}</h2>
                         <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-zinc-400">{t('Choose image or video files to create Base64 text.')}</p>
-                        <p className="mt-5 text-xs text-zinc-500">{t('Encoded content stays on this device.')}</p>
+                        <p className="mt-5 text-xs text-zinc-400">{t('Encoded content stays on this device.')}</p>
                     </div>
                 </section>
             );
@@ -70,17 +70,17 @@ export function Base64Main() {
         const extension = selectedSource.name.split('.').pop()?.toUpperCase() || t('Media');
         const isVideo = ['MP4', 'MOV', 'M4V', 'WEBM', 'MKV', 'AVI'].includes(extension);
         return (
-            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-5 lg:p-6">
+            <div className="@container flex min-h-0 flex-1 flex-col overflow-y-auto p-5 lg:p-6">
                 <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-200/70">{t('Base64 text output')}</p>
                         <h2 className="mt-1 truncate text-lg font-semibold text-white">{selectedSource.name}</h2>
                     </div>
-                    <span className="rounded-full border border-emerald-300/15 bg-emerald-300/[0.06] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-200/80">{t('Processed locally')}</span>
+                    <span className="rounded-full border border-emerald-300/15 bg-emerald-300/[0.06] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-200/80">{t('Processed locally')}</span>
                 </header>
 
-                <div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
-                    <section className="flex min-h-[320px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-black/30 p-8 text-center shadow-2xl">
+                <div className="grid min-h-0 flex-1 gap-4 @3xl:grid-cols-[minmax(0,1fr)_280px]">
+                    <section className="flex min-h-[220px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-black/30 p-8 text-center shadow-2xl">
                         <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-sky-300/15 bg-sky-300/[0.07] text-sky-200">{isVideo ? <Video size={28} aria-hidden="true" /> : <FileImage size={28} aria-hidden="true" />}</div>
                         <h3 className="mt-5 text-xl font-semibold text-white">{t('Ready to encode')}</h3>
                         <p className="mt-2 max-w-lg text-sm leading-6 text-zinc-400">{t('Each selected media file becomes a plain text file containing its Base64 representation.')}</p>
@@ -95,12 +95,12 @@ export function Base64Main() {
                             {isVideo ? t('Video') : t('Image')}
                         </div>
                         <dl className="space-y-3 border-t border-white/[0.08] pt-3 text-xs">
-                            <div className="flex items-center justify-between gap-3"><dt className="text-zinc-500">{t('Format')}</dt><dd className="text-right text-zinc-300">{extension}</dd></div>
-                            <div className="flex items-center justify-between gap-3"><dt className="text-zinc-500">{t('Size')}</dt><dd className="text-right text-zinc-300">{formatBytes(selectedSource.sizeBytes)}</dd></div>
-                            <div className="flex items-center justify-between gap-3"><dt className="text-zinc-500">{t('Output')}</dt><dd className="text-right text-zinc-300">.txt</dd></div>
-                            <div className="flex items-center justify-between gap-3"><dt className="text-zinc-500">{t('Text format')}</dt><dd className="text-right text-zinc-300">{useDataUrl ? t('Data URL') : t('Raw Base64')}</dd></div>
+                            <div className="flex items-center justify-between gap-3"><dt className="text-zinc-400">{t('Format')}</dt><dd className="text-right text-zinc-300">{extension}</dd></div>
+                            <div className="flex items-center justify-between gap-3"><dt className="text-zinc-400">{t('Size')}</dt><dd className="text-right text-zinc-300">{formatBytes(selectedSource.sizeBytes)}</dd></div>
+                            <div className="flex items-center justify-between gap-3"><dt className="text-zinc-400">{t('Output')}</dt><dd className="text-right text-zinc-300">.txt</dd></div>
+                            <div className="flex items-center justify-between gap-3"><dt className="text-zinc-400">{t('Text format')}</dt><dd className="text-right text-zinc-300">{useDataUrl ? t('Data URL') : t('Raw Base64')}</dd></div>
                         </dl>
-                        <p className="border-t border-white/[0.08] pt-3 text-xs leading-5 text-zinc-500">{t('Choose an output folder and export to create one text file per selected image or video.')}</p>
+                        <p className="border-t border-white/[0.08] pt-3 text-xs leading-5 text-zinc-400">{t('Choose an output folder and export to create one text file per selected image or video.')}</p>
                         <p className="flex items-start gap-2 text-[11px] leading-5 text-emerald-200/70"><Check size={14} className="mt-0.5 shrink-0" aria-hidden="true" />{t('Encoded content stays on this device.')}</p>
                     </aside>
                 </div>
@@ -110,12 +110,11 @@ export function Base64Main() {
 
     if (!selected) {
         return (
-            <section className="flex min-h-0 flex-1 flex-col items-center justify-center p-8 text-center">
+            <section className="empty-stage p-4 text-center">
                 <div className="max-w-lg rounded-2xl border border-white/[0.08] bg-white/[0.025] p-8 shadow-2xl">
-                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-sky-400/15 bg-sky-400/10 text-sky-200"><FileImage size={25} aria-hidden="true" /></div>
+                    <div className="empty-stage-icon mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-sky-400/15 bg-sky-400/10 text-sky-200"><FileImage size={25} aria-hidden="true" /></div>
                     <h2 className="mt-5 text-2xl font-semibold tracking-tight text-white">{t('No Base64 items yet')}</h2>
                     <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-zinc-400">{t('Paste encoded image or video data, or load text files to preview it here.')}</p>
-                    <p className="mt-5 text-xs text-zinc-500">{t('Decoded content stays on this device.')}</p>
                 </div>
             </section>
         );
@@ -127,7 +126,7 @@ export function Base64Main() {
 
     if (selected.status === 'error' || !selected.info) {
         return (
-            <section className="flex min-h-0 flex-1 flex-col items-center justify-center p-8 text-center">
+            <section className="empty-stage p-4 text-center">
                 <div role="alert" className="max-w-lg rounded-2xl border border-rose-400/20 bg-rose-400/[0.06] p-6">
                     <AlertCircle size={25} className="mx-auto text-rose-300" aria-hidden="true" />
                     <h2 className="mt-4 text-lg font-semibold text-zinc-100">{t('Invalid media')}</h2>
@@ -141,7 +140,7 @@ export function Base64Main() {
     const mediaPreview = previewUrl(selected);
 
     return (
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-5 lg:p-6">
+        <div className="@container flex min-h-0 flex-1 flex-col overflow-y-auto p-5 lg:p-6">
             <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                     <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-200/70">{t('Media preview')}</p>
@@ -153,8 +152,8 @@ export function Base64Main() {
                 </button>
             </header>
 
-            <div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-[minmax(0,1fr)_260px]">
-                <section className="flex min-h-[320px] items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-black/40 p-3 shadow-2xl">
+            <div className="grid min-h-0 flex-1 gap-4 @3xl:grid-cols-[minmax(0,1fr)_260px]">
+                <section className="flex min-h-[220px] items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-black/40 p-3 shadow-2xl">
                     {previewError ? <p role="status" className="max-w-md text-center text-sm leading-6 text-zinc-400">{t('Preview could not be loaded.')}</p>
                         : info.kind === 'video' ? (
                             <video key={selected.id} src={mediaPreview} controls preload="metadata" onError={() => setPreviewError(true)} aria-label={t('Video preview')} className="max-h-[70vh] w-full bg-black object-contain" />
@@ -169,11 +168,11 @@ export function Base64Main() {
                         {info.kind === 'video' ? t('Video') : t('Image')}
                     </div>
                     <dl className="space-y-3 border-t border-white/[0.08] pt-3 text-xs">
-                        <div className="flex items-center justify-between gap-3"><dt className="text-zinc-500">{t('Format')}</dt><dd className="text-right text-zinc-300">{info.format} · .{info.extension}</dd></div>
-                        {info.width && info.height && <div className="flex items-center justify-between gap-3"><dt className="text-zinc-500">{t('Dimensions')}</dt><dd className="text-right text-zinc-300">{info.width} × {info.height}</dd></div>}
-                        <div className="flex items-center justify-between gap-3"><dt className="text-zinc-500">{t('Size')}</dt><dd className="text-right text-zinc-300">{formatBytes(info.sizeBytes)}</dd></div>
+                        <div className="flex items-center justify-between gap-3"><dt className="text-zinc-400">{t('Format')}</dt><dd className="text-right text-zinc-300">{info.format} · .{info.extension}</dd></div>
+                        {info.width && info.height && <div className="flex items-center justify-between gap-3"><dt className="text-zinc-400">{t('Dimensions')}</dt><dd className="text-right text-zinc-300">{info.width} × {info.height}</dd></div>}
+                        <div className="flex items-center justify-between gap-3"><dt className="text-zinc-400">{t('Size')}</dt><dd className="text-right text-zinc-300">{formatBytes(info.sizeBytes)}</dd></div>
                     </dl>
-                    <p className="border-t border-white/[0.08] pt-3 text-xs leading-5 text-zinc-500">{t('Save a previewable image or video from Base64 text, in its detected format.')}</p>
+                    <p className="border-t border-white/[0.08] pt-3 text-xs leading-5 text-zinc-400">{t('Save a previewable image or video from Base64 text, in its detected format.')}</p>
                 </aside>
             </div>
         </div>

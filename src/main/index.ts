@@ -24,6 +24,8 @@ function createWindow(): void {
     const mainWindow = new BrowserWindow({
         width: 1200,
         height: 800,
+        minWidth: 480,
+        minHeight: 600,
         show: false,
         autoHideMenuBar: true,
         titleBarStyle: 'hiddenInset',

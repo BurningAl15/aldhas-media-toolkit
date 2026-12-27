@@ -7,6 +7,7 @@ import { createRequire } from 'module';
 import { ImageJob, BatchConfig, GifCreationConfig } from '../../shared/types';
 import { getVideoPlatformPreset } from '../../shared/videoPresets';
 import { getMediaBinaries } from '../mediaBinaries';
+import { reserveOutputPath } from './outputPath';
 
 const require = createRequire(import.meta.url);
 const ffmpeg = require('fluent-ffmpeg');
@@ -70,7 +71,8 @@ export async function createCompatibleVideoPreview(sourcePath: string, cacheDire
 
 export async function processVideoJob(job: ImageJob, config: BatchConfig, onStatus: StatusCallback) {
     onStatus({ type: 'job-start', jobId: job.id });
-
+    let outputPath: string | undefined;
+    let completed = false;
     try {
         const outputDir = config.destinationFolder;
         await fs.mkdir(outputDir, { recursive: true });
@@ -80,7 +82,7 @@ export async function processVideoJob(job: ImageJob, config: BatchConfig, onStat
         const baseName = path.basename(job.sourcePath, path.extname(job.sourcePath));
         const ext = opts.format === 'gif' ? 'gif' : opts.format;
         const profileSuffix = opts.platformPreset && opts.platformPreset !== 'original' ? `_${opts.platformPreset}` : '';
-        const outputPath = path.join(outputDir, `${baseName}${profileSuffix}_v.${ext}`);
+        outputPath = await reserveOutputPath(outputDir, `${baseName}${profileSuffix}_v.${ext}`);
 
         await new Promise<void>((resolve, reject) => {
             let command = ffmpeg(job.sourcePath);
@@ -162,11 +164,12 @@ export async function processVideoJob(job: ImageJob, config: BatchConfig, onStat
             command.on('end', () => resolve());
             command.on('error', (err: any) => reject(err));
 
-            command.save(outputPath);
+            command.save(outputPath!);
         });
 
         onStatus({ type: 'job-status', jobId: job.id, status: 'Finalizing output' });
         const [stats, metadata] = await Promise.all([fs.stat(outputPath), scanMedia(outputPath)]);
+        completed = true;
 
         onStatus({
             type: 'job-complete',
@@ -185,17 +188,20 @@ export async function processVideoJob(job: ImageJob, config: BatchConfig, onStat
             jobId: job.id,
             error: error instanceof Error ? error.message : String(error)
         });
+    } finally {
+        if (outputPath && !completed) await fs.unlink(outputPath).catch(() => undefined);
     }
 }
 
 export async function createGif(imagePaths: string[], outputDir: string, config: GifCreationConfig, onProgress?: (percent: number, label: string) => void): Promise<string> {
     await fs.mkdir(outputDir, { recursive: true });
-    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'imageprep-gif-'));
+    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'aldha-gif-'));
     const listPath = path.join(tempDir, 'frames.txt');
-    const outputPath = path.join(outputDir, `animation_${Date.now()}.gif`);
+    let outputPath: string | undefined;
     let completed = false;
 
     try {
+        outputPath = await reserveOutputPath(outputDir, `animation_${Date.now()}.gif`);
         const frameDuration = 1 / (config.fps || 10);
         const firstMetadata = await sharp(imagePaths[0]).metadata();
         const sourceWidth = firstMetadata.width || 1;
@@ -256,7 +262,7 @@ export async function createGif(imagePaths: string[], outputDir: string, config:
             command
                 .on('end', () => resolve())
                 .on('error', (err: any) => reject(err))
-                .save(outputPath);
+                .save(outputPath!);
         });
 
         completed = true;
@@ -264,15 +270,16 @@ export async function createGif(imagePaths: string[], outputDir: string, config:
 
     } finally {
         await fs.rm(tempDir, { recursive: true, force: true }).catch(() => { });
-        if (!completed) await fs.unlink(outputPath).catch(() => { });
+        if (!completed && outputPath) await fs.unlink(outputPath).catch(() => { });
     }
 }
 
 export async function extractGifFrames(gifPath: string, outputDir: string, format: 'png' | 'jpg', onProgress?: (percent: number, label: string) => void): Promise<number> {
     await fs.mkdir(outputDir, { recursive: true });
-
-    const outputPattern = path.join(outputDir, `frame_%04d.${format}`);
-
+    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'aldha-gif-frames-'));
+    const outputPattern = path.join(tempDir, `frame_%04d.${format}`);
+    const created: string[] = [];
+    try {
     await new Promise<void>((resolve, reject) => {
         const command = ffmpeg(gifPath).output(outputPattern);
         reportFfmpegProgress(command, 'gif-extract', (event) => {
@@ -285,15 +292,25 @@ export async function extractGifFrames(gifPath: string, outputDir: string, forma
     });
 
     // Count files
-    const files = await fs.readdir(outputDir);
-    const count = files.filter(f => f.startsWith('frame_') && f.endsWith(format)).length;
-
-    return count;
+        const files = (await fs.readdir(tempDir)).filter(f => /^frame_\d+\.(png|jpg)$/.test(f)).sort();
+        for (const name of files) {
+            const output = await reserveOutputPath(outputDir, name);
+            created.push(output);
+            await fs.copyFile(path.join(tempDir, name), output);
+        }
+        return files.length;
+    } catch (error) {
+        await Promise.all(created.map(file => fs.unlink(file).catch(() => undefined)));
+        throw error;
+    } finally {
+        await fs.rm(tempDir, { recursive: true, force: true }).catch(() => undefined);
+    }
 }
 
 export async function processAudioJob(job: ImageJob, config: BatchConfig, onStatus: StatusCallback) {
     onStatus({ type: 'job-start', jobId: job.id });
-
+    let outputPath: string | undefined;
+    let completed = false;
     try {
         const outputDir = config.destinationFolder;
         await fs.mkdir(outputDir, { recursive: true });
@@ -301,7 +318,9 @@ export async function processAudioJob(job: ImageJob, config: BatchConfig, onStat
         const opts = config.audioOptions || { format: 'mp3', bitrate: '128k', channels: 'stereo', normalize: false };
 
         const baseName = path.basename(job.sourcePath, path.extname(job.sourcePath));
-        const outputPath = path.join(outputDir, `${baseName}.${opts.format}`);
+        // Reserve a new name atomically: it must never overwrite the source or
+        // another export, including when two jobs start at the same time.
+        outputPath = await reserveOutputPath(outputDir, `${baseName}.${opts.format}`);
 
         await new Promise<void>((resolve, reject) => {
             const command = ffmpeg(job.sourcePath);
@@ -341,11 +360,12 @@ export async function processAudioJob(job: ImageJob, config: BatchConfig, onStat
             command.on('end', () => resolve());
             command.on('error', (err: any) => reject(err));
 
-            command.save(outputPath);
+            command.save(outputPath!);
         });
 
         onStatus({ type: 'job-status', jobId: job.id, status: 'Finalizing output' });
         const stats = await fs.stat(outputPath);
+        completed = true;
 
         onStatus({
             type: 'job-complete',
@@ -362,6 +382,8 @@ export async function processAudioJob(job: ImageJob, config: BatchConfig, onStat
             jobId: job.id,
             error: error instanceof Error ? error.message : String(error)
         });
+    } finally {
+        if (outputPath && !completed) await fs.unlink(outputPath).catch(() => undefined);
     }
 }
 

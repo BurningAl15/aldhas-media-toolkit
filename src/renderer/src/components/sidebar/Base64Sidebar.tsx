@@ -133,8 +133,8 @@ export function Base64Sidebar() {
                 {mode === 'decode' ? (
                     <section className="space-y-2">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-500">{t('Paste Base64 text')}</h3>
-                            <button type="button" disabled={!text} onClick={() => setText('')} className="text-xs text-zinc-500 underline underline-offset-2 disabled:opacity-40">{t('Clear input')}</button>
+                            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-400">{t('Paste Base64 text')}</h3>
+                            <button type="button" disabled={!text} onClick={() => setText('')} className="text-xs text-zinc-400 underline underline-offset-2 disabled:opacity-40">{t('Clear input')}</button>
                         </div>
                         <textarea
                             ref={inputRef}
@@ -146,37 +146,37 @@ export function Base64Sidebar() {
                             rows={7}
                             className="control-input min-h-36 w-full resize-y font-mono text-[11px] leading-5"
                         />
-                        <p className="text-[11px] leading-relaxed text-zinc-500">{t('One Base64 value per line. Data URLs are supported.')}</p>
+                        <p className="text-[11px] leading-relaxed text-zinc-400">{t('One Base64 value per line. Data URLs are supported.')}</p>
                         <button type="button" disabled={!text.trim() || busy !== 'idle'} onClick={addText} className="primary-action">
                             {busy === 'inspecting' ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <ClipboardPaste size={16} aria-hidden="true" />}{t('Add to preview')}
                         </button>
                         <input ref={textFileRef} type="file" accept=".txt,.b64,.base64,text/plain" multiple className="sr-only" aria-label={t('Load text files')} onChange={event => void chooseTextFiles(event.target.files)} />
                         <button type="button" disabled={busy !== 'idle'} onClick={() => textFileRef.current?.click()} className="secondary-action"><FileText size={15} aria-hidden="true" />{t('Load text files')}</button>
-                        <p className="text-[11px] leading-relaxed text-zinc-500">{t('Or load text files containing Base64. Raw media files named .txt are detected too.')}</p>
-                        <p className="text-[10px] leading-relaxed text-zinc-600">{t('Up to 50 MiB per item, 90 MiB per batch, and 50 items.')}</p>
+                        <p className="text-[11px] leading-relaxed text-zinc-400">{t('Or load text files containing Base64. Raw media files named .txt are detected too.')}</p>
+                        <p className="text-[11px] leading-relaxed text-zinc-500">{t('Up to 50 MiB per item, 90 MiB per batch, and 50 items.')}</p>
                     </section>
                 ) : (
                     <section className="space-y-2">
-                        <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-500">{t('Convert media to text')}</h3>
+                        <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-400">{t('Convert media to text')}</h3>
                         <input ref={mediaFileRef} type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif,video/mp4,video/quicktime,video/webm,video/x-matroska,.m4v,.mkv,.avi" multiple className="sr-only" aria-label={t('Choose image or video files')} onChange={event => void chooseMediaFiles(event.target.files)} />
                         <button type="button" disabled={busy !== 'idle'} onClick={() => mediaFileRef.current?.click()} className="secondary-action"><FileImage size={15} aria-hidden="true" />{t('Choose image or video files')}</button>
-                        <p className="text-[11px] leading-relaxed text-zinc-500">{t('Creates one .txt file per image or video. The encoded content stays on this device.')}</p>
+                        <p className="text-[11px] leading-relaxed text-zinc-400">{t('Creates one .txt file per image or video. The encoded content stays on this device.')}</p>
                         <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-white/[0.06] bg-black/15 px-3 py-2.5 text-xs text-zinc-300">
                             <input type="checkbox" checked={useDataUrl} onChange={event => setUseDataUrl(event.target.checked)} disabled={busy !== 'idle'} className="mt-0.5 accent-sky-400" />
-                            <span><span className="block font-medium">{t('Include data URL header')}</span><span className="mt-1 block text-[10px] leading-4 text-zinc-500">{t('For example: data:video/mp4;base64,…')}</span></span>
+                            <span><span className="block font-medium">{t('Include data URL header')}</span><span className="mt-1 block text-[11px] leading-4 text-zinc-400">{t('For example: data:video/mp4;base64,…')}</span></span>
                         </label>
-                        <p className="text-[10px] leading-relaxed text-zinc-600">{t('Up to 50 MiB per file, 90 MiB per batch, and 50 files.')}</p>
+                        <p className="text-[11px] leading-relaxed text-zinc-500">{t('Up to 50 MiB per file, 90 MiB per batch, and 50 files.')}</p>
                     </section>
                 )}
 
                 <section className="border-t border-white/[0.08] pt-4">
                     <div className="mb-2 flex items-center justify-between gap-2">
-                        <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-500">{mode === 'decode' ? t('Input') : t('Media files')} <span className="normal-case">({mode === 'decode' ? items.length : sourceFiles.length})</span></h3>
-                        {mode === 'decode' && items.length > 0 && <button type="button" onClick={clear} disabled={busy !== 'idle'} className="text-xs text-zinc-500 hover:text-zinc-200 disabled:opacity-40">{t('Clear batch')}</button>}
-                        {mode === 'encode' && sourceFiles.length > 0 && <button type="button" onClick={clearSourceFiles} disabled={busy !== 'idle'} className="text-xs text-zinc-500 hover:text-zinc-200 disabled:opacity-40">{t('Clear batch')}</button>}
+                        <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-400">{mode === 'decode' ? t('Input') : t('Media files')} <span className="normal-case">({mode === 'decode' ? items.length : sourceFiles.length})</span></h3>
+                        {mode === 'decode' && items.length > 0 && <button type="button" onClick={clear} disabled={busy !== 'idle'} className="text-xs text-zinc-400 hover:text-zinc-200 disabled:opacity-40">{t('Clear batch')}</button>}
+                        {mode === 'encode' && sourceFiles.length > 0 && <button type="button" onClick={clearSourceFiles} disabled={busy !== 'idle'} className="text-xs text-zinc-400 hover:text-zinc-200 disabled:opacity-40">{t('Clear batch')}</button>}
                     </div>
                     {mode === 'decode' ? (
-                        items.length === 0 ? <p className="rounded-xl border border-dashed border-white/10 px-3 py-4 text-xs leading-5 text-zinc-500">{t('Paste encoded image or video data, or load text files to preview it here.')}</p> : (
+                        items.length === 0 ? <p className="rounded-xl border border-dashed border-white/10 px-3 py-4 text-xs leading-5 text-zinc-400">{t('Paste encoded image or video data, or load text files to preview it here.')}</p> : (
                             <ul className="space-y-1.5">
                                 {items.map(item => {
                                     const selected = item.id === selectedId;
@@ -189,15 +189,15 @@ export function Base64Sidebar() {
                                         <li key={item.id} className={'flex items-center gap-1 rounded-lg border ' + (selected ? 'border-sky-300/30 bg-sky-300/[0.06]' : 'border-white/[0.06] bg-black/15')}>
                                             <button type="button" onClick={() => selectItem(item.id)} className="flex min-w-0 flex-1 items-center gap-2 px-2.5 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300" aria-current={selected ? 'true' : undefined}>
                                                 {statusIcon}<span className="min-w-0 flex-1 truncate text-xs text-zinc-300">{item.name}</span>
-                                                <span className="shrink-0 text-[10px] text-zinc-500">{item.info?.format ?? (item.status === 'error' ? t('Invalid media') : t('Checking…'))}</span>
+                                                <span className="shrink-0 text-[11px] text-zinc-400">{item.info?.format ?? (item.status === 'error' ? t('Invalid media') : t('Checking…'))}</span>
                                             </button>
-                                            <button type="button" onClick={() => removeItem(item.id)} disabled={busy !== 'idle'} aria-label={t('Remove item') + ': ' + item.name} title={t('Remove item')} className="mr-1 rounded p-1.5 text-zinc-500 hover:bg-white/10 hover:text-zinc-200 disabled:opacity-40"><Minus size={13} aria-hidden="true" /></button>
+                                            <button type="button" onClick={() => removeItem(item.id)} disabled={busy !== 'idle'} aria-label={t('Remove item') + ': ' + item.name} title={t('Remove item')} className="mr-1 rounded p-1.5 text-zinc-400 hover:bg-white/10 hover:text-zinc-200 disabled:opacity-40"><Minus size={13} aria-hidden="true" /></button>
                                         </li>
                                     );
                                 })}
                             </ul>
                         )
-                    ) : sourceFiles.length === 0 ? <p className="rounded-xl border border-dashed border-white/10 px-3 py-4 text-xs leading-5 text-zinc-500">{t('Choose image or video files to create Base64 text.')}</p> : (
+                    ) : sourceFiles.length === 0 ? <p className="rounded-xl border border-dashed border-white/10 px-3 py-4 text-xs leading-5 text-zinc-400">{t('Choose image or video files to create Base64 text.')}</p> : (
                         <ul className="space-y-1.5">
                             {sourceFiles.map(file => {
                                 const selected = file.path === selectedSourcePath;
@@ -208,9 +208,9 @@ export function Base64Sidebar() {
                                         <button type="button" onClick={() => selectSourceFile(file.path)} className="flex min-w-0 flex-1 items-center gap-2 px-2.5 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300" aria-current={selected ? 'true' : undefined}>
                                             {isVideo ? <Video size={13} className="shrink-0 text-violet-200" aria-hidden="true" /> : <FileImage size={13} className="shrink-0 text-sky-200" aria-hidden="true" />}
                                             <span className="min-w-0 flex-1 truncate text-xs text-zinc-300">{file.name}</span>
-                                            <span className="shrink-0 text-[10px] text-zinc-500">{formatBytes(file.sizeBytes)}</span>
+                                            <span className="shrink-0 text-[11px] text-zinc-400">{formatBytes(file.sizeBytes)}</span>
                                         </button>
-                                        <button type="button" onClick={() => removeSourceFile(file.path)} disabled={busy !== 'idle'} aria-label={t('Remove item') + ': ' + file.name} title={t('Remove item')} className="mr-1 rounded p-1.5 text-zinc-500 hover:bg-white/10 hover:text-zinc-200 disabled:opacity-40"><Minus size={13} aria-hidden="true" /></button>
+                                        <button type="button" onClick={() => removeSourceFile(file.path)} disabled={busy !== 'idle'} aria-label={t('Remove item') + ': ' + file.name} title={t('Remove item')} className="mr-1 rounded p-1.5 text-zinc-400 hover:bg-white/10 hover:text-zinc-200 disabled:opacity-40"><Minus size={13} aria-hidden="true" /></button>
                                     </li>
                                 );
                             })}
@@ -219,12 +219,12 @@ export function Base64Sidebar() {
                 </section>
             </div>
 
-            <div className="space-y-3 border-t border-white/5 bg-black/20 p-4">
+            <div className="controls-footer space-y-3 border-t border-white/5 bg-black/20 p-4">
                 <button type="button" onClick={() => void chooseDestination()} className="control-card">
                     <FolderOpen size={18} className="shrink-0 text-blue-300" aria-hidden="true" />
                     <span className="min-w-0 flex-1 text-left">
                         <span className="block text-sm font-medium">{destination ? destination.split(/[\\/]/).pop() : t('Choose output folder')}</span>
-                        <span className="block truncate text-xs text-zinc-500">{destination || t('Choose output folder')}</span>
+                        <span className="block truncate text-xs text-zinc-400">{destination || t('No destination selected')}</span>
                     </span>
                 </button>
                 <button type="button" onClick={() => void (mode === 'decode' ? exportDecoded() : encodeFiles())} disabled={busy !== 'idle' || (mode === 'decode' ? !validItems.length : !sourceFiles.length)} className="primary-action">

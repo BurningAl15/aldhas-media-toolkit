@@ -79,18 +79,32 @@ export async function runSecurePack(
     window.webContents.send('secure-pack-progress', { ...job, status: 'scanning' });
 
     let worker: Worker | null = null;
+    let output: fs.WriteStream | undefined;
+    let createdOutput = false;
+    let complete = false;
+    const tempFilesToDelete: string[] = [];
     try {
+        const sourceRoot = await fs.promises.realpath(job.sourceRoot);
+        const outputParent = await fs.promises.realpath(path.dirname(outputIpzPath));
+        const relativeOutput = path.relative(sourceRoot, path.join(outputParent, path.basename(outputIpzPath)));
+        if (relativeOutput && !relativeOutput.startsWith(`..${path.sep}`) && relativeOutput !== '..' && !path.isAbsolute(relativeOutput)) {
+            throw new Error('El archivo de salida debe estar fuera de la carpeta de origen.');
+        }
+        // Never truncate an existing archive, even if its name was selected in
+        // the save dialog. The caller can choose another name explicitly.
+        const reserved = await fs.promises.open(outputIpzPath, 'wx');
+        createdOutput = true;
+        output = reserved.createWriteStream();
+        // Attach an error listener immediately; finalization installs its own
+        // rejection handler below after input scanning finishes.
+        let outputError: Error | undefined;
+        output.on('error', error => { outputError = error; });
         // 0. Worker Setup
         const workerPath = getWorkerPath();
         console.log('[SecurePack] Worker Path:', workerPath);
         worker = new Worker(workerPath);
 
         // Track temps
-        const tempFilesToDelete: string[] = [];
-
-        // 1. Create Output Stream
-        const output = fs.createWriteStream(outputIpzPath);
-
         // 2. Encryption Setup
         // Derive key: scrypt(password, salt, 32) -> AES-256 key
         const salt = crypto.randomBytes(16);
@@ -326,6 +340,8 @@ export async function runSecurePack(
                 reject(error);
             };
 
+            if (outputError) { fail(outputError); return; }
+
             output.once('error', fail);
             cipher.once('error', fail);
             archive.once('error', fail);
@@ -355,14 +371,22 @@ export async function runSecurePack(
 
         const finalStats = await fs.promises.stat(outputIpzPath);
         job.stats.finalSize = finalStats.size;
+        complete = true;
 
         window.webContents.send('secure-pack-progress', { ...job, status: 'done', progress: { ...job.progress, percent: 100, indeterminate: false } });
         console.log(`[SecurePack] Job ${job.id} Completed. Saved ${savedBytes} bytes.`);
 
     } catch (error) {
+        output?.destroy();
         console.error('[SecurePack] Error:', error);
-        window.webContents.send('secure-pack-progress', { ...job, status: 'error', error: String(error), progress: { ...job.progress, indeterminate: false } });
+        const message = (error as NodeJS.ErrnoException)?.code === 'EEXIST'
+            ? 'Ya existe un archivo con ese nombre. Elige otro nombre para proteger el archivo existente.'
+            : String(error);
+        window.webContents.send('secure-pack-progress', { ...job, status: 'error', error: message, progress: { ...job.progress, indeterminate: false } });
         if (worker) worker.terminate();
+    } finally {
+        for (const file of tempFilesToDelete) await fs.promises.unlink(file).catch(() => undefined);
+        if (createdOutput && !complete) await fs.promises.unlink(outputIpzPath).catch(() => undefined);
     }
 }
 

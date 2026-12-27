@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 export type Locale = 'en' | 'es';
 
-const STORAGE_KEY = 'image-prep-locale';
+const STORAGE_KEY = 'aldha-locale';
 const focusModeKeys: Record<string, string> = {
     'top-left': 'Top left',
     top: 'Top center',
@@ -107,6 +107,8 @@ const spanish: Record<string, string> = {
     'Change output folder': 'Cambiar carpeta de salida',
     'Select folder': 'Elegir carpeta',
     'No destination selected': 'No se ha elegido una carpeta',
+    'Choose an output folder to export.': 'Elige una carpeta de salida para exportar.',
+    'Add files to export.': 'Añade archivos para exportar.',
     'Output presets': 'Tamaños de salida',
     'Choose output sizes': 'Elige los tamaños de salida',
     '{{count}} selected': '{{count}} seleccionados',
@@ -329,6 +331,9 @@ const spanish: Record<string, string> = {
     'Extract frames': 'Extraer fotogramas',
     'Transcribe audio': 'Transcribir audio',
     'Audio transcription': 'Transcripción del audio',
+    'Detect spoken language automatically': 'Detectar automáticamente el idioma hablado',
+    'Spoken language': 'Idioma hablado',
+    'Choose the language spoken in the audio if automatic detection is incorrect.': 'Elige el idioma del audio si la detección automática no es correcta.',
     'Whisper transcribes on this device. The video is not uploaded.': 'Whisper transcribe en este equipo. El video no se sube.',
     'Choose Whisper program': 'Elegir el programa Whisper',
     'I already have a model file (.bin)': 'Ya tengo un archivo de modelo (.bin)',
@@ -376,7 +381,6 @@ const spanish: Record<string, string> = {
     'Drop video to review it': 'Suelta un video para analizarlo',
     'Drop files here': 'Suelta los archivos aquí',
     'Aldha\'s Media Toolkit will add them to the current workspace.': 'Aldha\'s Media Toolkit los añadirá al espacio de trabajo actual.',
-    'Image preparation': 'Preparación de imágenes',
     'GIF tools': 'Herramientas de GIF',
     'Video conversion': 'Conversión de video',
     'Audio conversion': 'Conversión de audio',

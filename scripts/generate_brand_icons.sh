@@ -7,14 +7,14 @@ cd "$PROJECT_DIR"
 
 usage() {
   cat <<'EOF'
-Generate Aldha's Media Toolkit icons from assets/brand/mark.svg.
+Generate Aldha's Media Toolkit icons from assets/brand/aldha-portrait-logo.png.
 
 Usage:
   ./scripts/generate_brand_icons.sh
   ./scripts/generate_brand_icons.sh --help
 
-This updates build/icon.png, build/icon.ico, build/icon.icns, the renderer favicon,
-and the SVG marks used by the renderer and landing page. It does not change app versions.
+This updates build/icon.png, build/icon.ico, build/icon.icns, and the portrait
+logos used by the renderer and landing page. It does not change app versions.
 Requires ImageMagick and Python 3.
 EOF
 }
@@ -41,12 +41,11 @@ for tool in python3; do
   fi
 done
 
-SOURCE="$PROJECT_DIR/assets/brand/mark.svg"
+SOURCE="$PROJECT_DIR/assets/brand/aldha-portrait-logo.png"
 magick -background none "$SOURCE" -resize 1024x1024 "build/icon.png"
 magick "build/icon.png" -define icon:auto-resize=256,128,64,48,32,16 "build/icon.ico"
-cp "$SOURCE" "src/renderer/public/brand-mark.svg"
-cp "$SOURCE" "src/renderer/public/favicon.svg"
-cp "$SOURCE" "site/brand-mark.svg"
+magick "$SOURCE" -strip -resize 128x128 "src/renderer/public/aldha-portrait-logo.png"
+cp "$SOURCE" "site/aldha-portrait-logo.png"
 
 ICONSET="$PROJECT_DIR/build/brand.iconset"
 rm -rf "$ICONSET"
@@ -62,4 +61,4 @@ cp "$ICONSET/icon_1024x1024.png" "$ICONSET/icon_512x512@2x.png"
 python3 scripts/package_icns.py "$ICONSET" "build/icon.icns"
 rm -rf "$ICONSET"
 
-echo "Generated platform icons and copied the shared SVG mark."
+echo "Generated platform icons and copied the shared portrait logo."

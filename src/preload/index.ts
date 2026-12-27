@@ -21,7 +21,7 @@ const api = {
     chooseWhisperCli: () => ipcRenderer.invoke('video-review:choose-whisper'),
     chooseWhisperModel: () => ipcRenderer.invoke('video-review:choose-model'),
     downloadWhisperModel: () => ipcRenderer.invoke('video-review:download-model'),
-    transcribeVideo: (videoPath: string) => ipcRenderer.invoke('video-review:transcribe', videoPath),
+    transcribeVideo: (videoPath: string, language: string = 'auto') => ipcRenderer.invoke('video-review:transcribe', videoPath, language),
     saveVideoTranscript: (fileName: string, segments: Array<{ start: number; end: number; text: string }>, format: 'txt' | 'srt') =>
         ipcRenderer.invoke('video-review:save-transcript', fileName, segments, format),
     inspectBase64Media: (input: string) => ipcRenderer.invoke('base64:inspect', input),

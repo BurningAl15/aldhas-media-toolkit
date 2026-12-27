@@ -108,9 +108,9 @@ export function registerIpcHandlers(mainWindow?: BrowserWindow) {
         return { ...(await getTranscriptionSetup()), modelPath };
     });
 
-    ipcMain.handle('video-review:transcribe', async (event, videoPath: string) => transcribeVideo(videoPath, (message, percent) => {
+    ipcMain.handle('video-review:transcribe', async (event, videoPath: string, language?: string) => transcribeVideo(videoPath, (message, percent) => {
         if (!event.sender.isDestroyed()) event.sender.send('video-review:transcription-progress', { message, percent });
-    }));
+    }, language));
 
     ipcMain.handle('video-review:save-transcript', async (_, fileName: string, segments: TranscriptSegment[], format: 'txt' | 'srt') => {
         const result = await dialog.showSaveDialog({
