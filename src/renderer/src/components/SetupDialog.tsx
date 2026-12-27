@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, CircleAlert, Download, FolderOpen, Loader2, RefreshCw, ShieldCheck, X } from 'lucide-react';
+import { CheckCircle2, CircleAlert, Download, FolderOpen, Loader2, RefreshCw, Scale, ShieldCheck, X } from 'lucide-react';
 import { useLocale } from '../i18n';
 import { useDialogAccessibility } from '../hooks/useDialogAccessibility';
 
@@ -62,7 +62,8 @@ export function SetupDialog({ onClose }: { onClose: () => void }) {
             </section>
             {setup && <p role="status" className="mt-4 text-sm text-zinc-300">{setup.ready ? (es ? 'Ejecutable y modelo detectados. Puedes probar la transcripción con un video.' : 'Executable and model detected. You can try transcription with a video.') : (es ? 'La transcripción requiere ambos componentes. Las demás herramientas se pueden usar mientras tanto.' : 'Transcription needs both components. You can use other tools in the meantime.')}</p>}
             {error && <p role="alert" className="mt-3 break-words text-sm text-red-300">{error}</p>}
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><button type="button" disabled={busy} onClick={() => void refresh()} className="secondary-action w-auto px-3 py-2"><RefreshCw size={15} aria-hidden="true" />{es ? 'Volver a comprobar' : 'Check again'}</button>
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><div className="flex flex-wrap gap-2"><button type="button" disabled={busy} onClick={() => void refresh()} className="secondary-action w-auto px-3 py-2"><RefreshCw size={15} aria-hidden="true" />{es ? 'Volver a comprobar' : 'Check again'}</button>
+                <button type="button" onClick={() => void window.electron.openLicenses().catch(() => setError(es ? 'No se pudieron abrir las licencias.' : 'Could not open the licenses.'))} className="secondary-action w-auto px-3 py-2"><Scale size={15} aria-hidden="true" />{es ? 'Licencias' : 'Licenses'}</button></div>
                 <button type="button" disabled={busy} onClick={onClose} className="primary-action w-auto px-5 py-2.5">{busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}{es ? 'Continuar a la app' : 'Continue to app'}</button></div>
         </div>
     </div>;

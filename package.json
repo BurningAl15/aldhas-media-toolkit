@@ -6,13 +6,22 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
-    "build": "tsc && vite build && electron-builder",
+    "build": "tsc && node scripts/collect_licenses.mjs && vite build && electron-builder",
     "build:mac:unsigned": "./build_release.sh --mac-arm64",
     "preview": "vite preview",
     "test": "node tests/run-tests.mjs",
     "test:ui": "electron tests/ui-smoke.cjs && electron tests/ui-responsive.cjs"
   },
-  "keywords": [],
+  "keywords": [
+    "electron",
+    "image-processing",
+    "video",
+    "ffmpeg",
+    "whisper",
+    "local-first",
+    "privacy",
+    "base64"
+  ],
   "author": {
     "name": "BurningAl15",
     "url": "https://github.com/BurningAl15"
@@ -50,11 +59,12 @@
     "sharp": "^0.35.5",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.4.0",
-    "unzipper": "^0.12.3",
+    "unzipper": "^0.12.5",
     "zustand": "^5.0.10"
   },
   "overrides": {
-    "sharp": "$sharp"
+    "sharp": "$sharp",
+    "lodash": "^4.18.1"
   },
   "build": {
     "appId": "com.burningal15.aldhasmediatoolkit",
@@ -92,6 +102,13 @@
       {
         "from": "THIRD_PARTY_NOTICES.md",
         "to": "THIRD_PARTY_NOTICES.md"
+      },
+      {
+        "from": "build/licenses",
+        "to": "licenses",
+        "filter": [
+          "**/*"
+        ]
       }
     ],
     "win": {

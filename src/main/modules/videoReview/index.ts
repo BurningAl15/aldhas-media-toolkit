@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { access, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { constants, createWriteStream } from 'node:fs';
 import { finished } from 'node:stream/promises';
@@ -14,6 +15,8 @@ export type ExtractedFrame = { path: string; timestampSeconds: number; fileName:
 type ReviewSettings = { whisperPath?: string; modelPath?: string };
 
 const MODEL_URL = 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin';
+// SHA-256 published by Hugging Face for this file (git LFS object id).
+const MODEL_SHA256 = '1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b';
 const MODEL_MIN_BYTES = 100 * 1024 * 1024;
 const CHUNK_SECONDS = 10 * 60;
 const settingsPath = () => join(app.getPath('userData'), 'video-review-settings.json');
@@ -102,10 +105,12 @@ export async function downloadWhisperModel(onProgress: (percent: number) => void
     await mkdir(join(app.getPath('userData'), 'models'), { recursive: true });
     const output = createWriteStream(partial);
     const reader = Readable.fromWeb(response.body as import('node:stream/web').ReadableStream);
+    const hash = createHash('sha256');
     let received = 0;
     const expected = Number(response.headers.get('content-length')) || 488_000_000;
     reader.on('data', (chunk: Buffer) => {
         received += chunk.length;
+        hash.update(chunk);
         onProgress(Math.min(99, Math.floor((received / expected) * 100)));
     });
     try {
@@ -113,6 +118,7 @@ export async function downloadWhisperModel(onProgress: (percent: number) => void
         await finished(output);
         const info = await stat(partial);
         if (info.size < MODEL_MIN_BYTES) throw new Error('La descarga quedó incompleta.');
+        if (hash.digest('hex') !== MODEL_SHA256) throw new Error('El modelo descargado no coincide con el original. Vuelve a intentarlo.');
         const { rename } = await import('node:fs/promises');
         await rename(partial, target);
         const settings = await readSettings();

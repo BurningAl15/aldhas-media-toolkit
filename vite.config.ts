@@ -10,6 +10,14 @@ export default defineConfig({
     publicDir: 'public',
     plugins: [
         react(),
+        {
+            // Vite's development server needs inline scripts and eval; the packaged app does not.
+            name: 'strict-packaged-csp',
+            apply: 'build',
+            transformIndexHtml: html => html
+                .replace(" 'unsafe-inline' 'unsafe-eval'; style-src", '; style-src')
+                .replace("connect-src 'self' media: https:", "connect-src 'self' media:"),
+        },
         electron([
             {
                 // Main-Process entry file of the Electron App.

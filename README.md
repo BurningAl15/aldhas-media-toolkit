@@ -103,11 +103,11 @@ npm run typecheck
 npm run dev
 ```
 
-`npm run typecheck` checks renderer/shared code and Electron main/preload code without emitting files. Run `npm test` for automated tests using generated temporary media. FFmpeg and FFprobe are required for the GIF, audio and video tests; if unavailable those tests are reported as skipped. The tests exercise image and media processing, Base64, transcript formatting and encrypted archive creation and extraction for a non-media file. They do not yet cover the Electron UI or media optimization in archives. Use the manual checklist below when checking a development build.
+`npm run typecheck` checks renderer/shared code and Electron main/preload code without emitting files. Run `npm test` for automated tests using generated temporary media. FFmpeg and FFprobe are required for the GIF, audio and video tests; if unavailable those tests are reported as skipped. The tests exercise image and media processing, Base64, transcript formatting and encrypted archive creation and extraction for a non-media file. They do not yet cover media optimization in archives. Use the manual checklist below when checking a development build.
 
 On macOS, `ALDHA_TEST_REAL_MODELS=1 npm test` also runs slower integration checks with the installed background-removal model and local Whisper executable/model. The speech fixture uses the macOS `say` command and requires FFmpeg. These checks validate that the pipeline produces output; they do not establish the quality of every transcription or background removal.
 
-With `npm run dev` already running, run `npm run test:ui` in another terminal for an isolated Electron smoke test of module navigation, the setup dialog and the language selector. It opens a separate window with a temporary user profile; it does not test native file dialogs or complete exports.
+With `npm run dev` already running, run `npm run test:ui` in another terminal for two isolated Electron checks: navigation, setup and language, and a responsive check that opens every tool at eight window sizes in both languages and fails when a control is cut off, covered or unreachable. They open separate windows with a temporary user profile; they do not test native file dialogs or complete exports.
 
 ### Architecture
 
@@ -177,10 +177,11 @@ For GitHub distribution, publish source in the repository and attach tested plat
 - Media conversion and background removal run locally. The background-removal model is bundled with the desktop app.
 - Video transcription uses a local whisper.cpp executable and model. Downloading the model is optional; it is fetched from Hugging Face when requested.
 - The release script builds a redistributable FFmpeg runtime without `--enable-nonfree`. Review the exact binary/source obligations before distribution.
-- The project's source is licensed under [AGPL-3.0-only](LICENSE). Bundled components retain their own licenses. See [LICENSING_REVIEW.md](LICENSING_REVIEW.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- Copyright (C) 2026 Aldhair Vera. The project's source is licensed under [AGPL-3.0-only](LICENSE). Bundled components retain their own licenses. See [LICENSING_REVIEW.md](LICENSING_REVIEW.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Project references
 
+- [Contributing](CONTRIBUTING.md), [security policy](SECURITY.md) and [changelog](CHANGELOG.md)
 - [Landing page source and local preview](site/README.md)
 - [License and distribution review](LICENSING_REVIEW.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)

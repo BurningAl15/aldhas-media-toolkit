@@ -18,6 +18,7 @@ const api = {
     extractVideoFrames: (videoPath: string, destination: string, intervalSeconds: number, format: 'jpg' | 'png') =>
         ipcRenderer.invoke('video-review:extract-frames', videoPath, destination, intervalSeconds, format),
     getVideoReviewSetup: () => ipcRenderer.invoke('video-review:setup'),
+    openLicenses: (): Promise<void> => ipcRenderer.invoke('open-licenses'),
     chooseWhisperCli: () => ipcRenderer.invoke('video-review:choose-whisper'),
     chooseWhisperModel: () => ipcRenderer.invoke('video-review:choose-model'),
     downloadWhisperModel: () => ipcRenderer.invoke('video-review:download-model'),

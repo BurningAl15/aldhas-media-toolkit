@@ -6,6 +6,7 @@ dist/
 dist-electron/
 release/
 build/ffmpeg/
+build/licenses/
 
 # System Files
 .DS_Store

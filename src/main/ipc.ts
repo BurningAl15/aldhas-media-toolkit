@@ -1,4 +1,4 @@
-import { ipcMain, dialog, BrowserWindow, app } from 'electron';
+import { ipcMain, dialog, BrowserWindow, app, shell } from 'electron';
 import sharp from 'sharp';
 import fs from 'fs/promises';
 import path from 'path';
@@ -325,6 +325,12 @@ export function registerIpcHandlers(mainWindow?: BrowserWindow) {
     });
 
     // 5. Start Secure Pack
+    ipcMain.handle('open-licenses', async () => {
+        const folder = app.isPackaged ? path.join(process.resourcesPath, 'licenses') : path.join(app.getAppPath(), 'build/licenses');
+        const problem = await shell.openPath(folder);
+        if (problem) throw new Error(problem);
+    });
+
     ipcMain.handle('start-secure-pack', async (event, job: SecurePackJob, outputIpzPath: string, password: string, settings: PackSettings) => {
         const { runSecurePack } = await import('./modules/securePack/index');
         const window = mainWindow || BrowserWindow.fromWebContents(event.sender);

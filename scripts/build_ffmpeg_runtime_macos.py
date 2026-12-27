@@ -221,11 +221,12 @@ def main() -> int:
     recipes_dir.mkdir(parents=True, exist_ok=True)
     recipe_status: list[str] = []
     for formula, formula_version in sorted(formula_versions.items()):
-        try:
-            recipe = brew_value("cat", formula)
-        except subprocess.CalledProcessError:
-            recipe_status.append(f"- {formula} {formula_version}: formula unavailable through `brew cat`.")
-            continue
+        # The installed keg keeps the recipe that built it; `brew cat` would show
+        # today's recipe and fails when the Homebrew tap is not cloned locally.
+        installed_recipe = cellar / formula / formula_version / ".brew" / f"{formula}.rb"
+        if not installed_recipe.is_file():
+            raise SystemExit(f"Missing build recipe for {formula} {formula_version}: {installed_recipe}")
+        recipe = installed_recipe.read_text(encoding="utf-8").strip()
         (recipes_dir / f"{formula}.rb").write_text(recipe + "\n", encoding="utf-8")
         recipe_status.append(f"- {formula} {formula_version}: source URL/revision/checksum recorded in {formula}.rb.")
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, writeFile, rm, mkdir } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, writeFile, rm, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -188,6 +188,21 @@ test('SecurePack: decrypt and extract a valid archive', async () => {
     const dest = path.join(tmp, 'valid-output'); await mkdir(dest);
     await unlockSecurePack(archive, dest, 'correct', { webContents: { send() {} } } as any);
     assert.equal(await readFile(path.join(dest, 'folder/example.txt'), 'utf8'), 'hello');
+});
+test('SecurePack: a crafted archive cannot write outside the chosen folder', async () => {
+    for (const [index, name] of ['XX/crafted-output-evil/a.txt', 'XX/escaped.txt'].entries()) {
+        const stream = new PassThrough(); const chunks: Buffer[] = [];
+        stream.on('data', chunk => chunks.push(Buffer.from(chunk)));
+        const zip = archiver('zip'); zip.pipe(stream); zip.append('escaped', { name }); await zip.finalize();
+        const payload = Buffer.from(Buffer.concat(chunks).toString('latin1').replaceAll('XX/', '../'), 'latin1');
+        assert.ok(payload.includes('../'));
+        const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12), cipher = crypto.createCipheriv('aes-256-gcm', crypto.scryptSync('correct', salt, 32), iv);
+        const archive = path.join(tmp, `crafted-${index}.ipz`);
+        await writeFile(archive, Buffer.concat([Buffer.from('IPZ1'), Buffer.from([1]), salt, iv, cipher.update(payload), cipher.final(), cipher.getAuthTag()]));
+        const parent = path.join(tmp, `crafted-parent-${index}`), dest = path.join(parent, 'crafted-output'); await mkdir(dest, { recursive: true });
+        await unlockSecurePack(archive, dest, 'correct', { webContents: { send() {} } } as any).catch(() => undefined);
+        assert.deepEqual(await readdir(parent), ['crafted-output'], 'a file escaped the destination');
+    }
 });
 test('SecurePack: create an archive and restore the original files', async () => {
     const source = path.join(tmp, 'pack-source');

@@ -19,7 +19,7 @@ Aldha's Media Toolkit se prepara para publicarse como Open Source. Al mantener I
 | `sharp` | 0.35.5 | Apache-2.0; usa el paquete nativo libvips descrito abajo. |
 | `sonner` | 2.0.7 | MIT |
 | `tailwind-merge` | 3.4.0 | MIT |
-| `unzipper` | 0.12.3 | MIT |
+| `unzipper` | 0.12.5 | MIT |
 | `zustand` | 5.0.10 | MIT |
 
 ## Componentes nativos y transitivos relevantes

@@ -48,8 +48,14 @@ function createWindow(): void {
     })
 
     mainWindow.webContents.setWindowOpenHandler((details) => {
-        shell.openExternal(details.url)
+        // Only web pages leave the app; other schemes could launch local programs.
+        if (URL.canParse(details.url) && new URL(details.url).protocol === 'https:') void shell.openExternal(details.url)
         return { action: 'deny' }
+    })
+
+    // A dropped link or file must never replace the interface.
+    mainWindow.webContents.on('will-navigate', (event, url) => {
+        if (url !== mainWindow.webContents.getURL()) event.preventDefault()
     })
 
     if (process.env.VITE_DEV_SERVER_URL) {
